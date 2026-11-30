@@ -745,26 +745,6 @@ export default function SimpleCitizenPortalPage() {
           ${renderSignaturesHtml(m)}
         `;
 
-          <div style="font-size: 9pt; line-height: 1.45; color: #0f172a; text-align: justify; margin-bottom: 8px;">
-            ${m.extra ? `
-            <div style="margin-bottom: 7px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 3px;">
-              <b style="color: #0f172a;">४. विशेष हकीकत व पुराव्यांचा तपशील:</b><br/>
-              <span style="font-size: 8.5pt; color: #1e293b;">${m.extra}</span>
-            </div>` : ""}
-
-            <div style="margin-bottom: 7px;">
-              <b>५. नुकसान व मानसिक त्रास:</b> विरोधी पक्षाच्या बेकायदेशीर व निष्काळजी वागणुकीमुळे तक्रारदाराचे गंभीर आर्थिक नुकसान झाले असून प्रचंड मानसिक व आर्थिक त्रास सहन करावा लागला आहे.
-            </div>
-          </div>
-
-          ${renderReliefBox(m.template.relief)}
-          ${renderEnclosuresChecklistHtml()}
-          ${renderVerificationHtml()}
-          ${renderSignaturesHtml(m.applicant, m.today, m.place)}
-          ${renderInwardStampBoxHtml()}
-          ${renderPublicationFooterHtml(2, 2, m.receiptToUse)}
-        `;
-
         container.appendChild(page2El);
 
         pdf.addPage();
