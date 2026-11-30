@@ -212,7 +212,7 @@ export default function SimpleCitizenPortalPage() {
 
   // ── Clean Human-Readable Petition Titles Map ─────────────────────────────
   const CLEAN_TITLES_MAP: Record<string, string> = {
-    police_complaint: "पोलीस ठाण्यात लेखी तक्रार अर्ज",
+    police_complaint: "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार",
     cyber_fraud: "ऑनलाइन बँक व UPI फसवणूक तक्रार अर्ज",
     fir_registration: "प्रथम माहिती अहवाल (FIR) नोंदणी अर्ज",
     police_refusal: "तक्रार नोंदवून घेणेबाबतचा अर्ज",
