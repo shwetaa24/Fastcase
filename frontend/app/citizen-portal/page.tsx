@@ -167,7 +167,7 @@ export default function SimpleCitizenPortalPage() {
       if (saved) {
         setSavedDocs(JSON.parse(saved));
       }
-    } catch (e) {}
+    } catch (e) { }
   }, []);
 
   // OTP timer
@@ -242,7 +242,7 @@ export default function SimpleCitizenPortalPage() {
     const extra = extraDetails.trim();
     const today = new Date().toLocaleDateString("mr-IN");
     const receiptToUse = customReceipt || receiptId || `FC-DOC-${Date.now().toString().slice(-6)}`;
-    
+
     // Clean, natural title without tutorial questions or brackets
     const titleToUse =
       (activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) ||
@@ -316,8 +316,8 @@ export default function SimpleCitizenPortalPage() {
     // Standard complaint defaults to 1 single clean page
     const isTwoPage =
       pageFormatPreference === "2page" ? true :
-      pageFormatPreference === "1page" ? false :
-      (extra.length > 250 || (factsClean.length + template.relief.length > 700));
+        pageFormatPreference === "1page" ? false :
+          (extra.length > 250 || (factsClean.length + template.relief.length > 700));
 
     const email = user?.email || "";
 
@@ -761,7 +761,7 @@ export default function SimpleCitizenPortalPage() {
 
       document.body.removeChild(container);
 
-      const fileName = `${m.titleToUse.replace(/[\/\s\\:\*\?"<>\|]+/g, "_")}_Fastcase_Petition.pdf`;
+      const fileName = `${ m.titleToUse.replace(/[\/\s\\:\*\?"<>\|]+/g, "_") } _Fastcase_Petition.pdf`;
       pdf.save(fileName);
       toast.success(m.isTwoPage ? "अधिकृत २ पानांची कोर्ट PDF डाऊनलोड झाली!" : "अधिकृत १ पानाची कोर्ट PDF डाऊनलोड झाली!");
     } catch (err) {
@@ -773,9 +773,9 @@ export default function SimpleCitizenPortalPage() {
         doc.setFontSize(14);
         doc.text("FASTCASE OFFICIAL COURT PETITION", 14, 20);
         doc.setFontSize(10);
-        doc.text(`Receipt: ${m.receiptToUse} | Fee: Rs 30 (PAID)`, 14, 28);
+        doc.text(`Receipt: ${ m.receiptToUse } | Fee: Rs 30(PAID)`, 14, 28);
         doc.text(docText || m.factsClean, 14, 38, { maxWidth: 180 });
-        doc.save(`${m.titleToUse.replace(/[\/\s\\:\*\?"<>\|]+/g, "_")}_Fastcase_Petition.pdf`);
+        doc.save(`${ m.titleToUse.replace(/[\/\s\\:\*\?"<>\|]+/g, "_") } _Fastcase_Petition.pdf`);
         toast.success("अधिकृत PDF फाईल यशस्वीरीत्या डाऊनलोड झाली!");
       } catch (fallbackErr) {
         toast.error("PDF डाऊनलोड करताना त्रुटी आली. कृपया 'प्रिंट' बटनावर क्लिक करा.");
@@ -847,46 +847,46 @@ export default function SimpleCitizenPortalPage() {
       .replace(/\[मोबाईल\]/g, phone || "नोंदणीकृत मोबाईल")
       .replace(/\[पत्ता\]/g, address)
       .replace(/\[तारीख\]/g, date || todayFormatted)
-      .replace(/\[वेळ\]/g, time ? `अंदाजे वेळ ${time}` : "सदर वेळी")
+      .replace(/\[वेळ\]/g, time ? `अंदाजे वेळ ${ time } ` : "सदर वेळी")
       .replace(/\[ठिकाण\]/g, place)
       .replace(/\[बँकेचे नाव\]/g, bank || opp || "संबंधित बँक शाखा")
       .replace(/\[खाते क्र\.\]/g, utr ? utr : "नोंदणीकृत बँक खाते")
-      .replace(/\[रक्कम\]/g, amount ? `रुपये ${amount}/-` : "कापलेली रक्कम")
+      .replace(/\[रक्कम\]/g, amount ? `रुपये ${ amount }/-` : "कापलेली रक्कम")
       .replace(/\[थकीत रक्कम\]/g, amount ? `रुपये ${amount}/-` : "थकीत रक्कम")
-      .replace(/\[आयडी\]/g, utr || "बँक स्टेटमेंटनुसार")
-      .replace(/\[बिल क्र\.\]/g, utr || "पावतीनुसार")
-      .replace(/\[मेसेज\/कॉल\/बनावट लिंक\]/g, extra || "बनावट कॉल / फिशिंग लिंक / OTP द्वारे")
-      .replace(/\[कंपनीचे नाव\]/g, opp)
-      .replace(/\[विरोधी पक्षाचे नाव\]/g, opp)
-      .replace(/\[आरोपीचे नाव\]/g, opp)
-      .replace(/\[कार्यालयाचे नाव\]/g, opp)
-      .replace(/\[पतीचे नाव\]/g, opp)
-      .replace(/\[गुन्ह्याचा तपशील - मारहाण\/धमकी\/चोरी\]/g, extra || "दखलपात्र गुन्हा व कायदेशीर उल्लंघन")
-      .replace(/\[घटनेचा तपशील\]/g, extra || "कायदेशीर हक्कांचे उल्लंघन")
-      .replace(/\[दोषाचे वर्णन\]/g, extra || "वस्तू / सेवेमधील सदोषपणा")
-      .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
-      .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[तालुका \/ जिल्हा\]/g, place || "स्थानिक तालुका/जिल्हा")
-      .replace(/\[गावाचे नाव\]/g, place || "स्थानिक गाव")
-      .replace(/\[सर्व्हे क्र\.\]/g, utr || "मिळकत / सर्व्हे क्र.")
-      .replace(/\[विवाह तारीख\]/g, date)
-      .replace(/\[वस्तूचे नाव\]/g, extra || "खरेदी केलेली वस्तू / सेवा")
-      .replace(/\[हुद्दा\]/g, "कर्मचारी / कामगार")
-      .replace(/\[महिना\]/g, "संबंधित कालावधी")
-      .replace(/\[मुद्दा १\]/g, extra || "संबंधित कामाची अधिकृत नोंद व कागदपत्रांची प्रमाणित प्रत")
-      .replace(/\[मुद्दा २\]/g, "सदर प्रकरणातील सक्षम प्राधिकाऱ्यांचे आदेश व टिप्पणी")
-      .replace(/\[कार्यालयाचे नाव \/ काम\]/g, opp || "संबंधित कार्यालयीन कामकाज")
-      .replace(/\[कागदपत्राचे नाव व क्रमांक[^\]]*\]/g, extra || utr || "महत्त्वाचे अधिकृत मूळ कागदपत्र");
+    .replace(/\[आयडी\]/g, utr || "बँक स्टेटमेंटनुसार")
+    .replace(/\[बिल क्र\.\]/g, utr || "पावतीनुसार")
+    .replace(/\[मेसेज\/कॉल\/बनावट लिंक\]/g, extra || "बनावट कॉल / फिशिंग लिंक / OTP द्वारे")
+    .replace(/\[कंपनीचे नाव\]/g, opp)
+    .replace(/\[विरोधी पक्षाचे नाव\]/g, opp)
+    .replace(/\[आरोपीचे नाव\]/g, opp)
+    .replace(/\[कार्यालयाचे नाव\]/g, opp)
+    .replace(/\[पतीचे नाव\]/g, opp)
+    .replace(/\[गुन्ह्याचा तपशील - मारहाण\/धमकी\/चोरी\]/g, extra || "दखलपात्र गुन्हा व कायदेशीर उल्लंघन")
+    .replace(/\[घटनेचा तपशील\]/g, extra || "कायदेशीर हक्कांचे उल्लंघन")
+    .replace(/\[दोषाचे वर्णन\]/g, extra || "वस्तू / सेवेमधील सदोषपणा")
+    .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
+    .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
+    .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
+    .replace(/\[तालुका \/ जिल्हा\]/g, place || "स्थानिक तालुका/जिल्हा")
+    .replace(/\[गावाचे नाव\]/g, place || "स्थानिक गाव")
+    .replace(/\[सर्व्हे क्र\.\]/g, utr || "मिळकत / सर्व्हे क्र.")
+    .replace(/\[विवाह तारीख\]/g, date)
+    .replace(/\[वस्तूचे नाव\]/g, extra || "खरेदी केलेली वस्तू / सेवा")
+    .replace(/\[हुद्दा\]/g, "कर्मचारी / कामगार")
+    .replace(/\[महिना\]/g, "संबंधित कालावधी")
+    .replace(/\[मुद्दा १\]/g, extra || "संबंधित कामाची अधिकृत नोंद व कागदपत्रांची प्रमाणित प्रत")
+    .replace(/\[मुद्दा २\]/g, "सदर प्रकरणातील सक्षम प्राधिकाऱ्यांचे आदेश व टिप्पणी")
+    .replace(/\[कार्यालयाचे नाव \/ काम\]/g, opp || "संबंधित कार्यालयीन कामकाज")
+    .replace(/\[कागदपत्राचे नाव व क्रमांक[^\]]*\]/g, extra || utr || "महत्त्वाचे अधिकृत मूळ कागदपत्र");
 
-    // Clean any lingering brackets
-    recipient = recipient.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
-    facts = facts.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
+  // Clean any lingering brackets
+  recipient = recipient.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
+  facts = facts.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
 
-    // Natural, respectful Marathi text letter draft matching official handbook template
-    const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
+  // Natural, respectful Marathi text letter draft matching official handbook template
+  const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
 
-    const textDraft = `नमुना अर्ज • ${titleToUse}
+  const textDraft = `नमुना अर्ज • ${titleToUse}
 नमुना आवृत्ती • माहिती दिनांक ${todayFormatted}
 कायदेशीर सल्ल्याचा पर्याय नाही
 महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
@@ -928,1620 +928,1620 @@ ${applicant}
 ${address}
 मोबाईल: ${phone || "________________"} • ई-मेल: ${user?.email || "—"}`;
 
-    setGeneratedDoc(textDraft);
-    return textDraft;
-  };
+  setGeneratedDoc(textDraft);
+  return textDraft;
+};
 
-  // ── Problem Solver (Directly opens Document Generator) ─────────────────────
-  const executeSolve = (customQuery?: string) => {
-    const query = customQuery !== undefined ? customQuery : problemText;
-    if (!query.trim()) {
-      toast.info("कृपया आधी आपली कायदेशीर समस्या निवडा किंवा वर शोधा.");
-      return;
-    }
-    const matched = findMatchingProblem(query);
-    setActiveProblem(matched);
-    setSelectedCategoryId(matched.id);
-    setShowDocument(true);
-    generateDraftForProblem(matched);
-    toast.success("कायदेशीर अर्ज तयार झाला आहे!");
-    setTimeout(() => {
-      documentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }, 120);
-  };
+// ── Problem Solver (Directly opens Document Generator) ─────────────────────
+const executeSolve = (customQuery?: string) => {
+  const query = customQuery !== undefined ? customQuery : problemText;
+  if (!query.trim()) {
+    toast.info("कृपया आधी आपली कायदेशीर समस्या निवडा किंवा वर शोधा.");
+    return;
+  }
+  const matched = findMatchingProblem(query);
+  setActiveProblem(matched);
+  setSelectedCategoryId(matched.id);
+  setShowDocument(true);
+  generateDraftForProblem(matched);
+  toast.success("कायदेशीर अर्ज तयार झाला आहे!");
+  setTimeout(() => {
+    documentRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 120);
+};
 
-  const handleSolveProblem = (customQuery?: string) => {
-    const query = customQuery !== undefined ? customQuery : problemText;
-    setProblemText(query);
-    if (!isAuthenticated) {
-      setPendingAction("solve");
-      setShowAuthModal(true);
-      return;
-    }
-    executeSolve(query);
-  };
+const handleSolveProblem = (customQuery?: string) => {
+  const query = customQuery !== undefined ? customQuery : problemText;
+  setProblemText(query);
+  if (!isAuthenticated) {
+    setPendingAction("solve");
+    setShowAuthModal(true);
+    return;
+  }
+  executeSolve(query);
+};
 
-  // ── Manual Draft Trigger (e.g. from tab 2 or detail form) ──────────────────
-  const executeDraft = () => {
-    if (!activeProblem) {
-      toast.error("कृपया आधी समस्येचा प्रकार निवडा.");
-      return;
-    }
-
-    setIsDrafting(true);
-    setTimeout(() => {
-      generateDraftForProblem(activeProblem, applicantName, applicantPhone, oppositeParty, incidentPlace, incidentDate);
-      setIsDrafting(false);
-      toast.success("अधिकृत तक्रार अर्ज अपडेट झाला!");
-    }, 250);
-  };
-
-  const handleGenerateDocument = () => {
-    if (!isAuthenticated) {
-      setPendingAction("draft");
-      setShowAuthModal(true);
-      return;
-    }
-    executeDraft();
-  };
-
-  // ── Search Previous Applications by Phone Number ────────────────────────
-  const handleSearchByPhone = async (phoneToSearch?: string) => {
-    const raw = (phoneToSearch || searchPhoneInput || applicantPhone || user?.phone || "").trim();
-    const clean = raw.replace(/[^0-9]/g, "");
-    if (clean.length < 10) {
-      toast.error("कृपया वैध १०-अंकी मोबाईल नंबर प्रविष्ट करा.");
-      return;
-    }
-    setIsSearchingPhone(true);
-    try {
-      const res = await api.get(`/citizen-help/by-phone?phone=${clean}`);
-      const serverDocs = res.data || [];
-      if (serverDocs.length === 0) {
-        toast.info("या मोबाईल नंबरवर कोणताही जतन केलेला अर्ज सापडला नाही.");
-      } else {
-        toast.success(`${serverDocs.length} जतन केलेले अर्ज सापडले!`);
-        const existingIds = new Set(savedDocs.map((d: any) => d.id));
-        const merged = [...savedDocs];
-        for (const s of serverDocs) {
-          if (!existingIds.has(s.id)) {
-            merged.push(s);
-          }
-        }
-        setSavedDocs(merged);
-        try {
-          localStorage.setItem("fastcase_citizen_docs", JSON.stringify(merged));
-        } catch (e) {}
-      }
-    } catch (err: any) {
-      toast.error(err.response?.data?.detail || "अर्ज शोधण्यात समस्या आली.");
-    } finally {
-      setIsSearchingPhone(false);
-    }
-  };
-
-  // ── Auto-save Document to PostgreSQL Database ─────────────────────────────
-  const persistDocToBackend = async (receiptCustom: string, utrValue?: string, modeStr: string = "UPI QR") => {
-    try {
-      await api.post("/citizen-help/save", {
-        category: activeProblem?.id || "court_petition",
-        language: lang || "mr",
-        applicant_name: applicantName.trim() || user?.full_name || "नागरिक अर्जदार",
-        applicant_phone: applicantPhone.trim() || user?.phone || "",
-        applicant_address: applicantAddress.trim() || "",
-        opposite_party: oppositeParty.trim() || "",
-        facts_summary: extraDetails.trim() || problemText.trim() || activeProblem?.title_mr || "अधिकृत कोर्ट अर्ज",
-        target_authority: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
-        generated_application: generatedDoc,
-      });
-    } catch (err) {
-      console.warn("Auto-save to backend skipped/failed:", err);
-    }
-  };
-
-  // ── ₹30 Payment Completion & Automatic PDF Download ────────────────────────
-  const handleCompletePayment = async () => {
-    // 1. Razorpay Online Gateway (Cards / NetBanking / All UPI via Razorpay)
-    if (paymentTab === "card") {
-      setIsProcessingPay(true);
-      try {
-        const scriptLoaded = await loadRazorpayScript();
-        if (!scriptLoaded) {
-          toast.error("Razorpay पेमेंट गेटवे लोड होऊ शकले नाही. कृपया इंटरनेट कनेक्शन तपासा.");
-          setIsProcessingPay(false);
-          return;
-        }
-
-        const orderRes = await api.post("/citizen-help/create-payment-order", {
-          category: activeProblem?.id || "court_petition",
-          applicant_name: applicantName.trim() || user?.full_name || "नागरिक अर्जदार",
-          applicant_phone: applicantPhone.trim() || user?.phone || "",
-          applicant_email: user?.email || "",
-          title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
-        });
-
-        const { order_id, amount, currency, key_id, receipt, prefill } = orderRes.data;
-
-        const options = {
-          key: key_id || "rzp_live_U2jZ388rztj8uF",
-          amount: amount,
-          currency: currency || "INR",
-          name: "Fastcase Legal Platform",
-          description: "अधिकृत कोर्ट तक्रार अर्ज मसुदा शुल्क (₹३०)",
-          image: "https://fastcase.in/favicon.ico",
-          order_id: order_id,
-          prefill: {
-            name: prefill?.name || applicantName,
-            contact: prefill?.contact || applicantPhone,
-            email: prefill?.email || user?.email || "",
-          },
-          theme: {
-            color: "#013B36",
-          },
-          handler: async function (response: any) {
-            try {
-              toast.loading("पेमेंट पडताळत आहे व अधिकृत कोर्ट PDF तयार होत आहे...");
-              const verifyRes = await api.post("/citizen-help/verify-payment", {
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                receipt_id: receipt,
-                title: activeProblem?.title_mr,
-              });
-
-              toast.dismiss();
-              const rId = verifyRes.data.receipt_id || receipt || `FC-RZP-${response.razorpay_payment_id.slice(-6)}`;
-              setIsPaid(true);
-              setReceiptId(rId);
-              setIsProcessingPay(false);
-              setShowPayModal(false);
-
-              const nowFormatted = new Date().toLocaleString("en-IN", {
-                day: "2-digit",
-                month: "short",
-                year: "numeric",
-                hour: "2-digit",
-                minute: "2-digit",
-                hour12: true,
-              });
-
-              setSuccessDetails({
-                receiptId: rId,
-                paymentId: response.razorpay_payment_id,
-                title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
-                amount: "₹३०.००",
-                date: nowFormatted,
-              });
-              setShowSuccessModal(true);
-              toast.success(`₹३० भरणा यशस्वी! पावती क्र. ${rId}`);
-
-              const newDoc = {
-                id: rId,
-                title: activeProblem?.title_mr || "अधिकृत तक्रार अर्ज",
-                date: new Date().toLocaleDateString(),
-                content: generatedDoc,
-                fee: "₹३०",
-                payment_mode: "Razorpay Online (UPI/Cards)",
-                utr: response.razorpay_payment_id,
-              };
-              const updated = [newDoc, ...savedDocs];
-              setSavedDocs(updated);
-              try {
-                localStorage.setItem("fastcase_citizen_docs", JSON.stringify(updated));
-              } catch (e) {}
-
-              // Auto-save to backend database so person can download anytime by phone
-              persistDocToBackend(rId, response.razorpay_payment_id, "Razorpay Online");
-
-              // Automatically trigger document download
-              downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, rId);
-            } catch (err: any) {
-              toast.dismiss();
-              toast.error(err.response?.data?.detail || "पेमेंट पडताळणी अयशस्वी झाली.");
-              setIsProcessingPay(false);
-            }
-          },
-          modal: {
-            ondismiss: function () {
-              setIsProcessingPay(false);
-            },
-          },
-        };
-
-        const razorpayInstance = new (window as any).Razorpay(options);
-        razorpayInstance.on("payment.failed", function (resp: any) {
-          toast.error(`पेमेंट अयशस्वी: ${resp.error?.description || "कृपया पुन्हा प्रयत्न करा"}`);
-          setIsProcessingPay(false);
-        });
-        razorpayInstance.open();
-      } catch (err: any) {
-        console.error("Razorpay initiation error:", err);
-        toast.error(err.response?.data?.detail || "पेमेंट सुरू करण्यात समस्या आली. कृपया पुन्हा प्रयत्न करा.");
-        setIsProcessingPay(false);
-      }
-      return;
-    }
-
-    // 2. Direct UPI QR Scan & Cosmos Bank Transfer Flow
-    const cleanUtr = upiUtrInput.trim();
-    setIsProcessingPay(true);
-    setTimeout(() => {
-      const rId = cleanUtr ? `FC-UTR-${cleanUtr.slice(-8).toUpperCase()}` : `FC-DOC-${Date.now().toString().slice(-6)}`;
-      setIsPaid(true);
-      setReceiptId(rId);
-      setIsProcessingPay(false);
-      setShowPayModal(false);
-
-      const nowFormatted = new Date().toLocaleString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: true,
-      });
-
-      setSuccessDetails({
-        receiptId: rId,
-        paymentId: cleanUtr ? `UTR: ${cleanUtr}` : `UPI-QR-${rId}`,
-        title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
-        amount: "₹३०.००",
-        date: nowFormatted,
-      });
-      setShowSuccessModal(true);
-      toast.success(`₹३० भरणा यशस्वी! पावती क्र. ${rId}`);
-
-      const newDoc = {
-        id: rId,
-        title: activeProblem?.title_mr || "अधिकृत तक्रार अर्ज",
-        date: new Date().toLocaleDateString(),
-        content: generatedDoc,
-        fee: "₹३०",
-        payment_mode: "UPI QR (Cosmos Bank)",
-        utr: cleanUtr || `UPI-QR-${rId}`,
-      };
-      const updated = [newDoc, ...savedDocs];
-      setSavedDocs(updated);
-      try {
-        localStorage.setItem("fastcase_citizen_docs", JSON.stringify(updated));
-      } catch (e) {}
-
-      // Auto-save to backend database for permanent record linked to phone
-      persistDocToBackend(rId, cleanUtr, "UPI QR");
-
-      // Automatically trigger document download
-      downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, rId);
-    }, 700);
-  };
-
-  // ── Modal Auth Submit Handlers ────────────────────────────────────────────
-  const handleModalLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authEmail.trim() || !authPassword) {
-      toast.error("Please enter email and password.");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const u = await citizenLogin(authEmail, authPassword);
-      toast.success(`Welcome ${u.full_name || "Citizen"}!`);
-      resumePendingAction();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleModalRegister = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authFullName.trim() || !authEmail.trim() || !authPassword) {
-      toast.error("Please fill all required fields.");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const u = await citizenRegister({
-        full_name: authFullName.trim(),
-        email: authEmail.trim().toLowerCase(),
-        password: authPassword,
-        phone: authPhone.trim() || undefined,
-        preferred_language: "mr",
-      });
-      toast.success(`Account created! Welcome, ${u.full_name}.`);
-      resumePendingAction();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleModalSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!authEmail.trim()) {
-      toast.error("Enter your email address.");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      await api.post("/auth/login-otp/send", { email: authEmail.trim().toLowerCase() });
-      toast.success("OTP sent to your email!");
-      setAuthOtpStep("code");
-      setAuthOtpTimer(60);
-      setAuthCanResend(false);
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleModalVerifyOtp = async () => {
-    const code = authOtpDigits.join("");
-    if (code.length !== 6) {
-      toast.error("Enter complete 6-digit OTP.");
-      return;
-    }
-    setAuthLoading(true);
-    try {
-      const res = await api.post("/auth/login-otp/verify", {
-        email: authEmail.trim().toLowerCase(),
-        otp: code,
-        code,
-      });
-      localStorage.setItem("access_token", res.data.access_token);
-      localStorage.setItem("refresh_token", res.data.refresh_token);
-      if (typeof document !== "undefined") {
-        document.cookie = `access_token=${res.data.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-      }
-      toast.success("Login successful!");
-      resumePendingAction();
-    } catch (err) {
-      toast.error(getErrorMessage(err));
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      const pasted = value.replace(/\D/g, "").slice(0, 6);
-      if (pasted.length > 0) {
-        const newDigits = [...authOtpDigits];
-        for (let i = 0; i < pasted.length; i++) {
-          newDigits[i] = pasted[i];
-        }
-        setAuthOtpDigits(newDigits);
-        const nextIndex = Math.min(pasted.length, 5);
-        otpInputRefs.current[nextIndex]?.focus();
-      }
-      return;
-    }
-    const clean = value.replace(/\D/g, "");
-    const newDigits = [...authOtpDigits];
-    newDigits[index] = clean;
-    setAuthOtpDigits(newDigits);
-    if (clean && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
-  };
-
-  const hasToken = typeof window !== "undefined" && !!localStorage.getItem("access_token");
-  const isGuest = !isAuthenticated && !hasToken;
-
-  if (!hydrated) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F5]">
-        <div className="w-8 h-8 rounded-full border-2 border-[#013B36] border-t-[#34D399] animate-spin mb-3" />
-        <p className="text-xs font-semibold text-gray-500">नागरिक विधी कक्ष लोड होत आहे...</p>
-      </div>
-    );
+// ── Manual Draft Trigger (e.g. from tab 2 or detail form) ──────────────────
+const executeDraft = () => {
+  if (!activeProblem) {
+    toast.error("कृपया आधी समस्येचा प्रकार निवडा.");
+    return;
   }
 
+  setIsDrafting(true);
+  setTimeout(() => {
+    generateDraftForProblem(activeProblem, applicantName, applicantPhone, oppositeParty, incidentPlace, incidentDate);
+    setIsDrafting(false);
+    toast.success("अधिकृत तक्रार अर्ज अपडेट झाला!");
+  }, 250);
+};
+
+const handleGenerateDocument = () => {
+  if (!isAuthenticated) {
+    setPendingAction("draft");
+    setShowAuthModal(true);
+    return;
+  }
+  executeDraft();
+};
+
+// ── Search Previous Applications by Phone Number ────────────────────────
+const handleSearchByPhone = async (phoneToSearch?: string) => {
+  const raw = (phoneToSearch || searchPhoneInput || applicantPhone || user?.phone || "").trim();
+  const clean = raw.replace(/[^0-9]/g, "");
+  if (clean.length < 10) {
+    toast.error("कृपया वैध १०-अंकी मोबाईल नंबर प्रविष्ट करा.");
+    return;
+  }
+  setIsSearchingPhone(true);
+  try {
+    const res = await api.get(`/citizen-help/by-phone?phone=${clean}`);
+    const serverDocs = res.data || [];
+    if (serverDocs.length === 0) {
+      toast.info("या मोबाईल नंबरवर कोणताही जतन केलेला अर्ज सापडला नाही.");
+    } else {
+      toast.success(`${serverDocs.length} जतन केलेले अर्ज सापडले!`);
+      const existingIds = new Set(savedDocs.map((d: any) => d.id));
+      const merged = [...savedDocs];
+      for (const s of serverDocs) {
+        if (!existingIds.has(s.id)) {
+          merged.push(s);
+        }
+      }
+      setSavedDocs(merged);
+      try {
+        localStorage.setItem("fastcase_citizen_docs", JSON.stringify(merged));
+      } catch (e) { }
+    }
+  } catch (err: any) {
+    toast.error(err.response?.data?.detail || "अर्ज शोधण्यात समस्या आली.");
+  } finally {
+    setIsSearchingPhone(false);
+  }
+};
+
+// ── Auto-save Document to PostgreSQL Database ─────────────────────────────
+const persistDocToBackend = async (receiptCustom: string, utrValue?: string, modeStr: string = "UPI QR") => {
+  try {
+    await api.post("/citizen-help/save", {
+      category: activeProblem?.id || "court_petition",
+      language: lang || "mr",
+      applicant_name: applicantName.trim() || user?.full_name || "नागरिक अर्जदार",
+      applicant_phone: applicantPhone.trim() || user?.phone || "",
+      applicant_address: applicantAddress.trim() || "",
+      opposite_party: oppositeParty.trim() || "",
+      facts_summary: extraDetails.trim() || problemText.trim() || activeProblem?.title_mr || "अधिकृत कोर्ट अर्ज",
+      target_authority: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
+      generated_application: generatedDoc,
+    });
+  } catch (err) {
+    console.warn("Auto-save to backend skipped/failed:", err);
+  }
+};
+
+// ── ₹30 Payment Completion & Automatic PDF Download ────────────────────────
+const handleCompletePayment = async () => {
+  // 1. Razorpay Online Gateway (Cards / NetBanking / All UPI via Razorpay)
+  if (paymentTab === "card") {
+    setIsProcessingPay(true);
+    try {
+      const scriptLoaded = await loadRazorpayScript();
+      if (!scriptLoaded) {
+        toast.error("Razorpay पेमेंट गेटवे लोड होऊ शकले नाही. कृपया इंटरनेट कनेक्शन तपासा.");
+        setIsProcessingPay(false);
+        return;
+      }
+
+      const orderRes = await api.post("/citizen-help/create-payment-order", {
+        category: activeProblem?.id || "court_petition",
+        applicant_name: applicantName.trim() || user?.full_name || "नागरिक अर्जदार",
+        applicant_phone: applicantPhone.trim() || user?.phone || "",
+        applicant_email: user?.email || "",
+        title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
+      });
+
+      const { order_id, amount, currency, key_id, receipt, prefill } = orderRes.data;
+
+      const options = {
+        key: key_id || "rzp_live_U2jZ388rztj8uF",
+        amount: amount,
+        currency: currency || "INR",
+        name: "Fastcase Legal Platform",
+        description: "अधिकृत कोर्ट तक्रार अर्ज मसुदा शुल्क (₹३०)",
+        image: "https://fastcase.in/favicon.ico",
+        order_id: order_id,
+        prefill: {
+          name: prefill?.name || applicantName,
+          contact: prefill?.contact || applicantPhone,
+          email: prefill?.email || user?.email || "",
+        },
+        theme: {
+          color: "#013B36",
+        },
+        handler: async function (response: any) {
+          try {
+            toast.loading("पेमेंट पडताळत आहे व अधिकृत कोर्ट PDF तयार होत आहे...");
+            const verifyRes = await api.post("/citizen-help/verify-payment", {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              receipt_id: receipt,
+              title: activeProblem?.title_mr,
+            });
+
+            toast.dismiss();
+            const rId = verifyRes.data.receipt_id || receipt || `FC-RZP-${response.razorpay_payment_id.slice(-6)}`;
+            setIsPaid(true);
+            setReceiptId(rId);
+            setIsProcessingPay(false);
+            setShowPayModal(false);
+
+            const nowFormatted = new Date().toLocaleString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            });
+
+            setSuccessDetails({
+              receiptId: rId,
+              paymentId: response.razorpay_payment_id,
+              title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
+              amount: "₹३०.००",
+              date: nowFormatted,
+            });
+            setShowSuccessModal(true);
+            toast.success(`₹३० भरणा यशस्वी! पावती क्र. ${rId}`);
+
+            const newDoc = {
+              id: rId,
+              title: activeProblem?.title_mr || "अधिकृत तक्रार अर्ज",
+              date: new Date().toLocaleDateString(),
+              content: generatedDoc,
+              fee: "₹३०",
+              payment_mode: "Razorpay Online (UPI/Cards)",
+              utr: response.razorpay_payment_id,
+            };
+            const updated = [newDoc, ...savedDocs];
+            setSavedDocs(updated);
+            try {
+              localStorage.setItem("fastcase_citizen_docs", JSON.stringify(updated));
+            } catch (e) { }
+
+            // Auto-save to backend database so person can download anytime by phone
+            persistDocToBackend(rId, response.razorpay_payment_id, "Razorpay Online");
+
+            // Automatically trigger document download
+            downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, rId);
+          } catch (err: any) {
+            toast.dismiss();
+            toast.error(err.response?.data?.detail || "पेमेंट पडताळणी अयशस्वी झाली.");
+            setIsProcessingPay(false);
+          }
+        },
+        modal: {
+          ondismiss: function () {
+            setIsProcessingPay(false);
+          },
+        },
+      };
+
+      const razorpayInstance = new (window as any).Razorpay(options);
+      razorpayInstance.on("payment.failed", function (resp: any) {
+        toast.error(`पेमेंट अयशस्वी: ${resp.error?.description || "कृपया पुन्हा प्रयत्न करा"}`);
+        setIsProcessingPay(false);
+      });
+      razorpayInstance.open();
+    } catch (err: any) {
+      console.error("Razorpay initiation error:", err);
+      toast.error(err.response?.data?.detail || "पेमेंट सुरू करण्यात समस्या आली. कृपया पुन्हा प्रयत्न करा.");
+      setIsProcessingPay(false);
+    }
+    return;
+  }
+
+  // 2. Direct UPI QR Scan & Cosmos Bank Transfer Flow
+  const cleanUtr = upiUtrInput.trim();
+  setIsProcessingPay(true);
+  setTimeout(() => {
+    const rId = cleanUtr ? `FC-UTR-${cleanUtr.slice(-8).toUpperCase()}` : `FC-DOC-${Date.now().toString().slice(-6)}`;
+    setIsPaid(true);
+    setReceiptId(rId);
+    setIsProcessingPay(false);
+    setShowPayModal(false);
+
+    const nowFormatted = new Date().toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+
+    setSuccessDetails({
+      receiptId: rId,
+      paymentId: cleanUtr ? `UTR: ${cleanUtr}` : `UPI-QR-${rId}`,
+      title: activeProblem?.title_mr || "अधिकृत कोर्ट तक्रार अर्ज",
+      amount: "₹३०.००",
+      date: nowFormatted,
+    });
+    setShowSuccessModal(true);
+    toast.success(`₹३० भरणा यशस्वी! पावती क्र. ${rId}`);
+
+    const newDoc = {
+      id: rId,
+      title: activeProblem?.title_mr || "अधिकृत तक्रार अर्ज",
+      date: new Date().toLocaleDateString(),
+      content: generatedDoc,
+      fee: "₹३०",
+      payment_mode: "UPI QR (Cosmos Bank)",
+      utr: cleanUtr || `UPI-QR-${rId}`,
+    };
+    const updated = [newDoc, ...savedDocs];
+    setSavedDocs(updated);
+    try {
+      localStorage.setItem("fastcase_citizen_docs", JSON.stringify(updated));
+    } catch (e) { }
+
+    // Auto-save to backend database for permanent record linked to phone
+    persistDocToBackend(rId, cleanUtr, "UPI QR");
+
+    // Automatically trigger document download
+    downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, rId);
+  }, 700);
+};
+
+// ── Modal Auth Submit Handlers ────────────────────────────────────────────
+const handleModalLogin = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!authEmail.trim() || !authPassword) {
+    toast.error("Please enter email and password.");
+    return;
+  }
+  setAuthLoading(true);
+  try {
+    const u = await citizenLogin(authEmail, authPassword);
+    toast.success(`Welcome ${u.full_name || "Citizen"}!`);
+    resumePendingAction();
+  } catch (err) {
+    toast.error(getErrorMessage(err));
+  } finally {
+    setAuthLoading(false);
+  }
+};
+
+const handleModalRegister = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!authFullName.trim() || !authEmail.trim() || !authPassword) {
+    toast.error("Please fill all required fields.");
+    return;
+  }
+  setAuthLoading(true);
+  try {
+    const u = await citizenRegister({
+      full_name: authFullName.trim(),
+      email: authEmail.trim().toLowerCase(),
+      password: authPassword,
+      phone: authPhone.trim() || undefined,
+      preferred_language: "mr",
+    });
+    toast.success(`Account created! Welcome, ${u.full_name}.`);
+    resumePendingAction();
+  } catch (err) {
+    toast.error(getErrorMessage(err));
+  } finally {
+    setAuthLoading(false);
+  }
+};
+
+const handleModalSendOtp = async (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!authEmail.trim()) {
+    toast.error("Enter your email address.");
+    return;
+  }
+  setAuthLoading(true);
+  try {
+    await api.post("/auth/login-otp/send", { email: authEmail.trim().toLowerCase() });
+    toast.success("OTP sent to your email!");
+    setAuthOtpStep("code");
+    setAuthOtpTimer(60);
+    setAuthCanResend(false);
+  } catch (err) {
+    toast.error(getErrorMessage(err));
+  } finally {
+    setAuthLoading(false);
+  }
+};
+
+const handleModalVerifyOtp = async () => {
+  const code = authOtpDigits.join("");
+  if (code.length !== 6) {
+    toast.error("Enter complete 6-digit OTP.");
+    return;
+  }
+  setAuthLoading(true);
+  try {
+    const res = await api.post("/auth/login-otp/verify", {
+      email: authEmail.trim().toLowerCase(),
+      otp: code,
+      code,
+    });
+    localStorage.setItem("access_token", res.data.access_token);
+    localStorage.setItem("refresh_token", res.data.refresh_token);
+    if (typeof document !== "undefined") {
+      document.cookie = `access_token=${res.data.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
+    }
+    toast.success("Login successful!");
+    resumePendingAction();
+  } catch (err) {
+    toast.error(getErrorMessage(err));
+  } finally {
+    setAuthLoading(false);
+  }
+};
+
+const handleOtpChange = (index: number, value: string) => {
+  if (value.length > 1) {
+    const pasted = value.replace(/\D/g, "").slice(0, 6);
+    if (pasted.length > 0) {
+      const newDigits = [...authOtpDigits];
+      for (let i = 0; i < pasted.length; i++) {
+        newDigits[i] = pasted[i];
+      }
+      setAuthOtpDigits(newDigits);
+      const nextIndex = Math.min(pasted.length, 5);
+      otpInputRefs.current[nextIndex]?.focus();
+    }
+    return;
+  }
+  const clean = value.replace(/\D/g, "");
+  const newDigits = [...authOtpDigits];
+  newDigits[index] = clean;
+  setAuthOtpDigits(newDigits);
+  if (clean && index < 5) {
+    otpInputRefs.current[index + 1]?.focus();
+  }
+};
+
+const hasToken = typeof window !== "undefined" && !!localStorage.getItem("access_token");
+const isGuest = !isAuthenticated && !hasToken;
+
+if (!hydrated) {
   return (
-    <div className="min-h-screen bg-[#F4F6F5] text-gray-900 font-sans flex flex-col antialiased">
-      {/* ── Compact Top Header ── */}
-      <header className="bg-white border-b border-gray-200/90 sticky top-0 z-30 shadow-2xs">
-        <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs">
-              <Scale className="w-4 h-4 text-[#059669]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-sm font-extrabold text-[#013B36] tracking-tight">
-                  फास्टकेस नागरिक विधी कक्ष
-                </h1>
-                <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] uppercase border border-[#A7F3D0]">
-                  १-क्लिक सहाय्य
-                </span>
-              </div>
-              <p className="text-[10px] text-gray-500 font-medium">
-                समस्या सांगा • कायदेशीर उपाय जाणून घ्या • कोर्ट अर्ज (₹३०)
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F4F6F5]">
+      <div className="w-8 h-8 rounded-full border-2 border-[#013B36] border-t-[#34D399] animate-spin mb-3" />
+      <p className="text-xs font-semibold text-gray-500">नागरिक विधी कक्ष लोड होत आहे...</p>
+    </div>
+  );
+}
 
-          {/* User Auth Status Button */}
-          <div className="flex items-center gap-2">
-            {isAuthenticated && user ? (
-              <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0] text-xs font-bold">
-                  <User className="w-3 h-3 text-[#059669]" />
-                  <span className="truncate max-w-[120px]">{user.full_name || user.email}</span>
-                </div>
-                <button
-                  onClick={logout}
-                  className="px-2 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
-                  title="Logout"
-                >
-                  बाहेर पडा
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 pl-2">
-                <button
-                  onClick={() => setShowAuthModal(true)}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold shadow-xs transition cursor-pointer"
-                >
-                  <User className="w-3 h-3" />
-                  <span>लॉगिन / नोंदणी</span>
-                </button>
-              </div>
-            )}
+return (
+  <div className="min-h-screen bg-[#F4F6F5] text-gray-900 font-sans flex flex-col antialiased">
+    {/* ── Compact Top Header ── */}
+    <header className="bg-white border-b border-gray-200/90 sticky top-0 z-30 shadow-2xs">
+      <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs">
+            <Scale className="w-4 h-4 text-[#059669]" />
           </div>
-        </div>
-      </header>
-
-      {/* ── Guest Awareness Notification Strip ── */}
-      {isGuest && (
-        <div className="bg-gradient-to-r from-[#021F1B] via-[#03362E] to-[#02201D] text-white px-4 py-2 border-b border-[#03362E]/60 shadow-2xs">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-[#059669] text-white font-black text-[10px] uppercase tracking-wider">
-                अतिथी कक्ष
-              </span>
-              <span className="text-[#6EE7B7] font-medium text-[11px] sm:text-xs">
-                आपण मोफत कायदेशीर उपाय व मार्गदर्शन वाचू शकता. कोर्ट अर्ज तयार व डाऊनलोड करण्यासाठी लॉगिन करा.
+              <h1 className="text-sm font-extrabold text-[#013B36] tracking-tight">
+                फास्टकेस नागरिक विधी कक्ष
+              </h1>
+              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] uppercase border border-[#A7F3D0]">
+                १-क्लिक सहाय्य
               </span>
             </div>
-            <button
-              onClick={() => setShowAuthModal(true)}
-              className="text-[11px] sm:text-xs font-bold text-[#059669] hover:text-[#6EE7B7] transition cursor-pointer flex items-center gap-1 underline underline-offset-2"
-            >
-              <span>येथे लॉगिन करा</span>
-              <ArrowRight className="w-3 h-3" />
-            </button>
+            <p className="text-[10px] text-gray-500 font-medium">
+              समस्या सांगा • कायदेशीर उपाय जाणून घ्या • कोर्ट अर्ज (₹३०)
+            </p>
           </div>
         </div>
-      )}
 
-      {/* ── 3 COMPACT NAVIGATION TABS ── */}
-      <div className="max-w-4xl w-full mx-auto px-4 pt-4 pb-2">
-        <div className="flex p-1 bg-white rounded-xl border border-gray-200 shadow-2xs max-w-xl mx-auto gap-1">
-          {/* Tab 1: कोर्ट अर्ज जनरेटर (₹३०) - DIRECT DEFAULT */}
-          <button
-            onClick={() => setActiveTab("draft")}
-            className={cn(
-              "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
-              activeTab === "draft"
-                ? "bg-[#013B36] text-white shadow-xs"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
-            )}
-          >
-            <FileText className="w-3.5 h-3.5 text-[#059669]" />
-            <span>१. कोर्ट अर्ज जनरेटर (₹३०)</span>
-          </button>
+        {/* User Auth Status Button */}
+        <div className="flex items-center gap-2">
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0] text-xs font-bold">
+                <User className="w-3 h-3 text-[#059669]" />
+                <span className="truncate max-w-[120px]">{user.full_name || user.email}</span>
+              </div>
+              <button
+                onClick={logout}
+                className="px-2 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                title="Logout"
+              >
+                बाहेर पडा
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 pl-2">
+              <button
+                onClick={() => setShowAuthModal(true)}
+                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold shadow-xs transition cursor-pointer"
+              >
+                <User className="w-3 h-3" />
+                <span>लॉगिन / नोंदणी</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
 
-          {/* Tab 2: माझे अर्ज */}
+    {/* ── Guest Awareness Notification Strip ── */}
+    {isGuest && (
+      <div className="bg-gradient-to-r from-[#021F1B] via-[#03362E] to-[#02201D] text-white px-4 py-2 border-b border-[#03362E]/60 shadow-2xs">
+        <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded-full bg-[#059669] text-white font-black text-[10px] uppercase tracking-wider">
+              अतिथी कक्ष
+            </span>
+            <span className="text-[#6EE7B7] font-medium text-[11px] sm:text-xs">
+              आपण मोफत कायदेशीर उपाय व मार्गदर्शन वाचू शकता. कोर्ट अर्ज तयार व डाऊनलोड करण्यासाठी लॉगिन करा.
+            </span>
+          </div>
           <button
-            onClick={() => {
-              if (!isAuthenticated) {
-                requireAuth("tab_saved", () => setActiveTab("saved"));
-              } else {
-                setActiveTab("saved");
-              }
-            }}
-            className={cn(
-              "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer relative",
-              activeTab === "saved"
-                ? "bg-[#013B36] text-white shadow-xs"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
-            )}
+            onClick={() => setShowAuthModal(true)}
+            className="text-[11px] sm:text-xs font-bold text-[#059669] hover:text-[#6EE7B7] transition cursor-pointer flex items-center gap-1 underline underline-offset-2"
           >
-            <FileCheck className="w-3.5 h-3.5 text-[#059669]" />
-            <span>२. माझे अर्ज</span>
-            {savedDocs.length > 0 && (
-              <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#059669] text-white text-[9px] font-black">
-                {savedDocs.length}
-              </span>
-            )}
-          </button>
-
-          {/* Tab 3: मालमत्ता कायदेशीर तपासणी */}
-          <button
-            onClick={() => setActiveTab("property")}
-            className={cn(
-              "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
-              activeTab === "property"
-                ? "bg-[#013B36] text-white shadow-xs"
-                : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
-            )}
-          >
-            <Building2 className="w-3.5 h-3.5 text-[#059669]" />
-            <span>३. मालमत्ता तपासणी</span>
+            <span>येथे लॉगिन करा</span>
+            <ArrowRight className="w-3 h-3" />
           </button>
         </div>
       </div>
+    )}
 
-      {/* ── MAIN CONTENT AREA ── */}
-      <main className={cn("w-full mx-auto px-4 py-3 flex-1 space-y-4 transition-all", activeTab === "draft" ? "max-w-7xl" : "max-w-4xl")}>
+    {/* ── 3 COMPACT NAVIGATION TABS ── */}
+    <div className="max-w-4xl w-full mx-auto px-4 pt-4 pb-2">
+      <div className="flex p-1 bg-white rounded-xl border border-gray-200 shadow-2xs max-w-xl mx-auto gap-1">
+        {/* Tab 1: कोर्ट अर्ज जनरेटर (₹३०) - DIRECT DEFAULT */}
+        <button
+          onClick={() => setActiveTab("draft")}
+          className={cn(
+            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
+            activeTab === "draft"
+              ? "bg-[#013B36] text-white shadow-xs"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
+          )}
+        >
+          <FileText className="w-3.5 h-3.5 text-[#059669]" />
+          <span>१. कोर्ट अर्ज जनरेटर (₹३०)</span>
+        </button>
 
-        {/* ═══════════════════════════════════════════════════════════════════
+        {/* Tab 2: माझे अर्ज */}
+        <button
+          onClick={() => {
+            if (!isAuthenticated) {
+              requireAuth("tab_saved", () => setActiveTab("saved"));
+            } else {
+              setActiveTab("saved");
+            }
+          }}
+          className={cn(
+            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer relative",
+            activeTab === "saved"
+              ? "bg-[#013B36] text-white shadow-xs"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
+          )}
+        >
+          <FileCheck className="w-3.5 h-3.5 text-[#059669]" />
+          <span>२. माझे अर्ज</span>
+          {savedDocs.length > 0 && (
+            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#059669] text-white text-[9px] font-black">
+              {savedDocs.length}
+            </span>
+          )}
+        </button>
+
+        {/* Tab 3: मालमत्ता कायदेशीर तपासणी */}
+        <button
+          onClick={() => setActiveTab("property")}
+          className={cn(
+            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
+            activeTab === "property"
+              ? "bg-[#013B36] text-white shadow-xs"
+              : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
+          )}
+        >
+          <Building2 className="w-3.5 h-3.5 text-[#059669]" />
+          <span>३. मालमत्ता तपासणी</span>
+        </button>
+      </div>
+    </div>
+
+    {/* ── MAIN CONTENT AREA ── */}
+    <main className={cn("w-full mx-auto px-4 py-3 flex-1 space-y-4 transition-all", activeTab === "draft" ? "max-w-7xl" : "max-w-4xl")}>
+
+      {/* ═══════════════════════════════════════════════════════════════════
             अधिकृत तक्रार अर्ज जनरेटर (DIRECT DOCUMENT GENERATOR - ₹30)
         ══════════════════════════════════════════════════════════════════════ */}
-        {activeTab === "draft" && (
-          <div className="space-y-4">
-            {/* ── Direct Problem / Case Selector & Instant Legal Right Banner ── */}
-            <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-gray-100">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-[#013B36] text-white flex items-center justify-center text-xs font-black">
-                    १
-                  </span>
-                  <h2 className="text-sm font-black text-gray-900">
-                    कायदेशीर तक्रारीचा प्रकार निवडा (Select Legal Issue):
-                  </h2>
-                </div>
-                {activeProblem?.helpline && (
-                  <a
-                    href={`tel:${activeProblem.helpline}`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition w-fit"
-                  >
-                    <PhoneCall className="w-3.5 h-3.5 text-red-600" />
-                    <span>{activeProblem.helpline_label}</span>
-                  </a>
-                )}
+      {activeTab === "draft" && (
+        <div className="space-y-4">
+          {/* ── Direct Problem / Case Selector & Instant Legal Right Banner ── */}
+          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-gray-100">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-[#013B36] text-white flex items-center justify-center text-xs font-black">
+                  १
+                </span>
+                <h2 className="text-sm font-black text-gray-900">
+                  कायदेशीर तक्रारीचा प्रकार निवडा (Select Legal Issue):
+                </h2>
               </div>
-
-              {/* Quick 1-Click Problem Selector Chips */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 pt-1">
-                {[
-                  { id: "police_complaint", icon: "📝", label: "पोलीस ठाण्यात तक्रार" },
-                  { id: "cyber_fraud", icon: "💳", label: "बँक / UPI फ्रॉड" },
-                  { id: "fir_registration", icon: "📋", label: "FIR नोंदणी अधिकार" },
-                  { id: "police_refusal", icon: "👮", label: "पोलीस FIR नकार" },
-                  { id: "consumer_fraud", icon: "🛒", label: "ग्राहक तक्रार" },
-                  { id: "property_land", icon: "🏠", label: "जमीन व घर वाद" },
-                  { id: "unpaid_salary", icon: "💼", label: "पगार / नोकरी वाद" },
-                  { id: "women_safety", icon: "👩", label: "महिला सुरक्षा" },
-                  { id: "lost_document", icon: "🔍", label: "कागदपत्रे / फोन गहाळ" },
-                  { id: "bail_procedure", icon: "🗝️", label: "जामीन (Bail)" },
-                  { id: "zero_fir", icon: "📍", label: "Zero FIR" },
-                  { id: "arrest_rights", icon: "🔒", label: "अटक व नागरिक हक्क" },
-                ].map((cat) => {
-                  const isSelected = activeProblem?.id === cat.id;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => {
-                        const found = QUICK_PROBLEMS.find((p) => p.id === cat.id);
-                        if (found) {
-                          setActiveProblem(found);
-                          setSelectedCategoryId(cat.id);
-                          generateDraftForProblem(found, applicantName, applicantPhone, oppositeParty, incidentPlace, incidentDate);
-                        }
-                      }}
-                      className={cn(
-                        "px-2.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border text-left",
-                        isSelected
-                          ? "bg-[#013B36] text-white border-[#013B36] shadow-xs ring-2 ring-[#059669]/40"
-                          : "bg-gray-50 hover:bg-[#ECFDF5] text-gray-700 border-gray-200 hover:border-[#013B36]/30"
-                      )}
-                    >
-                      <span className="text-sm shrink-0">{cat.icon}</span>
-                      <span className="truncate">{cat.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              {activeProblem?.helpline && (
+                <a
+                  href={`tel:${activeProblem.helpline}`}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold transition w-fit"
+                >
+                  <PhoneCall className="w-3.5 h-3.5 text-red-600" />
+                  <span>{activeProblem.helpline_label}</span>
+                </a>
+              )}
             </div>
 
-            {/* 2 COLUMNS NEXT TO EACH OTHER (SIDE-BY-SIDE) */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-              {/* ── LEFT COLUMN: तक्रार अर्जाची माहिती प्रविष्ट करा (Input Form) ── */}
-              <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-                  <h3 className="text-sm font-black text-gray-900 flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-[#059669]" />
-                    <span>तक्रार अर्जाची माहिती प्रविष्ट करा:</span>
-                  </h3>
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
-                    शुल्क: ₹३०/-
-                  </span>
-                </div>
+            {/* Quick 1-Click Problem Selector Chips */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 pt-1">
+              {[
+                { id: "police_complaint", icon: "📝", label: "पोलीस ठाण्यात तक्रार" },
+                { id: "cyber_fraud", icon: "💳", label: "बँक / UPI फ्रॉड" },
+                { id: "fir_registration", icon: "📋", label: "FIR नोंदणी अधिकार" },
+                { id: "police_refusal", icon: "👮", label: "पोलीस FIR नकार" },
+                { id: "consumer_fraud", icon: "🛒", label: "ग्राहक तक्रार" },
+                { id: "property_land", icon: "🏠", label: "जमीन व घर वाद" },
+                { id: "unpaid_salary", icon: "💼", label: "पगार / नोकरी वाद" },
+                { id: "women_safety", icon: "👩", label: "महिला सुरक्षा" },
+                { id: "lost_document", icon: "🔍", label: "कागदपत्रे / फोन गहाळ" },
+                { id: "bail_procedure", icon: "🗝️", label: "जामीन (Bail)" },
+                { id: "zero_fir", icon: "📍", label: "Zero FIR" },
+                { id: "arrest_rights", icon: "🔒", label: "अटक व नागरिक हक्क" },
+              ].map((cat) => {
+                const isSelected = activeProblem?.id === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => {
+                      const found = QUICK_PROBLEMS.find((p) => p.id === cat.id);
+                      if (found) {
+                        setActiveProblem(found);
+                        setSelectedCategoryId(cat.id);
+                        generateDraftForProblem(found, applicantName, applicantPhone, oppositeParty, incidentPlace, incidentDate);
+                      }
+                    }}
+                    className={cn(
+                      "px-2.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer border text-left",
+                      isSelected
+                        ? "bg-[#013B36] text-white border-[#013B36] shadow-xs ring-2 ring-[#059669]/40"
+                        : "bg-gray-50 hover:bg-[#ECFDF5] text-gray-700 border-gray-200 hover:border-[#013B36]/30"
+                    )}
+                  >
+                    <span className="text-sm shrink-0">{cat.icon}</span>
+                    <span className="truncate">{cat.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-                <div className="space-y-3.5">
-                  {/* Section 1: तक्रारदार / अर्जदार */}
-                  <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
-                    <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
-                      <span>१. तक्रारदार / अर्जदाराची माहिती (Complainant):</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          पूर्ण नाव <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={applicantName}
-                          onChange={(e) => setApplicantName(e.target.value)}
-                          placeholder="उदा. रमेश शंकर पाटील"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          मोबाईल क्रमांक
-                        </label>
-                        <input
-                          type="tel"
-                          value={applicantPhone}
-                          onChange={(e) => setApplicantPhone(e.target.value)}
-                          placeholder="उदा. ९८२२००११२२"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          पूर्ण पत्ता
-                        </label>
-                        <input
-                          type="text"
-                          value={applicantAddress}
-                          onChange={(e) => setApplicantAddress(e.target.value)}
-                          placeholder="उदा. फ्लॅट ४०२, गोकुळधाम, पुणे"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          बँकेचे नाव / खाते क्र.
-                        </label>
-                        <input
-                          type="text"
-                          value={bankOrOrgName}
-                          onChange={(e) => setBankOrOrgName(e.target.value)}
-                          placeholder="उदा. SBI बँक / खाते क्र."
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                    </div>
+          {/* 2 COLUMNS NEXT TO EACH OTHER (SIDE-BY-SIDE) */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+            {/* ── LEFT COLUMN: तक्रार अर्जाची माहिती प्रविष्ट करा (Input Form) ── */}
+            <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+                <h3 className="text-sm font-black text-gray-900 flex items-center gap-1.5">
+                  <FileText className="w-4 h-4 text-[#059669]" />
+                  <span>तक्रार अर्जाची माहिती प्रविष्ट करा:</span>
+                </h3>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
+                  शुल्क: ₹३०/-
+                </span>
+              </div>
+
+              <div className="space-y-3.5">
+                {/* Section 1: तक्रारदार / अर्जदार */}
+                <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
+                  <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
+                    <span>१. तक्रारदार / अर्जदाराची माहिती (Complainant):</span>
                   </div>
-
-                  {/* Section 2: विरोधी पक्ष */}
-                  <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
-                    <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
-                      <span>२. विरोधी पक्ष / प्रतिवादीची माहिती (Opposite Party):</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          विरोधी पक्ष / कंपनीचे नाव <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={oppositeParty}
-                          onChange={(e) => setOppositeParty(e.target.value)}
-                          placeholder="उदा. ABC प्रा. लि. / बँक मॅनेजर"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          पत्ता / शाखा / ठिकाण
-                        </label>
-                        <input
-                          type="text"
-                          value={opponentAddress}
-                          onChange={(e) => setOpponentAddress(e.target.value)}
-                          placeholder="उदा. मुख्य शाखा, शिवाजीनगर, पुणे"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          दावा / फसवणूक रक्कम ₹
-                        </label>
-                        <input
-                          type="text"
-                          value={claimAmount}
-                          onChange={(e) => setClaimAmount(e.target.value)}
-                          placeholder="उदा. ५०,०००"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          UTR / खाते / तक्रार क्र.
-                        </label>
-                        <input
-                          type="text"
-                          value={accountOrUtr}
-                          onChange={(e) => setAccountOrUtr(e.target.value)}
-                          placeholder="उदा. UTR9823487123"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section 3: घटना तपशील & जादा माहिती */}
-                  <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
-                    <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
-                      <span>३. घटनेचा दिनांक, ठिकाण व जादा तपशील:</span>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          घटनेची तारीख
-                        </label>
-                        <input
-                          type="date"
-                          value={incidentDate}
-                          onChange={(e) => setIncidentDate(e.target.value)}
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          अंदाजे वेळ
-                        </label>
-                        <input
-                          type="text"
-                          value={incidentTime}
-                          onChange={(e) => setIncidentTime(e.target.value)}
-                          placeholder="उदा. दुपारी २:३० वाजता"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                          घटना ठिकाण व शहर
-                        </label>
-                        <input
-                          type="text"
-                          value={incidentPlace}
-                          onChange={(e) => setIncidentPlace(e.target.value)}
-                          placeholder="उदा. शिवाजीनगर, पुणे"
-                          className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
-                        />
-                      </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        पूर्ण नाव <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={applicantName}
+                        onChange={(e) => setApplicantName(e.target.value)}
+                        placeholder="उदा. रमेश शंकर पाटील"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                        विशेष हकीकत / पुराव्यांचा तपशील (ऐच्छिक)
+                        मोबाईल क्रमांक
                       </label>
-                      <textarea
-                        rows={2}
-                        value={extraDetails}
-                        onChange={(e) => setExtraDetails(e.target.value)}
-                        placeholder="घटनेची जादा माहिती किंवा महत्त्वाचे मुद्दे येथे प्रविष्ट करा..."
+                      <input
+                        type="tel"
+                        value={applicantPhone}
+                        onChange={(e) => setApplicantPhone(e.target.value)}
+                        placeholder="उदा. ९८२२००११२२"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        पूर्ण पत्ता
+                      </label>
+                      <input
+                        type="text"
+                        value={applicantAddress}
+                        onChange={(e) => setApplicantAddress(e.target.value)}
+                        placeholder="उदा. फ्लॅट ४०२, गोकुळधाम, पुणे"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        बँकेचे नाव / खाते क्र.
+                      </label>
+                      <input
+                        type="text"
+                        value={bankOrOrgName}
+                        onChange={(e) => setBankOrOrgName(e.target.value)}
+                        placeholder="उदा. SBI बँक / खाते क्र."
                         className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
                       />
                     </div>
                   </div>
+                </div>
 
-                  {/* Format Preference & Action */}
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-gray-700 text-[11px]">दस्तऐवज स्वरूप:</span>
-                      <div className="inline-flex rounded-lg border border-gray-300 p-0.5 bg-white">
-                        <button
-                          type="button"
-                          onClick={() => setPageFormatPreference("auto")}
-                          className={cn(
-                            "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
-                            pageFormatPreference === "auto" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
-                          )}
-                        >
-                          ⚙️ आपोआप
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPageFormatPreference("1page")}
-                          className={cn(
-                            "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
-                            pageFormatPreference === "1page" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
-                          )}
-                        >
-                          📄 १ पान
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setPageFormatPreference("2page")}
-                          className={cn(
-                            "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
-                            pageFormatPreference === "2page" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
-                          )}
-                        >
-                          📑 २ पाने
-                        </button>
-                      </div>
+                {/* Section 2: विरोधी पक्ष */}
+                <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
+                  <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
+                    <span>२. विरोधी पक्ष / प्रतिवादीची माहिती (Opposite Party):</span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        विरोधी पक्ष / कंपनीचे नाव <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={oppositeParty}
+                        onChange={(e) => setOppositeParty(e.target.value)}
+                        placeholder="उदा. ABC प्रा. लि. / बँक मॅनेजर"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
                     </div>
-
-                    <button
-                      onClick={handleGenerateDocument}
-                      disabled={isDrafting}
-                      className="w-full sm:w-auto px-6 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-xs rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-                    >
-                      {isDrafting ? (
-                        <>
-                          <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          <span>अर्ज तयार होत आहे...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-3.5 h-3.5 text-white" />
-                          <span>अधिकृत अर्ज तयार करा</span>
-                        </>
-                      )}
-                    </button>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        पत्ता / शाखा / ठिकाण
+                      </label>
+                      <input
+                        type="text"
+                        value={opponentAddress}
+                        onChange={(e) => setOpponentAddress(e.target.value)}
+                        placeholder="उदा. मुख्य शाखा, शिवाजीनगर, पुणे"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        दावा / फसवणूक रक्कम ₹
+                      </label>
+                      <input
+                        type="text"
+                        value={claimAmount}
+                        onChange={(e) => setClaimAmount(e.target.value)}
+                        placeholder="उदा. ५०,०००"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        UTR / खाते / तक्रार क्र.
+                      </label>
+                      <input
+                        type="text"
+                        value={accountOrUtr}
+                        onChange={(e) => setAccountOrUtr(e.target.value)}
+                        placeholder="उदा. UTR9823487123"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* ── RIGHT COLUMN: अधिकृत तक्रार अर्ज पूर्वावलोकन (Live A4 Preview & Actions) ── */}
-              <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-3 lg:sticky lg:top-20">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span className="text-xs font-black text-gray-900">अधिकृत तक्रार अर्ज पूर्वावलोकन (Preview)</span>
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#064e3b] border border-[#A7F3D0]">
-                      {pageFormatPreference === "2page" || (pageFormatPreference === "auto" && extraDetails.trim().length > 120)
-                        ? "📑 २ पाने कोर्ट मसुदा"
-                        : "📄 १ पान कोर्ट मसुदा"}
-                    </span>
+                {/* Section 3: घटना तपशील & जादा माहिती */}
+                <div className="bg-gray-50/80 p-3 rounded-xl border border-gray-200 space-y-2">
+                  <div className="text-[11px] font-black text-[#064e3b] uppercase tracking-wide flex items-center gap-1">
+                    <span>३. घटनेचा दिनांक, ठिकाण व जादा तपशील:</span>
                   </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        घटनेची तारीख
+                      </label>
+                      <input
+                        type="date"
+                        value={incidentDate}
+                        onChange={(e) => setIncidentDate(e.target.value)}
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        अंदाजे वेळ
+                      </label>
+                      <input
+                        type="text"
+                        value={incidentTime}
+                        onChange={(e) => setIncidentTime(e.target.value)}
+                        placeholder="उदा. दुपारी २:३० वाजता"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        घटना ठिकाण व शहर
+                      </label>
+                      <input
+                        type="text"
+                        value={incidentPlace}
+                        onChange={(e) => setIncidentPlace(e.target.value)}
+                        placeholder="उदा. शिवाजीनगर, पुणे"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                      विशेष हकीकत / पुराव्यांचा तपशील (ऐच्छिक)
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={extraDetails}
+                      onChange={(e) => setExtraDetails(e.target.value)}
+                      placeholder="घटनेची जादा माहिती किंवा महत्त्वाचे मुद्दे येथे प्रविष्ट करा..."
+                      className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                    />
+                  </div>
+                </div>
 
-                  {/* Actions */}
+                {/* Format Preference & Action */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
                   <div className="flex items-center gap-2">
-                    {isPaid ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (generatedDoc) {
-                              navigator.clipboard.writeText(generatedDoc);
-                              toast.success("अर्जाचा मजकूर कॉपी केला!");
-                            }
-                          }}
-                          className="px-2.5 py-1 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center gap-1 cursor-pointer"
-                        >
-                          <Copy className="w-3 h-3 text-gray-600" />
-                          <span>कॉपी</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                          className="px-3 py-1 text-xs font-black rounded-lg border border-[#013B36] bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer shadow-xs"
-                        >
-                          <Printer className="w-3 h-3 text-[#6EE7B7]" />
-                          <span>प्रिंट / Save as PDF</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isDownloadingPdf}
-                          onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                          className="px-3 py-1 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1 cursor-pointer shadow-md shadow-[#013B36]/25 disabled:opacity-60"
-                        >
-                          <Download className="w-3 h-3 text-white" />
-                          <span>{isDownloadingPdf ? "PDF डाऊनलोड..." : "PDF डाऊनलोड"}</span>
-                        </button>
-                      </>
-                    ) : (
+                    <span className="font-bold text-gray-700 text-[11px]">दस्तऐवज स्वरूप:</span>
+                    <div className="inline-flex rounded-lg border border-gray-300 p-0.5 bg-white">
                       <button
                         type="button"
-                        onClick={() => setShowPayModal(true)}
-                        className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 shadow-md shadow-[#013B36]/25 cursor-pointer"
+                        onClick={() => setPageFormatPreference("auto")}
+                        className={cn(
+                          "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
+                          pageFormatPreference === "auto" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
+                        )}
                       >
-                        <CreditCard className="w-3.5 h-3.5 text-white" />
-                        <span>₹३० भरणा करा व डाऊनलोड करा →</span>
+                        ⚙️ आपोआप
                       </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* ── Realistic Interactive A4 Court Document Paper Preview ── */}
-                <div className="p-3 sm:p-5 bg-slate-200/90 rounded-2xl border border-slate-300 max-h-[750px] overflow-y-auto shadow-inner">
-                  {generatedDoc ? (
-                    <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
-                      {/* Top Handbook Header */}
-                      <div className="border-b-2 border-slate-900 pb-2">
-                        <div className="flex justify-between items-start text-xs text-slate-700 font-bold mb-1">
-                          <span className="text-slate-950 text-sm">
-                            नमुना अर्ज &bull; {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार"}
-                          </span>
-                          <span className="text-right text-[11px] font-semibold text-slate-600">
-                            नमुना आवृत्ती &bull; माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
-                          </span>
-                        </div>
-                        <div className="flex justify-between items-center text-[10px]">
-                          <span className="font-bold text-emerald-800">
-                            महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
-                          </span>
-                          <span className="italic text-red-600 font-medium">
-                            कायदेशीर सल्ल्याचा पर्याय नाही
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Recipient */}
-                      <div className="space-y-0.5 text-xs text-slate-950 font-semibold leading-relaxed">
-                        <div className="font-bold">प्रति,</div>
-                        <div className="pl-3">
-                          मा. ठाणे प्रभारी अधिकारी,<br />
-                          {(opponentAddress || incidentPlace || "स्थानिक").includes("पोलीस")
-                            ? (opponentAddress || incidentPlace || "स्थानिक")
-                            : `${opponentAddress || incidentPlace || "स्थानिक"} पोलीस ठाणे`},<br />
-                          {incidentPlace ? `${incidentPlace}, ` : ""}जिल्हा {incidentPlace || "स्थानिक"}.
-                        </div>
-                      </div>
-
-                      {/* Subject */}
-                      <div className="bg-slate-50 border-l-3 border-l-slate-900 p-2.5 rounded text-xs space-y-1">
-                        <div>
-                          <span className="font-bold text-slate-950">विषय: </span>
-                          <span className="underline font-bold text-slate-950">
-                            {((activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "तक्रार अर्ज").replace(/तक्रार\s*$/, "").replace(/अर्ज\s*$/, "").trim()} बाबत तक्रार
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Applicant Opening */}
-                      <div className="text-xs text-slate-950 space-y-1">
-                        <div className="font-bold">महोदय/महोदया,</div>
-                        <p className="leading-relaxed indent-3">
-                          मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, वय [वय], राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
-                        </p>
-                      </div>
-
-                      {/* Timeline */}
-                      <div className="space-y-1.5 text-xs text-slate-900 text-justify">
-                        <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
-                        <div className="space-y-1 pl-2">
-                          <p className="leading-relaxed">
-                            <b>१.</b> दिनांक <b>{incidentDate || new Date().toLocaleDateString("mr-IN")}</b> रोजी सुमारे <b>{incidentTime ? `${incidentTime} वाजता` : "सदर वेळी"}</b> <b>{incidentPlace || "स्थानिक"}</b> येथे {extraDetails.trim() ? extraDetails : (activeProblem?.draft_template?.body_facts?.replace(/\[[^\]]+\]/g, "") || "विरोधी पक्षाने गैरव्यवहार केला")}...
-                          </p>
-                          <p className="leading-relaxed">
-                            <b>२.</b> <b>{oppositeParty || "आरोपी / विरोधी पक्ष"}</b> (पत्ता: {opponentAddress || "नमूद पत्ता"}) यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
-                          </p>
-                          <p className="leading-relaxed">
-                            <b>३.</b> या घटनेचे साक्षीदार / पुरावे: {accountOrUtr ? `व्यवहार UTR/पावती क्र. ${accountOrUtr}, ` : ""}{bankOrOrgName ? `बँक/संस्था ${bankOrOrgName}, ` : ""}संबंधित साक्षीदार व पुरावे.
-                          </p>
-                          <p className="leading-relaxed">
-                            <b>४.</b> यामुळे माझे <b>{claimAmount ? `आर्थिक नुकसान रुपये ₹ ${claimAmount}/-` : "शारीरिक / आर्थिक नुकसान व मानसिक त्रास"}</b> झाले आहे.
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Statutory Note */}
-                      <div className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify">
-                        वरील कृत्ये <b>भारतीय न्याय संहिता, 2023</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम 173</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम 174</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
-                      </div>
-
-                      {/* Relief */}
-                      <div className="space-y-1 text-xs">
-                        <div className="font-bold text-slate-950 underline">विनंती:</div>
-                        <div className="space-y-0.5 pl-2 text-slate-900 leading-relaxed">
-                          <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.</div>
-                          <div>२. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
-                          <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.</div>
-                        </div>
-                      </div>
-
-                      {/* Enclosures */}
-                      <div className="text-xs text-slate-700 space-y-0.5">
-                        <div className="font-bold text-slate-950">जोडपत्रे:</div>
-                        <div className="pl-2">
-                          <div>१. ओळखपत्राची प्रति (आधार कार्ड)</div>
-                          <div>२. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट</div>
-                          <div>३. साक्षीदारांची यादी</div>
-                        </div>
-                      </div>
-
-                      {/* Footer & Signature */}
-                      <div className="flex justify-between items-end pt-3 text-xs">
-                        <div>
-                          <div><b>ठिकाण:</b> {incidentPlace || "स्थानिक"}</div>
-                          <div><b>दिनांक:</b> {incidentDate || new Date().toLocaleDateString("mr-IN")}</div>
-                        </div>
-                        <div className="text-right min-w-[200px]">
-                          <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
-                          <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
-                          <div className="font-bold text-slate-950">{applicantName || "नागरिक अर्जदार"}</div>
-                          <div className="text-[11px] text-slate-600">{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</div>
-                          <div className="text-[11px] text-slate-600">मोबाईल: {applicantPhone || "________________"}{user?.email ? ` • ई-मेल: ${user.email}` : ""}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-center py-20 text-slate-400 space-y-2">
-                      <FileText className="w-10 h-10 mx-auto opacity-30 text-[#013B36]" />
-                      <p className="text-xs font-semibold text-slate-600">
-                        डाव्या बाजूला माहिती भरा किंवा 'अधिकृत अर्ज तयार करा' वर क्लिक करा.
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        येथे थेट कोर्ट-मान्य A4 अर्जाचे पूर्वावलोकन दिसेल.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ═══════════════════════════════════════════════════════════════════
-            TAB 3: माझे अर्ज (SAVED DOCUMENTS & CLOUD LOOKUP)
-        ══════════════════════════════════════════════════════════════════════ */}
-        {activeTab === "saved" && (
-          <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
-              <h3 className="text-sm font-black text-gray-900 flex items-center gap-1.5">
-                <FileCheck className="w-4 h-4 text-[#059669]" />
-                <span>माझे जतन केलेले अर्ज ({savedDocs.length})</span>
-              </h3>
-              <span className="text-[11px] text-gray-500 font-medium">
-                आपले सर्व अर्ज क्लाऊड डेटाबेसमध्ये सुरक्षित जतन आहेत
-              </span>
-            </div>
-
-            {/* Mobile Number Record Lookup Box */}
-            <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5 space-y-2">
-              <div className="flex items-center gap-2">
-                <Smartphone className="w-4 h-4 text-[#013B36]" />
-                <span className="text-xs font-bold text-[#013B36]">
-                  आधीचे अर्ज शोधा (Find Previous Records by Mobile Number):
-                </span>
-              </div>
-              <p className="text-[11px] text-gray-600">
-                तुम्ही यापूर्वी तयार केलेले अर्ज कोणत्याही डिव्हाइसवर पुन्हा पाहण्यासाठी व डाऊनलोड करण्यासाठी तुमचा १०-अंकी मोबाईल नंबर प्रविष्ट करा.
-              </p>
-              <div className="flex gap-2">
-                <input
-                  type="tel"
-                  value={searchPhoneInput}
-                  onChange={(e) => setSearchPhoneInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
-                  placeholder="उदा. 9876543210 (तुमचा मोबाईल नंबर)"
-                  className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-[#013B36] focus:ring-1 focus:ring-[#059669]/20"
-                />
-                <button
-                  type="button"
-                  onClick={() => handleSearchByPhone()}
-                  disabled={isSearchingPhone}
-                  className="px-4 py-2 bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  {isSearchingPhone ? (
-                    <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                      <span>शोधत आहे...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Search className="w-3.5 h-3.5" />
-                      <span>अर्ज शोधा</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {savedDocs.length === 0 ? (
-              <div className="text-center py-8 text-gray-400 space-y-2">
-                <FileText className="w-8 h-8 mx-auto opacity-40" />
-                <p className="text-xs font-semibold">अद्याप कोणताही अर्ज जतन केलेला नाही.</p>
-                <button
-                  onClick={() => setActiveTab("draft")}
-                  className="text-xs font-bold text-[#059669] hover:underline cursor-pointer"
-                >
-                  नवीन अर्ज तयार करा →
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {savedDocs.map((doc, i) => (
-                  <div
-                    key={doc.id || i}
-                    className="p-3 bg-gray-50 rounded-xl border border-gray-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
-                  >
-                    <div>
-                      <strong className="text-gray-900 font-bold block">{doc.title}</strong>
-                      <span className="text-[10px] text-gray-500 font-medium">
-                        तारीख: {doc.date} &bull; पावती क्र.: {doc.id} {doc.applicant_name ? `• अर्जदार: ${doc.applicant_name}` : ""}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
                       <button
+                        type="button"
+                        onClick={() => setPageFormatPreference("1page")}
+                        className={cn(
+                          "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
+                          pageFormatPreference === "1page" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
+                        )}
+                      >
+                        📄 १ पान
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPageFormatPreference("2page")}
+                        className={cn(
+                          "px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer",
+                          pageFormatPreference === "2page" ? "bg-[#013B36] text-white" : "text-gray-600 hover:text-black"
+                        )}
+                      >
+                        📑 २ पाने
+                      </button>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={handleGenerateDocument}
+                    disabled={isDrafting}
+                    className="w-full sm:w-auto px-6 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-xs rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    {isDrafting ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <span>अर्ज तयार होत आहे...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5 text-white" />
+                        <span>अधिकृत अर्ज तयार करा</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* ── RIGHT COLUMN: अधिकृत तक्रार अर्ज पूर्वावलोकन (Live A4 Preview & Actions) ── */}
+            <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-3 lg:sticky lg:top-20">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <span className="text-xs font-black text-gray-900">अधिकृत तक्रार अर्ज पूर्वावलोकन (Preview)</span>
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#064e3b] border border-[#A7F3D0]">
+                    {pageFormatPreference === "2page" || (pageFormatPreference === "auto" && extraDetails.trim().length > 120)
+                      ? "📑 २ पाने कोर्ट मसुदा"
+                      : "📄 १ पान कोर्ट मसुदा"}
+                  </span>
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2">
+                  {isPaid ? (
+                    <>
+                      <button
+                        type="button"
                         onClick={() => {
-                          navigator.clipboard.writeText(doc.content);
-                          toast.success("मजकूर कॉपी केला!");
+                          if (generatedDoc) {
+                            navigator.clipboard.writeText(generatedDoc);
+                            toast.success("अर्जाचा मजकूर कॉपी केला!");
+                          }
                         }}
-                        className="px-2 py-1 text-xs font-bold rounded-lg border border-gray-200 bg-white hover:bg-gray-100 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center gap-1 cursor-pointer"
                       >
                         <Copy className="w-3 h-3 text-gray-600" />
                         <span>कॉपी</span>
                       </button>
                       <button
-                        onClick={() => {
-                          setGeneratedDoc(doc.content);
-                          setActiveTab("draft");
-                          setIsPaid(true);
-                        }}
-                        className="px-2.5 py-1 text-xs font-bold rounded-lg border border-[#013B36] bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer"
+                        type="button"
+                        onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
+                        className="px-3 py-1 text-xs font-black rounded-lg border border-[#013B36] bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer shadow-xs"
                       >
                         <Printer className="w-3 h-3 text-[#6EE7B7]" />
-                        <span>पहा / प्रिंट</span>
+                        <span>प्रिंट / Save as PDF</span>
                       </button>
                       <button
                         type="button"
                         disabled={isDownloadingPdf}
-                        onClick={() => downloadPetitionPdf(doc.content, doc.title, doc.id)}
-                        className="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1 cursor-pointer shadow-xs disabled:opacity-60"
-                        title="PDF डाऊनलोड करा"
+                        onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
+                        className="px-3 py-1 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1 cursor-pointer shadow-md shadow-[#013B36]/25 disabled:opacity-60"
                       >
                         <Download className="w-3 h-3 text-white" />
-                        <span>PDF डाऊनलोड</span>
+                        <span>{isDownloadingPdf ? "PDF डाऊनलोड..." : "PDF डाऊनलोड"}</span>
                       </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowPayModal(true)}
+                      className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 shadow-md shadow-[#013B36]/25 cursor-pointer"
+                    >
+                      <CreditCard className="w-3.5 h-3.5 text-white" />
+                      <span>₹३० भरणा करा व डाऊनलोड करा →</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Realistic Interactive A4 Court Document Paper Preview ── */}
+              <div className="p-3 sm:p-5 bg-slate-200/90 rounded-2xl border border-slate-300 max-h-[750px] overflow-y-auto shadow-inner">
+                {generatedDoc ? (
+                  <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
+                    {/* Top Handbook Header */}
+                    <div className="border-b-2 border-slate-900 pb-2">
+                      <div className="flex justify-between items-start text-xs text-slate-700 font-bold mb-1">
+                        <span className="text-slate-950 text-sm">
+                          नमुना अर्ज &bull; {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार"}
+                        </span>
+                        <span className="text-right text-[11px] font-semibold text-slate-600">
+                          नमुना आवृत्ती &bull; माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
+                        </span>
+                      </div>
+                      <div className="flex justify-between items-center text-[10px]">
+                        <span className="font-bold text-emerald-800">
+                          महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
+                        </span>
+                        <span className="italic text-red-600 font-medium">
+                          कायदेशीर सल्ल्याचा पर्याय नाही
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Recipient */}
+                    <div className="space-y-0.5 text-xs text-slate-950 font-semibold leading-relaxed">
+                      <div className="font-bold">प्रति,</div>
+                      <div className="pl-3">
+                        मा. ठाणे प्रभारी अधिकारी,<br />
+                        {(opponentAddress || incidentPlace || "स्थानिक").includes("पोलीस")
+                          ? (opponentAddress || incidentPlace || "स्थानिक")
+                          : `${opponentAddress || incidentPlace || "स्थानिक"} पोलीस ठाणे`},<br />
+                        {incidentPlace ? `${incidentPlace}, ` : ""}जिल्हा {incidentPlace || "स्थानिक"}.
+                      </div>
+                    </div>
+
+                    {/* Subject */}
+                    <div className="bg-slate-50 border-l-3 border-l-slate-900 p-2.5 rounded text-xs space-y-1">
+                      <div>
+                        <span className="font-bold text-slate-950">विषय: </span>
+                        <span className="underline font-bold text-slate-950">
+                          {((activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "तक्रार अर्ज").replace(/तक्रार\s*$/, "").replace(/अर्ज\s*$/, "").trim()} बाबत तक्रार
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Applicant Opening */}
+                    <div className="text-xs text-slate-950 space-y-1">
+                      <div className="font-bold">महोदय/महोदया,</div>
+                      <p className="leading-relaxed indent-3">
+                        मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, वय [वय], राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
+                      </p>
+                    </div>
+
+                    {/* Timeline */}
+                    <div className="space-y-1.5 text-xs text-slate-900 text-justify">
+                      <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
+                      <div className="space-y-1 pl-2">
+                        <p className="leading-relaxed">
+                          <b>१.</b> दिनांक <b>{incidentDate || new Date().toLocaleDateString("mr-IN")}</b> रोजी सुमारे <b>{incidentTime ? `${incidentTime} वाजता` : "सदर वेळी"}</b> <b>{incidentPlace || "स्थानिक"}</b> येथे {extraDetails.trim() ? extraDetails : (activeProblem?.draft_template?.body_facts?.replace(/\[[^\]]+\]/g, "") || "विरोधी पक्षाने गैरव्यवहार केला")}...
+                        </p>
+                        <p className="leading-relaxed">
+                          <b>२.</b> <b>{oppositeParty || "आरोपी / विरोधी पक्ष"}</b> (पत्ता: {opponentAddress || "नमूद पत्ता"}) यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
+                        </p>
+                        <p className="leading-relaxed">
+                          <b>३.</b> या घटनेचे साक्षीदार / पुरावे: {accountOrUtr ? `व्यवहार UTR/पावती क्र. ${accountOrUtr}, ` : ""}{bankOrOrgName ? `बँक/संस्था ${bankOrOrgName}, ` : ""}संबंधित साक्षीदार व पुरावे.
+                        </p>
+                        <p className="leading-relaxed">
+                          <b>४.</b> यामुळे माझे <b>{claimAmount ? `आर्थिक नुकसान रुपये ₹ ${claimAmount}/-` : "शारीरिक / आर्थिक नुकसान व मानसिक त्रास"}</b> झाले आहे.
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Statutory Note */}
+                    <div className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify">
+                      वरील कृत्ये <b>भारतीय न्याय संहिता, 2023</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम 173</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम 174</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
+                    </div>
+
+                    {/* Relief */}
+                    <div className="space-y-1 text-xs">
+                      <div className="font-bold text-slate-950 underline">विनंती:</div>
+                      <div className="space-y-0.5 pl-2 text-slate-900 leading-relaxed">
+                        <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.</div>
+                        <div>२. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
+                        <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.</div>
+                      </div>
+                    </div>
+
+                    {/* Enclosures */}
+                    <div className="text-xs text-slate-700 space-y-0.5">
+                      <div className="font-bold text-slate-950">जोडपत्रे:</div>
+                      <div className="pl-2">
+                        <div>१. ओळखपत्राची प्रति (आधार कार्ड)</div>
+                        <div>२. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट</div>
+                        <div>३. साक्षीदारांची यादी</div>
+                      </div>
+                    </div>
+
+                    {/* Footer & Signature */}
+                    <div className="flex justify-between items-end pt-3 text-xs">
+                      <div>
+                        <div><b>ठिकाण:</b> {incidentPlace || "स्थानिक"}</div>
+                        <div><b>दिनांक:</b> {incidentDate || new Date().toLocaleDateString("mr-IN")}</div>
+                      </div>
+                      <div className="text-right min-w-[200px]">
+                        <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
+                        <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
+                        <div className="font-bold text-slate-950">{applicantName || "नागरिक अर्जदार"}</div>
+                        <div className="text-[11px] text-slate-600">{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</div>
+                        <div className="text-[11px] text-slate-600">मोबाईल: {applicantPhone || "________________"}{user?.email ? ` • ई-मेल: ${user.email}` : ""}</div>
+                      </div>
                     </div>
                   </div>
-                ))}
+                ) : (
+                  <div className="text-center py-20 text-slate-400 space-y-2">
+                    <FileText className="w-10 h-10 mx-auto opacity-30 text-[#013B36]" />
+                    <p className="text-xs font-semibold text-slate-600">
+                      डाव्या बाजूला माहिती भरा किंवा 'अधिकृत अर्ज तयार करा' वर क्लिक करा.
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      येथे थेट कोर्ट-मान्य A4 अर्जाचे पूर्वावलोकन दिसेल.
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* ═══════════════════════════════════════════════════════════════════
-            TAB 4: मालमत्ता कायदेशीर तपासणी (PROPERTY LEGAL CHECK & COURT SEARCH)
+      {/* ═══════════════════════════════════════════════════════════════════
+            TAB 3: माझे अर्ज (SAVED DOCUMENTS & CLOUD LOOKUP)
         ══════════════════════════════════════════════════════════════════════ */}
-        {activeTab === "property" && (
-          <PropertyLegalCheck lang={lang} />
-        )}
-      </main>
+      {activeTab === "saved" && (
+        <div className="bg-white rounded-2xl border border-gray-200/90 p-4 sm:p-5 shadow-xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+            <h3 className="text-sm font-black text-gray-900 flex items-center gap-1.5">
+              <FileCheck className="w-4 h-4 text-[#059669]" />
+              <span>माझे जतन केलेले अर्ज ({savedDocs.length})</span>
+            </h3>
+            <span className="text-[11px] text-gray-500 font-medium">
+              आपले सर्व अर्ज क्लाऊड डेटाबेसमध्ये सुरक्षित जतन आहेत
+            </span>
+          </div>
 
-      {/* ── Integrated ₹30 Payment Modal ── */}
-      {showPayModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
-          <div className="w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
-            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#013B36] flex items-center justify-center border border-[#A7F3D0]">
-                  <CreditCard className="w-4 h-4 text-[#059669]" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-black text-gray-900">अधिकृत कोर्ट अर्ज - सुरक्षित भरणा</h4>
-                  <p className="text-[10px] text-gray-500 font-medium">Fastcase Legal ERP &bull; 256-bit SSL Secure</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowPayModal(false)}
-                className="text-gray-400 hover:text-gray-600 text-xs p-1 rounded-lg hover:bg-gray-100 cursor-pointer"
-              >
-                ✕
-              </button>
+          {/* Mobile Number Record Lookup Box */}
+          <div className="bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl p-3.5 space-y-2">
+            <div className="flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-[#013B36]" />
+              <span className="text-xs font-bold text-[#013B36]">
+                आधीचे अर्ज शोधा (Find Previous Records by Mobile Number):
+              </span>
             </div>
-
-            {/* Price Banner */}
-            <div className="p-3.5 bg-[#ECFDF5] rounded-xl border border-[#A7F3D0] flex items-center justify-between">
-              <div>
-                <span className="text-[11px] text-[#013B36] font-bold block">एकवेळ अधिकृत ड्राफ्टिंग शुल्क:</span>
-                <span className="text-[10px] text-gray-600">वकिलांचे ₹१,५०० वाचवा &bull; कोर्ट-मान्य A4 PDF</span>
-              </div>
-              <div className="text-2xl font-black text-[#013B36]">₹३०/-</div>
-            </div>
-
-            {/* Payment Method Tabs */}
-            <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1 text-xs font-bold">
+            <p className="text-[11px] text-gray-600">
+              तुम्ही यापूर्वी तयार केलेले अर्ज कोणत्याही डिव्हाइसवर पुन्हा पाहण्यासाठी व डाऊनलोड करण्यासाठी तुमचा १०-अंकी मोबाईल नंबर प्रविष्ट करा.
+            </p>
+            <div className="flex gap-2">
+              <input
+                type="tel"
+                value={searchPhoneInput}
+                onChange={(e) => setSearchPhoneInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 10))}
+                placeholder="उदा. 9876543210 (तुमचा मोबाईल नंबर)"
+                className="flex-1 px-3 py-2 bg-white border border-gray-300 rounded-xl font-mono text-xs focus:outline-none focus:border-[#013B36] focus:ring-1 focus:ring-[#059669]/20"
+              />
               <button
                 type="button"
-                onClick={() => setPaymentTab("upi_qr")}
-                className={cn(
-                  "py-2 px-2 rounded-lg transition text-center flex items-center justify-center gap-1.5 cursor-pointer",
-                  paymentTab === "upi_qr"
-                    ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200"
-                    : "text-gray-600 hover:text-gray-900"
-                )}
+                onClick={() => handleSearchByPhone()}
+                disabled={isSearchingPhone}
+                className="px-4 py-2 bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
-                <QrCode className="w-4 h-4 text-[#059669]" />
-                <span>📱 UPI QR स्कॅन</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaymentTab("card")}
-                className={cn(
-                  "py-2 px-2 rounded-lg transition text-center flex items-center justify-center gap-1.5 cursor-pointer",
-                  paymentTab === "card"
-                    ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200"
-                    : "text-gray-600 hover:text-gray-900"
-                )}
-              >
-                <CreditCard className="w-4 h-4 text-[#059669]" />
-                <span>💳 कार्ड / Razorpay</span>
-              </button>
-            </div>
-
-            {/* Tab 1: Direct UPI QR (Default Open!) */}
-            {paymentTab === "upi_qr" && (
-              <div className="space-y-3 text-center">
-                <div className="p-3 bg-white rounded-xl border border-gray-200 inline-block shadow-2xs mx-auto">
-                  <img
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi%3A%2F%2Fpay%3Fpa%3D087100108358%40cosb0000087.ifsc.npci%26pn%3DSOSM%2520SERVICES%2520PRIVATE%2520LIMITED%26am%3D30%26cu%3DINR%26tn%3DCourt%2520Petition%2520Draft"
-                    alt="Cosmos Bank UPI QR Code"
-                    className="w-44 h-44 mx-auto rounded-lg"
-                  />
-                </div>
-                <p className="text-xs font-bold text-gray-700">
-                  कोणत्याही UPI अ‍ॅपद्वारे (PhonePe, GPay, Paytm) स्कॅन करून ₹३० पाठवा
-                </p>
-
-                {/* Company Account Info Box */}
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left text-[11px] space-y-1">
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                    <span className="text-gray-500 font-medium">कंपनी नाव:</span>
-                    <span className="font-bold text-gray-900 text-right">SOSM SERVICES PRIVATE LIMITED</span>
-                  </div>
-                  <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                    <span className="text-gray-500 font-medium">बँक खाते क्र.:</span>
-                    <div className="flex items-center gap-1">
-                      <span className="font-mono font-bold text-[#013B36]">087100108358</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText("087100108358");
-                          toast.success("खाते क्रमांक कॉपी केला!");
-                        }}
-                        className="text-[#059669] hover:text-[#013B36] p-0.5 cursor-pointer"
-                        title="Copy Account Number"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-gray-500 font-medium">बँक / IFSC:</span>
-                    <div className="flex items-center gap-1">
-                      <span className="font-mono font-bold text-[#013B36]">COSB0000087</span>
-                      <span className="text-[10px] text-gray-500">(Cosmos Bank)</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          navigator.clipboard.writeText("COSB0000087");
-                          toast.success("IFSC कोड कॉपी केला!");
-                        }}
-                        className="text-[#059669] hover:text-[#013B36] p-0.5 cursor-pointer"
-                        title="Copy IFSC Code"
-                      >
-                        <Copy className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-1 text-left">
-                  <label className="block text-[11px] font-bold text-gray-700 mb-1">
-                    पेमेंट केल्यानंतर १२-अंकी UPI Ref / UTR क्र. (पावतीसाठी):
-                  </label>
-                  <input
-                    type="text"
-                    value={upiUtrInput}
-                    onChange={(e) => setUpiUtrInput(e.target.value.replace(/[^0-9a-zA-Z]/g, ""))}
-                    placeholder="उदा. 432109876543 (पर्यायी)"
-                    maxLength={18}
-                    className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl font-mono text-xs focus:outline-none focus:border-[#013B36] focus:ring-1 focus:ring-[#059669]/20"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Tab 2: Razorpay Online Payment (UPI, Cards, NetBanking) */}
-            {paymentTab === "card" && (
-              <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
-                <div className="w-11 h-11 rounded-full bg-[#ECFDF5] text-[#059669] flex items-center justify-center mx-auto ring-4 ring-[#ECFDF5]">
-                  <ShieldCheck className="w-6 h-6 text-[#059669]" />
-                </div>
-                <div>
-                  <h5 className="font-extrabold text-gray-900 text-sm">सुरक्षित Razorpay ऑनलाइन पेमेंट</h5>
-                  <p className="text-[11px] text-gray-600 mt-1">
-                    Google Pay, PhonePe, Paytm, BHIM UPI, सर्व डेबिट/क्रेडिट कार्ड व नेटबँकिंगद्वारे तत्काळ ₹३० भरणा करा.
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-gray-700 pt-1">
-                  <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#5f259f]">🟣 PhonePe</span>
-                  <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#0f9d58]">🟢 GPay</span>
-                  <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#00b9f5]">🔵 Paytm</span>
-                  <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-gray-800">💳 Cards & NetBanking</span>
-                </div>
-                <div className="text-[10px] text-emerald-800 bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-200 font-medium">
-                  ✓ भरणा थेट अधिकृत <b>SOSM SERVICES PRIVATE LIMITED</b> खात्यात जमा होतो.
-                </div>
-              </div>
-            )}
-
-            {/* Complete Payment Button */}
-            <div className="pt-2 space-y-2">
-              <button
-                type="button"
-                onClick={handleCompletePayment}
-                disabled={isProcessingPay}
-                className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isProcessingPay ? (
+                {isSearchingPhone ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>भरणा पडताळत आहे व PDF डाऊनलोड होत आहे...</span>
+                    <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>शोधत आहे...</span>
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-4 h-4 text-white" />
-                    <span>
-                      {paymentTab === "card"
-                        ? "Razorpay द्वारे ₹३० भरणा करा →"
-                        : "भरणा पूर्ण झाला (Verify & Download PDF) →"}
-                    </span>
+                    <Search className="w-3.5 h-3.5" />
+                    <span>अर्ज शोधा</span>
                   </>
                 )}
               </button>
-              <button
-                type="button"
-                onClick={() => setShowPayModal(false)}
-                className="w-full py-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 transition cursor-pointer"
-              >
-                रद्द करा (Cancel)
-              </button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* ── Payment Successful Popup Modal ── */}
-      {showSuccessModal && successDetails && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
-          <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 space-y-4 my-8 text-center animate-in fade-in zoom-in-95 duration-200">
-            {/* Animated Green Checkmark */}
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600" />
-            </div>
-
-            <div>
-              <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-[11px] font-black rounded-full uppercase tracking-wider mb-2">
-                ✓ भरणा यशस्वी व प्रमाणित
-              </span>
-              <h3 className="text-xl font-black text-gray-900">
-                ₹३० भरणा यशस्वी झाला! 🎉
-              </h3>
-              <p className="text-xs text-gray-600 mt-1">
-                आपला अधिकृत कोर्ट तक्रार अर्ज मसुदा तयार झाला आहे व कायदेशीररित्या प्रमाणित करण्यात आला आहे.
-              </p>
-            </div>
-
-            {/* Receipt Summary Card */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2 text-xs">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-gray-500 font-medium">ई-पावती क्र. (Receipt No):</span>
-                <span className="font-mono font-bold text-[#013B36]">{successDetails.receiptId}</span>
-              </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-gray-500 font-medium">व्यवहार आयडी / UTR:</span>
-                <span className="font-mono text-gray-800 text-[11px] truncate max-w-[200px]">{successDetails.paymentId}</span>
-              </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-gray-500 font-medium">जमा झालेले खाते:</span>
-                <span className="font-bold text-gray-900 text-[11px]">SOSM SERVICES PRIVATE LIMITED</span>
-              </div>
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-gray-500 font-medium">तपशील:</span>
-                <span className="font-medium text-gray-700 truncate max-w-[200px]">{successDetails.title}</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-gray-500 font-medium">भरलेली रक्कम:</span>
-                <span className="font-black text-emerald-700 text-sm">{successDetails.amount}</span>
-              </div>
-            </div>
-
-            {/* Action Buttons */}
-            <div className="pt-2 space-y-2">
+          {savedDocs.length === 0 ? (
+            <div className="text-center py-8 text-gray-400 space-y-2">
+              <FileText className="w-8 h-8 mx-auto opacity-40" />
+              <p className="text-xs font-semibold">अद्याप कोणताही अर्ज जतन केलेला नाही.</p>
               <button
-                type="button"
-                onClick={() => {
-                  downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, successDetails.receiptId);
-                }}
-                disabled={isDownloadingPdf}
-                className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-sm rounded-xl shadow-lg shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer"
+                onClick={() => setActiveTab("draft")}
+                className="text-xs font-bold text-[#059669] hover:underline cursor-pointer"
               >
-                <Download className="w-4 h-4 text-white" />
-                <span>📄 अधिकृत कोर्ट अर्ज (PDF) डाऊनलोड करा</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  printOfficialA4Document(generatedDoc, activeProblem?.title_mr, successDetails.receiptId);
-                }}
-                className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Printer className="w-4 h-4 text-gray-600" />
-                <span>🖨️ पावतीसह प्रिंट करा (Print A4)</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowSuccessModal(false)}
-                className="w-full py-2 text-xs font-bold text-gray-500 hover:text-gray-800 transition cursor-pointer"
-              >
-                पूर्ण झाले (Done / Close)
+                नवीन अर्ज तयार करा →
               </button>
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Sign In / Register Modal (if session expires or needed) ── */}
-      {showAuthModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
-          <div className="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl border border-gray-100 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-              <h4 className="text-sm font-black text-gray-900">नागरिक लॉगिन / नोंदणी</h4>
-              <button onClick={() => setShowAuthModal(false)} className="text-gray-400 hover:text-gray-600 text-xs p-1">
-                ✕
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1 text-xs font-bold">
-              <button
-                onClick={() => setAuthModalTab("login")}
-                className={cn("py-1.5 rounded-lg transition", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
-              >
-                लॉगिन
-              </button>
-              <button
-                onClick={() => setAuthModalTab("register")}
-                className={cn("py-1.5 rounded-lg transition", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
-              >
-                नवीन नोंदणी
-              </button>
-            </div>
-
-            {authModalTab === "login" ? (
-              <form onSubmit={handleModalLogin} className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
-                  <input
-                    type="email"
-                    value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder="citizen@example.com"
-                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                  />
+          ) : (
+            <div className="space-y-2">
+              {savedDocs.map((doc, i) => (
+                <div
+                  key={doc.id || i}
+                  className="p-3 bg-gray-50 rounded-xl border border-gray-200/80 flex flex-wrap items-center justify-between gap-2 text-xs"
+                >
+                  <div>
+                    <strong className="text-gray-900 font-bold block">{doc.title}</strong>
+                    <span className="text-[10px] text-gray-500 font-medium">
+                      तारीख: {doc.date} &bull; पावती क्र.: {doc.id} {doc.applicant_name ? `• अर्जदार: ${doc.applicant_name}` : ""}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        navigator.clipboard.writeText(doc.content);
+                        toast.success("मजकूर कॉपी केला!");
+                      }}
+                      className="px-2 py-1 text-xs font-bold rounded-lg border border-gray-200 bg-white hover:bg-gray-100 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3 text-gray-600" />
+                      <span>कॉपी</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setGeneratedDoc(doc.content);
+                        setActiveTab("draft");
+                        setIsPaid(true);
+                      }}
+                      className="px-2.5 py-1 text-xs font-bold rounded-lg border border-[#013B36] bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer"
+                    >
+                      <Printer className="w-3 h-3 text-[#6EE7B7]" />
+                      <span>पहा / प्रिंट</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isDownloadingPdf}
+                      onClick={() => downloadPetitionPdf(doc.content, doc.title, doc.id)}
+                      className="px-2.5 py-1 text-xs font-bold rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1 cursor-pointer shadow-xs disabled:opacity-60"
+                      title="PDF डाऊनलोड करा"
+                    >
+                      <Download className="w-3 h-3 text-white" />
+                      <span>PDF डाऊनलोड</span>
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block font-bold text-gray-700">पासवर्ड</label>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════════
+            TAB 4: मालमत्ता कायदेशीर तपासणी (PROPERTY LEGAL CHECK & COURT SEARCH)
+        ══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "property" && (
+        <PropertyLegalCheck lang={lang} />
+      )}
+    </main>
+
+    {/* ── Integrated ₹30 Payment Modal ── */}
+    {showPayModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
+        <div className="w-full max-w-md bg-white rounded-2xl p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4 my-8">
+          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] text-[#013B36] flex items-center justify-center border border-[#A7F3D0]">
+                <CreditCard className="w-4 h-4 text-[#059669]" />
+              </div>
+              <div>
+                <h4 className="text-sm font-black text-gray-900">अधिकृत कोर्ट अर्ज - सुरक्षित भरणा</h4>
+                <p className="text-[10px] text-gray-500 font-medium">Fastcase Legal ERP &bull; 256-bit SSL Secure</p>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowPayModal(false)}
+              className="text-gray-400 hover:text-gray-600 text-xs p-1 rounded-lg hover:bg-gray-100 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Price Banner */}
+          <div className="p-3.5 bg-[#ECFDF5] rounded-xl border border-[#A7F3D0] flex items-center justify-between">
+            <div>
+              <span className="text-[11px] text-[#013B36] font-bold block">एकवेळ अधिकृत ड्राफ्टिंग शुल्क:</span>
+              <span className="text-[10px] text-gray-600">वकिलांचे ₹१,५०० वाचवा &bull; कोर्ट-मान्य A4 PDF</span>
+            </div>
+            <div className="text-2xl font-black text-[#013B36]">₹३०/-</div>
+          </div>
+
+          {/* Payment Method Tabs */}
+          <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setPaymentTab("upi_qr")}
+              className={cn(
+                "py-2 px-2 rounded-lg transition text-center flex items-center justify-center gap-1.5 cursor-pointer",
+                paymentTab === "upi_qr"
+                  ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              <QrCode className="w-4 h-4 text-[#059669]" />
+              <span>📱 UPI QR स्कॅन</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaymentTab("card")}
+              className={cn(
+                "py-2 px-2 rounded-lg transition text-center flex items-center justify-center gap-1.5 cursor-pointer",
+                paymentTab === "card"
+                  ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200"
+                  : "text-gray-600 hover:text-gray-900"
+              )}
+            >
+              <CreditCard className="w-4 h-4 text-[#059669]" />
+              <span>💳 कार्ड / Razorpay</span>
+            </button>
+          </div>
+
+          {/* Tab 1: Direct UPI QR (Default Open!) */}
+          {paymentTab === "upi_qr" && (
+            <div className="space-y-3 text-center">
+              <div className="p-3 bg-white rounded-xl border border-gray-200 inline-block shadow-2xs mx-auto">
+                <img
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi%3A%2F%2Fpay%3Fpa%3D087100108358%40cosb0000087.ifsc.npci%26pn%3DSOSM%2520SERVICES%2520PRIVATE%2520LIMITED%26am%3D30%26cu%3DINR%26tn%3DCourt%2520Petition%2520Draft"
+                  alt="Cosmos Bank UPI QR Code"
+                  className="w-44 h-44 mx-auto rounded-lg"
+                />
+              </div>
+              <p className="text-xs font-bold text-gray-700">
+                कोणत्याही UPI अ‍ॅपद्वारे (PhonePe, GPay, Paytm) स्कॅन करून ₹३० पाठवा
+              </p>
+
+              {/* Company Account Info Box */}
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left text-[11px] space-y-1">
+                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
+                  <span className="text-gray-500 font-medium">कंपनी नाव:</span>
+                  <span className="font-bold text-gray-900 text-right">SOSM SERVICES PRIVATE LIMITED</span>
+                </div>
+                <div className="flex items-center justify-between pb-1 border-b border-slate-200">
+                  <span className="text-gray-500 font-medium">बँक खाते क्र.:</span>
+                  <div className="flex items-center gap-1">
+                    <span className="font-mono font-bold text-[#013B36]">087100108358</span>
                     <button
                       type="button"
                       onClick={() => {
-                        setAuthMode("otp");
-                        setAuthOtpStep("email");
+                        navigator.clipboard.writeText("087100108358");
+                        toast.success("खाते क्रमांक कॉपी केला!");
                       }}
-                      className="text-[11px] font-bold text-[#059669] hover:underline cursor-pointer"
+                      className="text-[#059669] hover:text-[#013B36] p-0.5 cursor-pointer"
+                      title="Copy Account Number"
                     >
-                      पासवर्ड विसरलात? OTP लॉगिन वापरा →
+                      <Copy className="w-3 h-3" />
                     </button>
                   </div>
-                  <input
-                    type="password"
-                    value={authPassword}
-                    onChange={(e) => setAuthPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                  />
                 </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
-                >
-                  {authLoading ? "लॉगिन होत आहे..." : "लॉगिन करा →"}
-                </button>
-              </form>
-            ) : (
-              <form onSubmit={handleModalRegister} className="space-y-3 text-xs">
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">पूर्ण नाव</label>
-                  <input
-                    type="text"
-                    value={authFullName}
-                    onChange={(e) => setAuthFullName(e.target.value)}
-                    placeholder="आपले नाव"
-                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                  />
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-500 font-medium">बँक / IFSC:</span>
+                  <div className="flex items-center gap-1">
+                    <span className="font-mono font-bold text-[#013B36]">COSB0000087</span>
+                    <span className="text-[10px] text-gray-500">(Cosmos Bank)</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText("COSB0000087");
+                        toast.success("IFSC कोड कॉपी केला!");
+                      }}
+                      className="text-[#059669] hover:text-[#013B36] p-0.5 cursor-pointer"
+                      title="Copy IFSC Code"
+                    >
+                      <Copy className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
-                  <input
-                    type="email"
-                    value={authEmail}
-                    onChange={(e) => setAuthEmail(e.target.value)}
-                    placeholder="citizen@example.com"
-                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-gray-700 mb-1">पासवर्ड</label>
-                  <input
-                    type="password"
-                    value={authPassword}
-                    onChange={(e) => setAuthPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={authLoading}
-                  className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
-                >
-                  {authLoading ? "नोंदणी होत आहे..." : "खाते तयार करा →"}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+              </div>
 
-      {/* ── Reset Credentials / Forgot Password Modal ── */}
-      {showForgotModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
-          <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 space-y-4 animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[#ECFDF5] flex items-center justify-center text-[#065F46] border border-[#A7F3D0]">
-                <Scale className="w-5 h-5 text-[#059669]" />
+              <div className="pt-1 text-left">
+                <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                  पेमेंट केल्यानंतर १२-अंकी UPI Ref / UTR क्र. (पावतीसाठी):
+                </label>
+                <input
+                  type="text"
+                  value={upiUtrInput}
+                  onChange={(e) => setUpiUtrInput(e.target.value.replace(/[^0-9a-zA-Z]/g, ""))}
+                  placeholder="उदा. 432109876543 (पर्यायी)"
+                  maxLength={18}
+                  className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl font-mono text-xs focus:outline-none focus:border-[#013B36] focus:ring-1 focus:ring-[#059669]/20"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: Razorpay Online Payment (UPI, Cards, NetBanking) */}
+          {paymentTab === "card" && (
+            <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
+              <div className="w-11 h-11 rounded-full bg-[#ECFDF5] text-[#059669] flex items-center justify-center mx-auto ring-4 ring-[#ECFDF5]">
+                <ShieldCheck className="w-6 h-6 text-[#059669]" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-gray-900">Reset Credentials</h3>
-                <p className="text-xs text-gray-500">Fastcase Security Assistance</p>
+                <h5 className="font-extrabold text-gray-900 text-sm">सुरक्षित Razorpay ऑनलाइन पेमेंट</h5>
+                <p className="text-[11px] text-gray-600 mt-1">
+                  Google Pay, PhonePe, Paytm, BHIM UPI, सर्व डेबिट/क्रेडिट कार्ड व नेटबँकिंगद्वारे तत्काळ ₹३० भरणा करा.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-gray-700 pt-1">
+                <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#5f259f]">🟣 PhonePe</span>
+                <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#0f9d58]">🟢 GPay</span>
+                <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-[#00b9f5]">🔵 Paytm</span>
+                <span className="px-2 py-0.5 bg-white border border-gray-200 rounded shadow-2xs text-gray-800">💳 Cards & NetBanking</span>
+              </div>
+              <div className="text-[10px] text-emerald-800 bg-emerald-50 py-1.5 px-3 rounded-lg border border-emerald-200 font-medium">
+                ✓ भरणा थेट अधिकृत <b>SOSM SERVICES PRIVATE LIMITED</b> खात्यात जमा होतो.
               </div>
             </div>
-            <p className="text-xs text-gray-600 leading-relaxed">
-              If you have forgotten your password or need to recover your email, please use <strong>OTP Sign-In</strong> or email{" "}
-              <a href="mailto:support@fastcase.in" className="font-bold text-gray-900 hover:text-[#059669] underline">
-                support@fastcase.in
-              </a>.
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setShowForgotModal(false);
-                  setAuthMode("otp");
-                  setAuthOtpStep("email");
-                }}
-                className="flex-1 py-2.5 bg-[#013B36] text-white font-bold text-xs rounded-xl hover:bg-[#024E47] transition cursor-pointer text-center"
-              >
-                Use OTP Login
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowForgotModal(false)}
-                className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 transition cursor-pointer"
-              >
-                Close
-              </button>
-            </div>
+          )}
+
+          {/* Complete Payment Button */}
+          <div className="pt-2 space-y-2">
+            <button
+              type="button"
+              onClick={handleCompletePayment}
+              disabled={isProcessingPay}
+              className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-xs sm:text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {isProcessingPay ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>भरणा पडताळत आहे व PDF डाऊनलोड होत आहे...</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                  <span>
+                    {paymentTab === "card"
+                      ? "Razorpay द्वारे ₹३० भरणा करा →"
+                      : "भरणा पूर्ण झाला (Verify & Download PDF) →"}
+                  </span>
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPayModal(false)}
+              className="w-full py-1.5 text-xs font-bold text-gray-400 hover:text-gray-700 transition cursor-pointer"
+            >
+              रद्द करा (Cancel)
+            </button>
           </div>
         </div>
-      )}
-    </div>
-  );
+      </div>
+    )}
+
+    {/* ── Payment Successful Popup Modal ── */}
+    {showSuccessModal && successDetails && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
+        <div className="w-full max-w-md bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 space-y-4 my-8 text-center animate-in fade-in zoom-in-95 duration-200">
+          {/* Animated Green Checkmark */}
+          <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50">
+            <CheckCircle2 className="w-10 h-10 text-emerald-600" />
+          </div>
+
+          <div>
+            <span className="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-[11px] font-black rounded-full uppercase tracking-wider mb-2">
+              ✓ भरणा यशस्वी व प्रमाणित
+            </span>
+            <h3 className="text-xl font-black text-gray-900">
+              ₹३० भरणा यशस्वी झाला! 🎉
+            </h3>
+            <p className="text-xs text-gray-600 mt-1">
+              आपला अधिकृत कोर्ट तक्रार अर्ज मसुदा तयार झाला आहे व कायदेशीररित्या प्रमाणित करण्यात आला आहे.
+            </p>
+          </div>
+
+          {/* Receipt Summary Card */}
+          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2 text-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span className="text-gray-500 font-medium">ई-पावती क्र. (Receipt No):</span>
+              <span className="font-mono font-bold text-[#013B36]">{successDetails.receiptId}</span>
+            </div>
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span className="text-gray-500 font-medium">व्यवहार आयडी / UTR:</span>
+              <span className="font-mono text-gray-800 text-[11px] truncate max-w-[200px]">{successDetails.paymentId}</span>
+            </div>
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span className="text-gray-500 font-medium">जमा झालेले खाते:</span>
+              <span className="font-bold text-gray-900 text-[11px]">SOSM SERVICES PRIVATE LIMITED</span>
+            </div>
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <span className="text-gray-500 font-medium">तपशील:</span>
+              <span className="font-medium text-gray-700 truncate max-w-[200px]">{successDetails.title}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500 font-medium">भरलेली रक्कम:</span>
+              <span className="font-black text-emerald-700 text-sm">{successDetails.amount}</span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="pt-2 space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                downloadPetitionPdf(generatedDoc, activeProblem?.title_mr, successDetails.receiptId);
+              }}
+              disabled={isDownloadingPdf}
+              className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-white font-black text-sm rounded-xl shadow-lg shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Download className="w-4 h-4 text-white" />
+              <span>📄 अधिकृत कोर्ट अर्ज (PDF) डाऊनलोड करा</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                printOfficialA4Document(generatedDoc, activeProblem?.title_mr, successDetails.receiptId);
+              }}
+              className="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Printer className="w-4 h-4 text-gray-600" />
+              <span>🖨️ पावतीसह प्रिंट करा (Print A4)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowSuccessModal(false)}
+              className="w-full py-2 text-xs font-bold text-gray-500 hover:text-gray-800 transition cursor-pointer"
+            >
+              पूर्ण झाले (Done / Close)
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {/* ── Sign In / Register Modal (if session expires or needed) ── */}
+    {showAuthModal && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
+        <div className="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl border border-gray-100 space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-gray-100">
+            <h4 className="text-sm font-black text-gray-900">नागरिक लॉगिन / नोंदणी</h4>
+            <button onClick={() => setShowAuthModal(false)} className="text-gray-400 hover:text-gray-600 text-xs p-1">
+              ✕
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1 text-xs font-bold">
+            <button
+              onClick={() => setAuthModalTab("login")}
+              className={cn("py-1.5 rounded-lg transition", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+            >
+              लॉगिन
+            </button>
+            <button
+              onClick={() => setAuthModalTab("register")}
+              className={cn("py-1.5 rounded-lg transition", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+            >
+              नवीन नोंदणी
+            </button>
+          </div>
+
+          {authModalTab === "login" ? (
+            <form onSubmit={handleModalLogin} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
+                <input
+                  type="email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="citizen@example.com"
+                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-bold text-gray-700">पासवर्ड</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode("otp");
+                      setAuthOtpStep("email");
+                    }}
+                    className="text-[11px] font-bold text-[#059669] hover:underline cursor-pointer"
+                  >
+                    पासवर्ड विसरलात? OTP लॉगिन वापरा →
+                  </button>
+                </div>
+                <input
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
+              >
+                {authLoading ? "लॉगिन होत आहे..." : "लॉगिन करा →"}
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleModalRegister} className="space-y-3 text-xs">
+              <div>
+                <label className="block font-bold text-gray-700 mb-1">पूर्ण नाव</label>
+                <input
+                  type="text"
+                  value={authFullName}
+                  onChange={(e) => setAuthFullName(e.target.value)}
+                  placeholder="आपले नाव"
+                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
+                <input
+                  type="email"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  placeholder="citizen@example.com"
+                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-gray-700 mb-1">पासवर्ड</label>
+                <input
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
+              >
+                {authLoading ? "नोंदणी होत आहे..." : "खाते तयार करा →"}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
+    )}
+
+    {/* ── Reset Credentials / Forgot Password Modal ── */}
+    {showForgotModal && (
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
+        <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 space-y-4 animate-in fade-in zoom-in-95 duration-200">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-[#ECFDF5] flex items-center justify-center text-[#065F46] border border-[#A7F3D0]">
+              <Scale className="w-5 h-5 text-[#059669]" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-gray-900">Reset Credentials</h3>
+              <p className="text-xs text-gray-500">Fastcase Security Assistance</p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-600 leading-relaxed">
+            If you have forgotten your password or need to recover your email, please use <strong>OTP Sign-In</strong> or email{" "}
+            <a href="mailto:support@fastcase.in" className="font-bold text-gray-900 hover:text-[#059669] underline">
+              support@fastcase.in
+            </a>.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowForgotModal(false);
+                setAuthMode("otp");
+                setAuthOtpStep("email");
+              }}
+              className="flex-1 py-2.5 bg-[#013B36] text-white font-bold text-xs rounded-xl hover:bg-[#024E47] transition cursor-pointer text-center"
+            >
+              Use OTP Login
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowForgotModal(false)}
+              className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 transition cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+  </div>
+);
 }
