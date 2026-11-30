@@ -620,9 +620,7 @@ ${enclosuresList.join("\n")}
 
 आपला/आपली विश्वासू,
 [सही]
-${applicant}
-${address}
-मोबाईल: ${phone}${email ? ` • ई-मेल: ${email}` : ""}`;
+${applicant}`;
 
     const isTwoPage =
       pageFormatPreference === "2page" ? true :
@@ -744,8 +742,6 @@ ${address}
         <div style="margin-bottom: 4px; color: #475569;">आपला/आपली विश्वासू,</div>
         <div style="height: 32px; border-bottom: 1px dashed #94a3b8; width: 140px; margin-left: auto; margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: center; font-size: 8pt; color: #94a3b8;">[सही]</div>
         <div style="font-weight: 800; color: #0f172a;">${m.applicant}</div>
-        <div style="font-size: 8.5pt; color: #334155;">${m.address}</div>
-        <div style="font-size: 8.5pt; color: #334155;">मोबाईल: ${m.phone}${m.email ? ` &bull; ई-मेल: ${m.email}` : ""}</div>
       </div>
     </div>
   `;
@@ -2147,8 +2143,6 @@ return (
                           <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
                           <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
                           <div className="font-bold text-slate-950">{m.applicant}</div>
-                          <div className="text-[11px] text-slate-600">{m.address}</div>
-                          <div className="text-[11px] text-slate-600">मोबाईल: {m.phone}{m.email ? ` • ई-मेल: ${m.email}` : ""}</div>
                         </div>
                       </div>
                     </div>
