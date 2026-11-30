@@ -73,6 +73,7 @@ export default function SimpleCitizenPortalPage() {
   const [applicantName, setApplicantName] = useState<string>("");
   const [applicantPhone, setApplicantPhone] = useState<string>("");
   const [applicantAddress, setApplicantAddress] = useState<string>("");
+  const [applicantAge, setApplicantAge] = useState<string>("");
   const [oppositeParty, setOppositeParty] = useState<string>("");
   const [opponentAddress, setOpponentAddress] = useState<string>("");
   const [incidentDate, setIncidentDate] = useState<string>(
@@ -231,6 +232,7 @@ export default function SimpleCitizenPortalPage() {
     const applicant = (applicantName.trim() || user?.full_name || "नागरिक अर्जदार");
     const phone = (applicantPhone.trim() || user?.phone || "नोंदणीकृत मोबाईल");
     const address = (applicantAddress.trim() || incidentPlace.trim() || "स्थानिक रहिवासी");
+    const age = applicantAge.trim() ? (applicantAge.includes("वर्ष") ? applicantAge.trim() : `${applicantAge.trim()} वर्षे`) : "";
     const opp = (oppositeParty.trim() || "संबंधित कार्यालय / संस्था");
     const oppAddress = (opponentAddress.trim() || incidentPlace.trim() || "स्थानिक शाखा / कार्यालय");
     const place = (incidentPlace.trim() || "महाराष्ट्र");
@@ -322,86 +324,92 @@ export default function SimpleCitizenPortalPage() {
     const email = user?.email || "";
 
     return {
-      applicant, phone, address, opp, oppAddress, place, date, time, amount, bank, utr, extra, today, email,
+      applicant, phone, address, age, opp, oppAddress, place, date, time, amount, bank, utr, extra, today, email,
       receiptToUse, titleToUse, chapterBadge, deadlineToUse, summaryTable, template,
       recipientClean, factsClean, isTwoPage
     };
   };
 
-  // ── Publication-Grade HTML Section Builders (Clean, Official Handbook Letter) ──
+  // ── Publication-Grade HTML Section Builders (Clean, Official A4 Letter) ──
   const renderPublicationHeaderHtml = (m: ReturnType<typeof getPetitionModel>) => `
     <div style="border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; font-family: 'Mukta', 'Noto Serif Devanagari', sans-serif;">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 8.5pt; color: #475569; margin-bottom: 4px;">
-        <div style="font-weight: 800; color: #0f172a; font-size: 10pt;">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #475569;">
+        <div style="font-weight: 800; color: #0f172a; font-size: 11pt;">
           नमुना अर्ज &bull; ${m.titleToUse}
         </div>
-        <div style="text-align: right;">
-          <span>नमुना आवृत्ती &bull; माहिती दिनांक <b>${m.today}</b></span>
-        </div>
-      </div>
-      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 8pt; color: #64748b;">
-        <div style="font-weight: 700; color: #047857;">
-          महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
-        </div>
-        <div style="font-style: italic; color: #dc2626;">
-          कायदेशीर सल्ल्याचा पर्याय नाही
+        <div style="text-align: right; font-size: 8.5pt;">
+          <span>माहिती दिनांक: <b>${m.today}</b></span>
         </div>
       </div>
     </div>
   `;
 
-  const renderSubjectBoxHtml = (m: ReturnType<typeof getPetitionModel>) => `
-    <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
-      <div style="font-weight: 800; margin-bottom: 2px;">प्रति,</div>
-      <div style="font-weight: 700; padding-left: 14px; color: #0f172a; line-height: 1.5;">
-        मा. ठाणे प्रभारी अधिकारी,<br/>
-        ${m.recipientClean.includes("पोलीस") ? m.recipientClean : `${m.recipientClean} पोलीस ठाणे`},<br/>
-        ${m.place ? `${m.place}, ` : ""}जिल्हा ${m.place || "स्थानिक"}.
-      </div>
-    </div>
+  const renderSubjectBoxHtml = (m: ReturnType<typeof getPetitionModel>) => {
+    const rawSub = m.template.subject.trim();
+    const cleanSub = rawSub.endsWith("बाबत") || rawSub.endsWith("बाबत.")
+      ? rawSub
+      : (rawSub.includes("तक्रार") ? `${rawSub} दाखल करणेबाबत.` : `${rawSub} बाबत तक्रार अर्ज.`);
 
-    <div style="background: #f8fafc; border-left: 3px solid #0f172a; border-radius: 2px; padding: 6px 12px; margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5;">
-      <div>
-        <span style="font-weight: 800; color: #0f172a;">विषय:</span>
-        <span style="font-weight: 700; color: #0f172a; text-decoration: underline;">
-          ${m.template.subject.replace(/बाबत\s*$/, "").replace(/तक्रार\s*$/, "").trim()} बाबत तक्रार
-        </span>
+    return `
+      <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
+        <div style="font-weight: 800; margin-bottom: 2px;">प्रति,</div>
+        <div style="font-weight: 700; padding-left: 14px; color: #0f172a; line-height: 1.5;">
+          मा. ठाणे प्रभारी अधिकारी,<br/>
+          ${m.recipientClean.includes("पोलीस") ? m.recipientClean : `${m.recipientClean} पोलीस ठाणे`},<br/>
+          ${m.place ? `${m.place}, ` : ""}जिल्हा ${m.place || "स्थानिक"}.
+        </div>
       </div>
-    </div>
-  `;
+
+      <div style="background: #f8fafc; border-left: 3px solid #0f172a; border-radius: 2px; padding: 6px 12px; margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5;">
+        <div>
+          <span style="font-weight: 800; color: #0f172a;">विषय:</span>
+          <span style="font-weight: 700; color: #0f172a; text-decoration: underline;">
+            ${cleanSub}
+          </span>
+        </div>
+      </div>
+    `;
+  };
 
   const renderApplicantOpeningHtml = (m: ReturnType<typeof getPetitionModel>) => `
     <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.6; color: #0f172a;">
       <div style="font-weight: 800; margin-bottom: 4px;">महोदय/महोदया,</div>
       <div style="text-indent: 14px; text-align: justify;">
-        मी, <b>${m.applicant}</b>, वय [वय], राहणार <b>${m.address}</b>, मोबाईल: <b>${m.phone}</b>, खालील घटनेबाबत तक्रार करत आहे.
+        मी, <b>${m.applicant}</b>, ${m.age ? `वय <b>${m.age}</b>, ` : ""}राहणार <b>${m.address}</b>, मोबाईल: <b>${m.phone}</b>, खालील घटनेबाबत तक्रार करत आहे.
       </div>
     </div>
   `;
 
-  const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => `
-    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
-      <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
-      <div style="padding-left: 6px;">
-        <div style="margin-bottom: 4px;">
-          <b>१.</b> दिनांक <b>${m.date || m.today}</b> रोजी सुमारे <b>${m.time ? `${m.time} वाजता` : "सदर वेळी"}</b> <b>${m.place || "स्थानिक"}</b> येथे ${m.factsClean}...
+  const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => {
+    const cleanTimelineText = m.factsClean
+      .replace(/^दिनांक.*?येथे\s*/i, "")
+      .replace(/^मी\s+वरील\s+पत्त्यावर\s+राहणारा\s+असून\s*/i, "")
+      .trim() || "विरोधी पक्ष यांनी गैरवर्तन व बेकायदेशीर कृत्य केले.";
+
+    return `
+      <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
+        <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
+        <div style="padding-left: 6px;">
+          <div style="margin-bottom: 4px;">
+            <b>१.</b> दिनांक <b>${m.date || m.today}</b> रोजी सुमारे <b>${m.time ? `${m.time} वाजता` : "सदर वेळी"}</b> <b>${m.place || "स्थानिक"}</b> येथे ${cleanTimelineText}
+          </div>
+          <div style="margin-bottom: 4px;">
+            <b>२.</b> <b>${m.opp ? `${m.opp} (पत्ता: ${m.oppAddress})` : "आरोपी / विरोधी पक्ष"}</b> यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
+          </div>
+          <div style="margin-bottom: 4px;">
+            <b>३.</b> या घटनेचे साक्षीदार / पुरावे: ${m.utr ? `व्यवहार UTR/पावती क्र. <b>${m.utr}</b>, ` : ""}${m.bank ? `संबंधित बँक/संस्था ${m.bank}, ` : ""}संबंधित साक्षीदार, मेसेज व स्क्रीनशॉट.
+          </div>
+          <div style="margin-bottom: 4px;">
+            <b>४.</b> यामुळे माझे <b>${m.amount ? `आर्थिक नुकसान रुपये ₹ ${m.amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"}</b> झाले आहे.
+          </div>
+          ${m.extra ? `
+          <div style="margin-bottom: 4px;">
+            <b>५.</b> विशेष हकीकत: ${m.extra}
+          </div>` : ""}
         </div>
-        <div style="margin-bottom: 4px;">
-          <b>२.</b> <b>${m.opp ? `${m.opp} (पत्ता: ${m.oppAddress})` : "आरोपी / विरोधी पक्ष"}</b> यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
-        </div>
-        <div style="margin-bottom: 4px;">
-          <b>३.</b> या घटनेचे साक्षीदार / पुरावे: ${m.utr ? `व्यवहार UTR/पावती क्र. <b>${m.utr}</b>, ` : ""}${m.bank ? `संबंधित बँक/संस्था ${m.bank}, ` : ""}संबंधित साक्षीदार, मेसेज व स्क्रीनशॉट.
-        </div>
-        <div style="margin-bottom: 4px;">
-          <b>४.</b> यामुळे माझे <b>${m.amount ? `आर्थिक नुकसान रुपये ₹ ${m.amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"}</b> झाले आहे.
-        </div>
-        ${m.extra ? `
-        <div style="margin-bottom: 4px;">
-          <b>५.</b> विशेष हकीकत: ${m.extra}
-        </div>` : ""}
       </div>
-    </div>
-  `;
+    `;
+  };
 
   const renderStatutoryNoteHtml = () => `
     <div style="margin-bottom: 10px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 7px 10px; text-align: justify;">
@@ -792,6 +800,7 @@ export default function SimpleCitizenPortalPage() {
       name?: string;
       phone?: string;
       address?: string;
+      age?: string;
       opp?: string;
       oppAddress?: string;
       place?: string;
@@ -819,6 +828,8 @@ export default function SimpleCitizenPortalPage() {
     const applicant = (opts.name ?? applicantName ?? user?.full_name ?? "नागरिक अर्जदार").trim() || "नागरिक अर्जदार";
     const phone = (opts.phone ?? applicantPhone ?? user?.phone ?? "").trim();
     const address = (opts.address ?? applicantAddress ?? incidentPlace ?? "स्थानिक रहिवासी").trim() || "स्थानिक रहिवासी";
+    const age = (opts.age ?? applicantAge ?? "").trim();
+    const ageFormatted = age ? (age.includes("वर्ष") ? age : `${age} वर्षे`) : "";
     const opp = (opts.opp ?? oppositeParty ?? "संबंधित कार्यालय / संस्था / व्यक्ती").trim() || "संबंधित कार्यालय / संस्था";
     const oppAddress = (opts.oppAddress ?? opponentAddress ?? incidentPlace ?? "").trim();
     const place = (opts.place ?? incidentPlace ?? "स्थानिक परिसर").trim() || "स्थानिक परिसर";
@@ -883,26 +894,34 @@ export default function SimpleCitizenPortalPage() {
   recipient = recipient.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
   facts = facts.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
 
+  const cleanTimelineFacts = facts
+    .replace(/^दिनांक.*?येथे\s*/i, "")
+    .replace(/^मी\s+वरील\s+पत्त्यावर\s+राहणारा\s+असून\s*/i, "")
+    .trim() || "विरोधी पक्ष यांनी गैरवर्तन व बेकायदेशीर कृत्य केले.";
+
   // Natural, respectful Marathi text letter draft matching official handbook template
   const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
 
+  const rawSub = template.subject.trim();
+  const displaySubject = rawSub.endsWith("बाबत") || rawSub.endsWith("बाबत.")
+    ? rawSub
+    : (rawSub.includes("तक्रार") ? `${rawSub} दाखल करणेबाबत.` : `${rawSub} बाबत तक्रार अर्ज.`);
+
   const textDraft = `नमुना अर्ज • ${titleToUse}
-नमुना आवृत्ती • माहिती दिनांक ${todayFormatted}
-कायदेशीर सल्ल्याचा पर्याय नाही
-महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
+माहिती दिनांक: ${todayFormatted}
 
 प्रति,
 मा. ठाणे प्रभारी अधिकारी,
 ${recipient.includes("पोलीस") ? recipient : `${recipient} पोलीस ठाणे`},
 ${place ? `${place}, ` : ""}जिल्हा ${place || "स्थानिक"}.
 
-विषय: ${template.subject.replace(/बाबत\s*$/, "").replace(/तक्रार\s*$/, "").trim()} बाबत तक्रार
+विषय: ${displaySubject}
 
 महोदय/महोदया,
-मी, ${applicant}, वय [वय], राहणार ${address}, मोबाईल: ${phone || "________________"}, खालील घटनेबाबत तक्रार करत आहे.
+मी, ${applicant}, ${ageFormatted ? `वय ${ageFormatted}, ` : ""}राहणार ${address}, मोबाईल: ${phone || "________________"}, खालील घटनेबाबत तक्रार करत आहे.
 
 घटनाक्रम:
-1. दिनांक ${date || todayFormatted} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place || "स्थानिक"} येथे ${facts}...
+1. दिनांक ${date || todayFormatted} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place || "स्थानिक"} येथे ${cleanTimelineFacts}
 2. ${opp ? `${opp} (पत्ता: ${oppAddress || place})` : "आरोपी / विरोधी पक्ष"} यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
 3. या घटनेचे साक्षीदार / पुरावे: ${utr ? `व्यवहार UTR/पावती क्र. ${utr}, ` : ""}${bank ? `बँक ${bank}, ` : ""}संबंधित साक्षीदार व पुरावे.
 4. यामुळे माझे ${amount ? `आर्थिक नुकसान रुपये ₹ ${amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"} झाले आहे.
@@ -915,8 +934,8 @@ ${extra ? `5. विशेष हकीकत: ${extra}\n` : ""}
 3. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.
 
 जोडपत्रे:
-1. ओळखपत्राची प्रति
-2. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट
+1. ओळखपत्राची प्रति (आधार कार्ड)
+2. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट
 3. साक्षीदारांची यादी
 
 ठिकाण: ${place || "स्थानिक"}
@@ -1596,6 +1615,18 @@ return (
                     </div>
                     <div>
                       <label className="block text-[11px] font-bold text-gray-700 mb-1">
+                        वय (Age)
+                      </label>
+                      <input
+                        type="text"
+                        value={applicantAge}
+                        onChange={(e) => setApplicantAge(e.target.value)}
+                        placeholder="उदा. २८ वर्षे"
+                        className="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-lg font-medium text-xs focus:outline-none focus:border-[#013B36]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-gray-700 mb-1">
                         पूर्ण पत्ता
                       </label>
                       <input
@@ -1860,20 +1891,12 @@ return (
                   <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
                     {/* Top Handbook Header */}
                     <div className="border-b-2 border-slate-900 pb-2">
-                      <div className="flex justify-between items-start text-xs text-slate-700 font-bold mb-1">
-                        <span className="text-slate-950 text-sm">
+                      <div className="flex justify-between items-center text-xs text-slate-800 font-bold">
+                        <span className="text-slate-950 text-sm font-extrabold tracking-wide">
                           नमुना अर्ज &bull; {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार"}
                         </span>
-                        <span className="text-right text-[11px] font-semibold text-slate-600">
-                          नमुना आवृत्ती &bull; माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center text-[10px]">
-                        <span className="font-bold text-emerald-800">
-                          महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
-                        </span>
-                        <span className="italic text-red-600 font-medium">
-                          कायदेशीर सल्ल्याचा पर्याय नाही
+                        <span className="text-right text-[11px] font-semibold text-slate-600 font-mono">
+                          माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
                         </span>
                       </div>
                     </div>
@@ -1895,7 +1918,10 @@ return (
                       <div>
                         <span className="font-bold text-slate-950">विषय: </span>
                         <span className="underline font-bold text-slate-950">
-                          {((activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "तक्रार अर्ज").replace(/तक्रार\s*$/, "").replace(/अर्ज\s*$/, "").trim()} बाबत तक्रार
+                          {(() => {
+                            const rawT = (activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
+                            return rawT.includes("तक्रार") ? `${rawT} दाखल करणेबाबत.` : `${rawT} बाबत तक्रार अर्ज दाखल करणेबाबत.`;
+                          })()}
                         </span>
                       </div>
                     </div>
@@ -1904,7 +1930,7 @@ return (
                     <div className="text-xs text-slate-950 space-y-1">
                       <div className="font-bold">महोदय/महोदया,</div>
                       <p className="leading-relaxed indent-3">
-                        मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, वय [वय], राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
+                        मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, {applicantAge.trim() ? `वय ${applicantAge.trim()} वर्षे, ` : "वय [वय], "}राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
                       </p>
                     </div>
 
