@@ -702,11 +702,11 @@ ${applicant}`;
   `;
 
   const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => `
-    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
-      <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
+    <div style="margin-bottom: 14px; font-size: 9.5pt; line-height: 1.6; color: #0f172a; text-align: justify;">
+      <div style="font-weight: 800; margin-bottom: 6px; text-decoration: underline;">घटनाक्रम:</div>
       <div style="padding-left: 6px;">
         ${m.timelinePoints.map((pt, idx) => `
-          <div style="margin-bottom: 4px;">
+          <div style="margin-bottom: 7px; line-height: 1.6;">
             <b>${["१", "२", "३", "४", "५", "६", "७"][idx] || idx + 1}.</b> ${pt}
           </div>
         `).join("")}
@@ -715,7 +715,7 @@ ${applicant}`;
   `;
 
   const renderStatutoryNoteHtml = (m?: ReturnType<typeof getPetitionModel>) => `
-    <div style="margin-bottom: 10px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 7px 10px; text-align: justify;">
+    <div style="margin-top: 12px; margin-bottom: 14px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 9px 12px; text-align: justify;">
       ${m?.statutoryNoteHtml || "सदर प्रकरणाची विहित कायद्यानुसार नोंद घेऊन योग्य ती कायदेशीर कारवाई करण्यात यावी."}
     </div>
   `;
@@ -789,12 +789,6 @@ ${applicant}`;
       bodyHtml = `
         <div class="a4-page" style="white-space: pre-wrap; font-family: 'Mukta', 'Noto Serif Devanagari', sans-serif; font-size: 10pt; line-height: 1.6; color: #0f172a; padding: 28px 36px;">
           ${generatedDoc.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
-        </div>
-      `;
-    } else if (paperPreviewRef.current && paperPreviewRef.current.innerHTML.trim()) {
-      bodyHtml = `
-        <div class="a4-page">
-          ${paperPreviewRef.current.innerHTML}
         </div>
       `;
     } else if (!m.isTwoPage) {
@@ -994,10 +988,9 @@ ${applicant}`;
         // ── 1-PAGE DOCUMENT GENERATION (Exact 1-page fit, zero overflow) ──────
         const pageEl = document.createElement("div");
         pageEl.style.width = "794px";
-        pageEl.style.height = "1123px";
-        pageEl.style.maxHeight = "1123px";
+        pageEl.style.minHeight = "1123px";
         pageEl.style.boxSizing = "border-box";
-        pageEl.style.padding = "32px 42px";
+        pageEl.style.padding = "36px 44px";
         pageEl.style.backgroundColor = "#ffffff";
         pageEl.style.border = "none";
         pageEl.style.fontFamily = "'Mukta', 'Noto Serif Devanagari', 'Noto Sans Devanagari', 'Mangal', serif";
@@ -1005,21 +998,17 @@ ${applicant}`;
         pageEl.style.position = "relative";
         pageEl.style.overflow = "hidden";
 
-        if (paperPreviewRef.current && paperPreviewRef.current.innerHTML.trim()) {
-          pageEl.innerHTML = paperPreviewRef.current.innerHTML;
-        } else {
-          pageEl.innerHTML = `
-            ${renderPublicationHeaderHtml(m)}
-            ${renderSubjectBoxHtml(m)}
-            ${renderApplicantOpeningHtml(m)}
-            ${renderIncidentTimelineHtml(m)}
-            ${renderStatutoryNoteHtml(m)}
-            ${renderReliefBox(m)}
-            ${renderEnclosuresChecklistHtml(m)}
-            ${renderVerificationHtml()}
-            ${renderSignaturesHtml(m)}
-          `;
-        }
+        pageEl.innerHTML = `
+          ${renderPublicationHeaderHtml(m)}
+          ${renderSubjectBoxHtml(m)}
+          ${renderApplicantOpeningHtml(m)}
+          ${renderIncidentTimelineHtml(m)}
+          ${renderStatutoryNoteHtml(m)}
+          ${renderReliefBox(m)}
+          ${renderEnclosuresChecklistHtml(m)}
+          ${renderVerificationHtml()}
+          ${renderSignaturesHtml(m)}
+        `;
 
         container.appendChild(pageEl);
 
@@ -2091,57 +2080,27 @@ return (
                   </span>
                 </div>
 
-                {/* Actions */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {generatedDoc && (
-                    <>
-                      {docPreviewTab === "court" && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nextState = !isEditingDoc;
-                            setIsEditingDoc(nextState);
-                            if (!nextState) {
-                              toast.success("कागदावरील केलेले बदल जतन झाले!");
-                            } else {
-                              toast.info("संपादन मोड सुरू: कागदावरील कोणत्याही शब्दावर किंवा ओळीवर क्लिक करून थेट टाईप करा.");
-                            }
-                          }}
-                          className={`px-2.5 py-1 text-xs font-bold rounded-lg border flex items-center gap-1 cursor-pointer transition-all ${
-                            isEditingDoc
-                              ? "bg-amber-500 text-white border-amber-600 shadow-xs animate-pulse"
-                              : "border-gray-200 bg-white hover:bg-gray-50 text-gray-700"
-                          }`}
-                          title="कागदावरील मजकूर किंवा ओळ थेट बदला"
-                        >
-                          {isEditingDoc ? (
-                            <>
-                              <Save className="w-3 h-3 text-white" />
-                              <span>सेव्ह करा</span>
-                            </>
-                          ) : (
-                            <>
-                              <Edit3 className="w-3 h-3 text-gray-600" />
-                              <span>मजकूर बदला</span>
-                            </>
-                          )}
-                        </button>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={handleDeleteCurrentDoc}
-                        className="px-2 py-1 text-xs font-bold rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 flex items-center gap-1 cursor-pointer transition-all"
-                        title="हा अर्ज हटवा"
-                      >
-                        <Trash2 className="w-3 h-3 text-red-600" />
-                        <span>हटवा</span>
-                      </button>
-                    </>
-                  )}
-
+                {/* Actions: Top Download & Options Bar */}
+                <div className="flex flex-wrap items-center gap-2">
                   {isPaid ? (
                     <>
+                      <button
+                        type="button"
+                        disabled={isDownloadingPdf}
+                        onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
+                        className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#013B36]/25 disabled:opacity-60 transition-all hover:scale-[1.02]"
+                      >
+                        <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                        <span>{isDownloadingPdf ? "PDF डाऊनलोड होत आहे..." : "📄 PDF डाऊनलोड"}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
+                        className="px-3 py-1.5 text-xs font-bold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 flex items-center gap-1 cursor-pointer shadow-xs"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-gray-700" />
+                        <span>प्रिंट</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
@@ -2150,37 +2109,53 @@ return (
                             toast.success("अर्जाचा मजकूर कॉपी केला!");
                           }
                         }}
-                        className="px-2.5 py-1 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 flex items-center gap-1 cursor-pointer"
                       >
-                        <Copy className="w-3 h-3 text-gray-600" />
+                        <Copy className="w-3 h-3 text-gray-500" />
                         <span>कॉपी</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                        className="px-3 py-1 text-xs font-black rounded-lg border border-[#013B36] bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer shadow-xs"
-                      >
-                        <Printer className="w-3 h-3 text-[#6EE7B7]" />
-                        <span>प्रिंट</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isDownloadingPdf}
-                        onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                        className="px-3 py-1 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1 cursor-pointer shadow-md shadow-[#013B36]/25 disabled:opacity-60"
-                      >
-                        <Download className="w-3 h-3 text-white" />
-                        <span>{isDownloadingPdf ? "PDF डाऊनलोड..." : "PDF डाऊनलोड"}</span>
                       </button>
                     </>
                   ) : (
                     <button
                       type="button"
                       onClick={() => setShowPayModal(true)}
-                      className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 shadow-md shadow-[#013B36]/25 cursor-pointer"
+                      className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 shadow-md shadow-[#013B36]/25 cursor-pointer transition-all hover:scale-[1.02]"
                     >
-                      <CreditCard className="w-3.5 h-3.5 text-white" />
+                      <CreditCard className="w-3.5 h-3.5 text-[#6EE7B7]" />
                       <span>₹३० भरणा करा व डाऊनलोड करा →</span>
+                    </button>
+                  )}
+
+                  {generatedDoc && docPreviewTab === "court" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextState = !isEditingDoc;
+                        setIsEditingDoc(nextState);
+                        if (!nextState) {
+                          toast.success("कागदावरील केलेले बदल जतन झाले!");
+                        } else {
+                          toast.info("संपादन मोड सुरू: कागदावरील कोणत्याही शब्दावर किंवा ओळीवर क्लिक करून थेट टाईप करा.");
+                        }
+                      }}
+                      className={`px-2.5 py-1.5 text-xs font-bold rounded-lg border flex items-center gap-1 cursor-pointer transition-all ${
+                        isEditingDoc
+                          ? "bg-amber-500 text-white border-amber-600 shadow-xs animate-pulse"
+                          : "border-gray-200 bg-white hover:bg-gray-50 text-gray-700"
+                      }`}
+                      title="कागदावरील मजकूर किंवा ओळ थेट बदला"
+                    >
+                      {isEditingDoc ? (
+                        <>
+                          <Save className="w-3 h-3 text-white" />
+                          <span>सेव्ह करा</span>
+                        </>
+                      ) : (
+                        <>
+                          <Edit3 className="w-3 h-3 text-gray-600" />
+                          <span>मजकूर बदला</span>
+                        </>
+                      )}
                     </button>
                   )}
                 </div>
@@ -2296,11 +2271,11 @@ return (
                           </div>
 
                           {/* Timeline */}
-                          <div className="space-y-1.5 text-xs text-slate-900 text-justify">
-                            <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
+                          <div className="space-y-1.5 text-xs text-slate-900 text-justify mb-3.5">
+                            <div className="font-bold text-slate-950 underline mb-1">घटनाक्रम:</div>
                             <div className="space-y-1 pl-2">
                               {m.timelinePoints.map((pt, idx) => (
-                                <p key={idx} className="leading-relaxed">
+                                <p key={idx} className="leading-relaxed mb-1.5">
                                   <b>{["१", "२", "३", "४", "५", "६", "७"][idx] || idx + 1}.</b> {pt}
                                 </p>
                               ))}
@@ -2309,7 +2284,7 @@ return (
 
                           {/* Statutory Note */}
                           <div
-                            className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify"
+                            className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify mt-3 mb-3.5"
                             dangerouslySetInnerHTML={{ __html: m.statutoryNoteHtml }}
                           />
 
