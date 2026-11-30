@@ -1805,43 +1805,27 @@ return (
             </div>
           </div>
 
-          {/* ── PROMINENT TOP DOWNLOAD BANNER (Easy 1-Click Download for Users) ── */}
-          <div className="bg-gradient-to-r from-[#013B36] via-[#024E47] to-[#013B36] text-white rounded-2xl p-3.5 sm:p-4 shadow-md flex flex-wrap items-center justify-between gap-3 border border-[#059669]/50">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center shrink-0 border border-white/20">
-                <Download className="w-5 h-5 text-[#6EE7B7]" />
-              </div>
-              <div>
-                <div className="text-xs sm:text-sm font-black flex flex-wrap items-center gap-1.5 text-white">
-                  <span>अधिकृत कोर्ट तक्रार अर्ज डाऊनलोड:</span>
-                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#6EE7B7] text-[#013B36]">
-                    {activeProblem?.title_mr || "पोलीस तक्रार अर्ज"}
-                  </span>
-                </div>
-                <p className="text-[11px] sm:text-xs text-gray-200 mt-0.5">
-                  येथून थेट अधिकृत कोर्ट-मान्य A4 PDF फाईल डाऊनलोड करा.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
+          {/* ── TOP DOWNLOAD STRIP: Compact & Positioned on the Left Corner ── */}
+          <div className="bg-[#013B36] text-white rounded-xl px-3.5 py-2.5 shadow-xs flex flex-wrap items-center justify-between gap-2.5 border border-[#059669]/40">
+            {/* Left Corner: Small, Clean Download Button + Quick Info */}
+            <div className="flex flex-wrap items-center gap-2.5">
               {isPaid ? (
                 <>
                   <button
                     type="button"
                     disabled={isDownloadingPdf}
                     onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                    className="px-5 py-2.5 bg-[#6EE7B7] hover:bg-[#34D399] text-[#013B36] rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all hover:scale-[1.03] cursor-pointer"
+                    className="px-3.5 py-1.5 bg-[#6EE7B7] hover:bg-[#34D399] text-[#013B36] rounded-lg font-bold text-xs flex items-center gap-1.5 shadow-xs transition cursor-pointer"
                   >
-                    <Download className="w-4 h-4 text-[#013B36]" />
-                    <span>{isDownloadingPdf ? "PDF डाऊनलोड होत आहे..." : "📥 अधिकृत PDF डाऊनलोड करा"}</span>
+                    <Download className="w-3.5 h-3.5 text-[#013B36]" />
+                    <span>{isDownloadingPdf ? "PDF डाऊनलोड होत आहे..." : "📥 PDF डाऊनलोड"}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                    className="px-3.5 py-2 text-xs font-bold rounded-xl border border-white/30 bg-white/10 hover:bg-white/20 text-white flex items-center gap-1.5 cursor-pointer"
+                    className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-white/20 bg-white/10 hover:bg-white/20 text-white flex items-center gap-1 cursor-pointer"
                   >
-                    <Printer className="w-3.5 h-3.5 text-white" />
+                    <Printer className="w-3 h-3 text-white" />
                     <span>प्रिंट</span>
                   </button>
                 </>
@@ -1849,12 +1833,24 @@ return (
                 <button
                   type="button"
                   onClick={() => setShowPayModal(true)}
-                  className="px-5 py-2.5 bg-[#6EE7B7] hover:bg-[#34D399] text-[#013B36] rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg transition-all hover:scale-[1.03] cursor-pointer"
+                  className="px-3.5 py-1.5 bg-[#6EE7B7] hover:bg-[#34D399] text-[#013B36] rounded-lg font-black text-xs flex items-center gap-1.5 shadow-xs transition hover:scale-[1.02] cursor-pointer"
                 >
-                  <CreditCard className="w-4 h-4 text-[#013B36]" />
+                  <CreditCard className="w-3.5 h-3.5 text-[#013B36]" />
                   <span>📥 ₹३० भरणा करा व PDF डाऊनलोड करा →</span>
                 </button>
               )}
+
+              <div className="flex items-center gap-1.5 text-xs text-gray-200">
+                <span className="hidden sm:inline text-gray-300">|</span>
+                <span className="font-semibold text-white">अधिकृत कोर्ट तक्रार अर्ज:</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-[#6EE7B7]">
+                  {activeProblem?.title_mr || "पोलीस तक्रार अर्ज"}
+                </span>
+              </div>
+            </div>
+
+            <div className="text-[11px] text-[#A7F3D0] hidden md:block">
+              ✓ कोर्ट-मान्य A4 फॉरमॅट
             </div>
           </div>
 
@@ -1867,9 +1863,26 @@ return (
                   <FileText className="w-4 h-4 text-[#059669]" />
                   <span>तक्रार अर्जाची माहिती प्रविष्ट करा:</span>
                 </h3>
-                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
-                  शुल्क: ₹३०/-
-                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isPaid) {
+                        downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId);
+                      } else {
+                        setShowPayModal(true);
+                      }
+                    }}
+                    className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer transition shadow-2xs"
+                    title="येथून त्वरित डाऊनलोड करा"
+                  >
+                    <Download className="w-3 h-3 text-[#6EE7B7]" />
+                    <span>{isPaid ? "PDF डाऊनलोड" : "₹३० डाऊनलोड"}</span>
+                  </button>
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
+                    शुल्क: ₹३०/-
+                  </span>
+                </div>
               </div>
 
               <div className="space-y-3.5">
