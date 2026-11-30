@@ -199,14 +199,14 @@ async def send_login_notification(
         """
 
     current_year = datetime.now(timezone.utc).year
-    subject = "Security Alert: Successful Sign-in to Your Fastcase Account"
+    subject = "Login Successful — Your Fastcase Account"
 
     html_body = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Successful Sign-in Alert</title>
+  <title>Login Successful</title>
 </head>
 <body style="margin:0; padding:0; background-color:#f7f8f6; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; -webkit-font-smoothing:antialiased; color:#334155;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f7f8f6; padding:32px 12px;">
@@ -222,7 +222,7 @@ async def send_login_notification(
                 Fastcase
               </div>
               <div style="font-size:11px; color:#6ee7b7; text-transform:uppercase; letter-spacing:1.5px; font-weight:700; margin-top:2px;">
-                Security Alert &bull; Sign-in Activity
+                Login Successful &bull; Session Active
               </div>
             </td>
           </tr>
@@ -231,7 +231,7 @@ async def send_login_notification(
           <tr>
             <td style="padding:32px; background-color:#ffffff;">
               <h2 style="font-size:20px; font-weight:800; color:#0f172a; margin:0 0 10px; line-height:1.3;">
-                Successful Sign-in to Your Account
+                Login Successful
               </h2>
 
               <p style="font-size:14px; color:#475569; line-height:1.6; margin:0 0 16px;">
@@ -239,7 +239,7 @@ async def send_login_notification(
               </p>
 
               <p style="font-size:14px; color:#475569; line-height:1.6; margin:0 0 20px;">
-                We detected a successful sign-in to your <strong>Fastcase</strong> account with the following session details:
+                Your sign-in to your <strong>Fastcase</strong> account was successful with the following session details:
               </p>
 
               <!-- Session Details Card -->
@@ -301,10 +301,10 @@ async def send_login_notification(
 </html>"""
 
     text_body = (
-        f"FASTCASE SECURITY ALERT — SUCCESSFUL SIGN-IN\n"
+        f"FASTCASE — LOGIN SUCCESSFUL\n"
         f"====================================================\n\n"
         f"Hello {full_name},\n\n"
-        f"A successful sign-in to your Fastcase account was detected:\n\n"
+        f"Your sign-in to your Fastcase account was successful:\n\n"
         f"Sign-in Time    : {time_ist_str} ({time_utc_str})\n"
         f"Account Type    : {role_display}\n"
         f"IP Address      : {ip_str}\n"
@@ -318,124 +318,12 @@ async def send_login_notification(
     await send_email(to_email, subject, html_body, text_body)
 
 
-# ── Admin Login notification ──────────────────────────────────────────────────
+# ── Admin Login notification (Disabled - only user login successful is sent) ─
 
-async def send_admin_login_notification(
-    to_email: str,
-    user_email: str,
-    user_name: str,
-    user_role: str,
-    ip_address: str | None,
-    user_agent: str | None,
-    firm_name: str | None = None,
-    login_time: datetime | None = None,
-) -> None:
-    """Send a notification to admin about a user/client login."""
-    login_time = login_time or datetime.now(timezone.utc)
-    time_str = login_time.strftime("%d %b %Y, %I:%M %p UTC")
-    ip_str = ip_address or "Unknown"
-    device_str = (user_agent[:120] + "...") if user_agent and len(user_agent) > 120 else (user_agent or "Unknown")
-    firm_str = firm_name or "Individual Practice / Direct"
-    role_display = user_role.replace("_", " ").title()
-
-    subject = f"[Admin Alert] User Login: {user_name} ({user_email}) - Fastcase ERP"
-
-    html_body = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Admin Alert - User Login</title>
-  <style>
-    body {{ margin:0; padding:0; background:#f4f6fb; font-family:'Segoe UI',Arial,sans-serif; }}
-    .wrapper {{ max-width:560px; margin:40px auto; background:#ffffff; border-radius:12px;
-                box-shadow:0 4px 20px rgba(0,0,0,0.08); overflow:hidden; }}
-    .header {{ background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);
-               padding:36px 32px; text-align:center; }}
-    .badge {{ display:inline-block; padding:4px 12px; background:rgba(245,158,11,0.2); border:1px solid #f59e0b; color:#fbbf24; border-radius:20px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:12px; }}
-    .header h1 {{ color:#ffffff; margin:0; font-size:22px; font-weight:700; letter-spacing:0.5px; }}
-    .header p  {{ color:#94a3b8; margin:6px 0 0; font-size:13px; }}
-    .body {{ padding:32px; }}
-    .body p {{ color:#374151; font-size:15px; line-height:1.6; margin:0 0 16px; }}
-    .info-box {{ background:#f8fafc; border-left:4px solid #0284c7; border-radius:6px;
-                 padding:16px 20px; margin:20px 0; border:1px solid #e2e8f0; border-left:4px solid #0284c7; }}
-    .info-row {{ display:flex; justify-content:space-between; padding:8px 0;
-                 border-bottom:1px solid #e2e8f0; font-size:14px; }}
-    .info-row:last-child {{ border-bottom:none; }}
-    .info-label {{ color:#64748b; font-weight:600; }}
-    .info-value {{ color:#0f172a; text-align:right; font-weight:600; max-width:300px; word-break:break-all; }}
-    .alert-box {{ background:#eff6ff; border-left:4px solid #3b82f6; border-radius:6px;
-                  padding:14px 18px; margin:20px 0; font-size:13px; color:#1e40af; }}
-    .footer {{ background:#f8fafc; padding:20px 32px; text-align:center;
-               font-size:12px; color:#94a3b8; border-top:1px solid #e2e8f0; }}
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <div class="header">
-      <div class="badge">Security Audit</div>
-      <h1>User Login Activity</h1>
-      <p>Fastcase ERP Administrator Notification</p>
-    </div>
-    <div class="body">
-      <p>Hello Administrator,</p>
-      <p>A user has successfully authenticated on <strong>Fastcase ERP</strong>. Here are the session details:</p>
-      <div class="info-box">
-        <div class="info-row">
-          <span class="info-label">User Name</span>
-          <span class="info-value">{user_name}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">User Email</span>
-          <span class="info-value">{user_email}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Account Role</span>
-          <span class="info-value">{role_display}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Firm / Practice</span>
-          <span class="info-value">{firm_str}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Login Time</span>
-          <span class="info-value">{time_str}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">IP Address</span>
-          <span class="info-value">{ip_str}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Device / Browser</span>
-          <span class="info-value">{device_str}</span>
-        </div>
-      </div>
-      <div class="alert-box">
-        <strong>Audit Information:</strong> This event has been recorded in the central audit logs. If this login looks suspicious, you can review active sessions or deactivate the account from the Admin Portal.
-      </div>
-    </div>
-    <div class="footer">
-      &copy; {login_time.year} Fastcase ERP &nbsp;|&nbsp;
-      Automated Administrator Security Notification
-    </div>
-  </div>
-</body>
-</html>"""
-
-    text_body = (
-        f"Admin Alert: User Login Detected\n\n"
-        f"A user has successfully logged in to Fastcase ERP.\n\n"
-        f"User Name  : {user_name}\n"
-        f"User Email : {user_email}\n"
-        f"Role       : {role_display}\n"
-        f"Firm       : {firm_str}\n"
-        f"Login Time : {time_str}\n"
-        f"IP Address : {ip_str}\n"
-        f"Device     : {device_str}\n\n"
-        f"-- Fastcase ERP Security System"
-    )
-
-    await send_email(to_email, subject, html_body, text_body)
+async def send_admin_login_notification(*args, **kwargs) -> None:
+    """Disabled as requested: only send login successful email directly to logged-in user."""
+    logger.info("[Email] send_admin_login_notification suppressed.")
+    return
 
 
 # ── Unified Login Notification Dispatcher ──────────────────────────────────────
@@ -450,140 +338,26 @@ async def notify_login(
     admin_emails: list[str] | None = None,
     login_time: datetime | None = None,
 ) -> None:
-    """Send login notification to the user and to all admin recipients."""
+    """Send login notification directly to the logged-in user."""
     login_time = login_time or datetime.now(timezone.utc)
-    tasks = []
-
-    # 1. Send notification to user
     if user_email:
-        tasks.append(
-            send_login_notification(
-                to_email=user_email,
-                full_name=user_name,
-                ip_address=ip_address,
-                user_agent=user_agent,
-                login_time=login_time,
-                user_role=user_role,
-                firm_name=firm_name,
-            )
+        await send_login_notification(
+            to_email=user_email,
+            full_name=user_name,
+            ip_address=ip_address,
+            user_agent=user_agent,
+            login_time=login_time,
+            user_role=user_role,
+            firm_name=firm_name,
         )
 
-    # 2. Send notification to admin(s)
-    if admin_emails:
-        for admin_email in admin_emails:
-            if admin_email:
-                tasks.append(
-                    send_admin_login_notification(
-                        to_email=admin_email,
-                        user_email=user_email,
-                        user_name=user_name,
-                        user_role=user_role,
-                        ip_address=ip_address,
-                        user_agent=user_agent,
-                        firm_name=firm_name,
-                        login_time=login_time,
-                    )
-                )
 
-    if tasks:
-        await asyncio.gather(*tasks, return_exceptions=True)
+# ── Logout notification (Disabled as requested) ───────────────────────────────
 
-
-# ── Logout notification ───────────────────────────────────────────────────────
-
-
-async def send_logout_notification(
-    to_email: str,
-    full_name: str,
-    ip_address: str | None,
-    user_agent: str | None,
-    logout_time: datetime | None = None,
-) -> None:
-    """Send a 'Logout confirmed' security email to the user."""
-    logout_time = logout_time or datetime.now(timezone.utc)
-    time_str = logout_time.strftime("%d %b %Y, %I:%M %p UTC")
-    ip_str = ip_address or "Unknown"
-    device_str = (user_agent[:120] + "...") if user_agent and len(user_agent) > 120 else (user_agent or "Unknown")
-
-    subject = "Account Logged Out - Fastcase ERP"
-
-    html_body = f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Logout Notification</title>
-  <style>
-    body {{ margin:0; padding:0; background:#f4f6fb; font-family:'Segoe UI',Arial,sans-serif; }}
-    .wrapper {{ max-width:560px; margin:40px auto; background:#ffffff; border-radius:12px;
-                box-shadow:0 4px 20px rgba(0,0,0,0.08); overflow:hidden; }}
-    .header {{ background:linear-gradient(135deg,#374151 0%,#1f2937 100%);
-               padding:36px 32px; text-align:center; }}
-    .header h1 {{ color:#ffffff; margin:0; font-size:22px; font-weight:700; letter-spacing:0.5px; }}
-    .header p  {{ color:#9ca3af; margin:6px 0 0; font-size:13px; }}
-    .body {{ padding:32px; }}
-    .body p {{ color:#374151; font-size:15px; line-height:1.6; margin:0 0 16px; }}
-    .info-box {{ background:#f9fafb; border-left:4px solid #6b7280; border-radius:6px;
-                 padding:16px 20px; margin:20px 0; }}
-    .info-row {{ display:flex; justify-content:space-between; padding:6px 0;
-                 border-bottom:1px solid #e5e7eb; font-size:14px; }}
-    .info-row:last-child {{ border-bottom:none; }}
-    .info-label {{ color:#6b7280; font-weight:600; }}
-    .info-value {{ color:#111827; text-align:right; max-width:280px; word-break:break-all; }}
-    .alert-box {{ background:#fef2f2; border-left:4px solid #ef4444; border-radius:6px;
-                  padding:14px 18px; margin:20px 0; font-size:13px; color:#991b1b; }}
-    .footer {{ background:#f9fafb; padding:20px 32px; text-align:center;
-               font-size:12px; color:#9ca3af; border-top:1px solid #e5e7eb; }}
-  </style>
-</head>
-<body>
-  <div class="wrapper">
-    <div class="header">
-      <h1>Account Logged Out</h1>
-      <p>Fastcase ERP Security Notification</p>
-    </div>
-    <div class="body">
-      <p>Hi <strong>{full_name}</strong>,</p>
-      <p>You have successfully logged out of your <strong>Fastcase ERP</strong> session. Here are the session details:</p>
-      <div class="info-box">
-        <div class="info-row">
-          <span class="info-label">Time</span>
-          <span class="info-value">{time_str}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">IP Address</span>
-          <span class="info-value">{ip_str}</span>
-        </div>
-        <div class="info-row">
-          <span class="info-label">Device / Browser</span>
-          <span class="info-value">{device_str}</span>
-        </div>
-      </div>
-      <div class="alert-box">
-        <strong>Didn't log out?</strong> If this was not you or you believe someone else accessed your account, please
-        <strong>change your password immediately</strong> and contact your administrator.
-      </div>
-      <p>Thank you for using Fastcase ERP.</p>
-    </div>
-    <div class="footer">
-      &copy; {logout_time.year} Fastcase ERP &nbsp;|&nbsp;
-      This is an automated security notification. Please do not reply to this email.
-    </div>
-  </div>
-</body>
-</html>"""
-
-    text_body = (
-        f"Hi {full_name},\n\n"
-        f"You have been logged out of your Fastcase ERP session.\n\n"
-        f"Time       : {time_str}\n"
-        f"IP Address : {ip_str}\n"
-        f"Device     : {device_str}\n\n"
-        f"If this was not done by you, please reset your password immediately.\n\n"
-        f"-- Fastcase ERP Security Team"
-    )
-
-    await send_email(to_email, subject, html_body, text_body)
+async def send_logout_notification(*args, **kwargs) -> None:
+    """Disabled as requested: do not send logout notification emails."""
+    logger.info("[Email] send_logout_notification suppressed.")
+    return
 
 
 # ── 1. User Registration & OTP Verification Email ─────────────────────────────
@@ -817,7 +591,7 @@ async def send_password_reset_otp_email(
     expiry_minutes: int = 10,
 ) -> None:
     """Send 6-digit OTP email for password reset (never logs plaintext OTP)."""
-    subject = "Reset Your Fastcase Password"
+    subject = f"Your Fastcase Password Reset Code is {otp_code}"
     html_body, text_body = render_password_reset_otp_template(otp_code, user_name, expiry_minutes)
     await send_email(to_email, subject, html_body, text_body)
 
@@ -1005,24 +779,10 @@ def render_welcome_subscription_template(
     return html_body, text_body
 
 
-async def send_welcome_subscription_email(
-    to_email: str,
-    user_name: str,
-    plan_name: str = "Advocate Chambers Pro (14-Day Free Trial)",
-    dashboard_url: str = "https://app.fastcase.in/dashboard",
-    trial_days: int = 14,
-    expiry_date: datetime | None = None,
-) -> None:
-    """Send welcome onboarding email upon subscription activation."""
-    subject = "Welcome to Fastcase — Your 14-Day Pro Chambers Trial is Active"
-    html_body, text_body = render_welcome_subscription_template(
-        user_name=user_name,
-        plan_name=plan_name,
-        dashboard_url=dashboard_url,
-        trial_days=trial_days,
-        expiry_date=expiry_date,
-    )
-    await send_email(to_email, subject, html_body, text_body)
+async def send_welcome_subscription_email(*args, **kwargs) -> None:
+    """Disabled as requested: do not send welcome emails."""
+    logger.info("[Email] send_welcome_subscription_email suppressed as per configuration.")
+    return
 
 
 # ── 2B. Citizen Portal Welcome Email ──────────────────────────────────────────
@@ -1182,16 +942,10 @@ def render_citizen_welcome_template(
     return html_body, text_body
 
 
-async def send_citizen_welcome_email(
-    to_email: str,
-    user_name: str,
-    dashboard_url: str = "https://app.fastcase.in/citizen-portal",
-    preferred_language: str = "mr",
-) -> None:
-    """Send welcome onboarding email to citizen upon account registration."""
-    subject = "Welcome to Fastcase Citizen Legal Portal — Your Free Account is Ready"
-    html_body, text_body = render_citizen_welcome_template(user_name, dashboard_url, preferred_language)
-    await send_email(to_email, subject, html_body, text_body)
+async def send_citizen_welcome_email(*args, **kwargs) -> None:
+    """Disabled as requested: do not send welcome emails."""
+    logger.info("[Email] send_citizen_welcome_email suppressed as per configuration.")
+    return
 
 
 # ── 3. Login Alert & Security Notification ────────────────────────────────────
@@ -1321,26 +1075,10 @@ def render_security_login_alert_template(
     return html_body, text_body
 
 
-async def send_new_device_login_alert(
-    to_email: str,
-    user_name: str,
-    ip_address: str | None,
-    user_agent: str | None,
-    location: str | None = None,
-    login_time: datetime | None = None,
-    reset_url: str = "https://fastcase.in/reset-password",
-) -> None:
-    """Send high-priority security alert when a sign-in is observed from a new device/IP."""
-    subject = "New Sign-in Alert for Your Account"
-    html_body, text_body = render_security_login_alert_template(
-        user_name=user_name,
-        ip_address=ip_address,
-        user_agent=user_agent,
-        location=location,
-        login_time=login_time,
-        reset_url=reset_url,
-    )
-    await send_email(to_email, subject, html_body, text_body)
+async def send_new_device_login_alert(*args, **kwargs) -> None:
+    """Disabled as requested: only standard login notification is sent."""
+    logger.info("[Email] send_new_device_login_alert suppressed as per configuration.")
+    return
 
 
 # ── 4. Centralized Transactional Email Dispatcher ──────────────────────────────

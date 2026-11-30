@@ -33,10 +33,6 @@ from app.services.audit_service import log_action, extract_ip, AuditAction
 from app.services.email_service import (
     notify_login,
     send_login_notification,
-    send_logout_notification,
-    send_welcome_subscription_email,
-    send_citizen_welcome_email,
-    send_new_device_login_alert,
     send_otp_verification_email,
     send_password_reset_otp_email,
 )
@@ -644,16 +640,6 @@ async def citizen_register(
     db.commit()
     db.refresh(citizen_user)
 
-    # Dispatch Welcome & Services Overview email for Citizen via BackgroundTasks
-    if citizen_user.email:
-        background_tasks.add_task(
-            send_citizen_welcome_email,
-            to_email=str(citizen_user.email),
-            user_name=str(citizen_user.full_name or "Citizen"),
-            dashboard_url="https://app.fastcase.in/citizen-portal",
-            preferred_language=str(citizen_user.preferred_language or "mr"),
-        )
-
     return await _build_login_response(citizen_user, db, ip, user_agent, background_tasks=background_tasks)
 
 
@@ -750,17 +736,6 @@ async def register(
     db.add(user)
     db.commit()
     db.refresh(user)
-
-    # Dispatch Welcome & Subscription activation email (background task)
-    if user.email:
-        background_tasks.add_task(
-            send_welcome_subscription_email,
-            to_email=str(user.email),
-            user_name=str(user.full_name or "Advocate"),
-            plan_name="Advocate Chambers Pro (14-Day Free Trial)",
-            dashboard_url="https://app.fastcase.in/dashboard",
-            trial_days=14,
-        )
 
     return {"message": "Registration successful", "user_id": str(user.id)}
 
@@ -907,16 +882,6 @@ async def register_verify_otp(
     db.add(user)
     db.commit()
     db.refresh(user)
-
-    # Dispatch Welcome & Subscription activation email via BackgroundTasks
-    background_tasks.add_task(
-        send_welcome_subscription_email,
-        to_email=clean_email,
-        user_name=full_name,
-        plan_name="Advocate Chambers Pro (14-Day Free Trial)",
-        dashboard_url="https://app.fastcase.in/dashboard",
-        trial_days=14,
-    )
 
     # Automatically sign in and issue JWT tokens
     jti = str(uuid.uuid4())
@@ -1108,18 +1073,6 @@ async def logout(
 
     log_action(db, AuditAction.LOGOUT, "AUTH", str(current_user.id), user=current_user, ip=ip)
     db.commit()
-
-    # Send logout notification email (fire-and-forget — does not block response)
-    if current_user.email:
-        asyncio.create_task(
-            send_logout_notification(
-                to_email=str(current_user.email),
-                full_name=str(current_user.full_name or current_user.email),
-                ip_address=ip,
-                user_agent=request.headers.get("User-Agent", ""),
-                logout_time=utc_now(),
-            )
-        )
 
     return {"message": "Logged out successfully"}
 
@@ -1715,22 +1668,6 @@ async def google_auth_login(
         db.add(user)
         db.commit()
         db.refresh(user)
-
-        # Dispatch welcome email in background
-        if target_role == UserRole.CITIZEN:
-            background_tasks.add_task(
-                send_citizen_welcome_email,
-                to_email=clean_email,
-                user_name=full_name,
-                dashboard_url="https://app.fastcase.in/citizen-portal",
-            )
-        else:
-            background_tasks.add_task(
-                send_welcome_subscription_email,
-                to_email=clean_email,
-                user_name=full_name,
-                dashboard_url="https://app.fastcase.in/dashboard",
-            )
     else:
         _check_account_locked(user)
         if not user.is_active:
