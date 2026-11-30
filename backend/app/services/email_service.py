@@ -147,8 +147,22 @@ def _send_email_sync(to_email: str, subject: str, html_body: str, text_body: str
     )
 
 
+ALLOWED_SUBJECT_KEYWORDS = ("login successful", "password reset", "reset code")
+
 async def send_email(to_email: str, subject: str, html_body: str, text_body: str = "") -> None:
-    """Non-blocking wrapper — safe to await inside any FastAPI endpoint."""
+    """
+    Non-blocking wrapper — safe to await inside any FastAPI endpoint.
+    Strictly enforces policy: only 'Login Successful' and 'Password Reset Code' emails are dispatched.
+    All other email types are suppressed per configuration.
+    """
+    subj_lower = (subject or "").lower()
+    if not any(k in subj_lower for k in ALLOWED_SUBJECT_KEYWORDS):
+        logger.info(
+            "[Email Suppressed] Email '%s' to %s was suppressed (policy: only Login Successful and Password Reset Code emails are dispatched).",
+            subject,
+            to_email,
+        )
+        return
     await asyncio.to_thread(_send_email_sync, to_email, subject, html_body, text_body)
 
 
@@ -1091,14 +1105,12 @@ async def send_transactional_email(
 ) -> bool:
     """
     Centralized transactional email service function.
-    
-    Compiles templates dynamically based on `template` identifier:
-    - 'otp_verification'
-    - 'welcome_subscription'
-    - 'login_alert'
-    - 'login_notification'
-    - 'logout_notification'
+    Policy: Only 'login_notification' and password reset emails are dispatched.
+    All other templates (welcome, hearings, alerts) are suppressed.
     """
+    if template in ("welcome", "welcome_subscription", "citizen_welcome", "citizen_portal_welcome", "court_hearing", "hearing_notice", "hearing_reminder", "login_alert", "security_login_alert", "logout_notification"):
+        logger.info("[Email Suppressed] Transactional template '%s' to %s suppressed as per configuration.", template, to)
+        return True
     payload = data or {}
     try:
         if template in ("otp", "otp_verification"):
@@ -1446,58 +1458,10 @@ Firm: {firm_display}
     return html_body, text_body
 
 
-async def send_court_hearing_email(
-    to_email: str,
-    client_name: str,
-    case_title: str,
-    case_no: str,
-    hearing_date: str | date,
-    hearing_time: str | time | None = None,
-    court: str | None = None,
-    courtroom: str | None = None,
-    judge: str | None = None,
-    purpose: str | None = None,
-    notes: str | None = None,
-    advocate_name: str | None = None,
-    firm_name: str | None = None,
-    advocate_phone: str | None = None,
-    advocate_email: str | None = None,
-    notice_type: str = "scheduled",
-) -> bool:
-    """Async dispatch helper for court date notification & reminder emails."""
-    try:
-        html_body, text_body = render_court_hearing_template(
-            client_name=client_name,
-            case_title=case_title,
-            case_no=case_no,
-            hearing_date=hearing_date,
-            hearing_time=hearing_time,
-            court=court,
-            courtroom=courtroom,
-            judge=judge,
-            purpose=purpose,
-            notes=notes,
-            advocate_name=advocate_name,
-            firm_name=firm_name,
-            advocate_phone=advocate_phone,
-            advocate_email=advocate_email,
-            notice_type=notice_type,
-        )
-
-        formatted_date = str(hearing_date).split("T")[0]
-        if notice_type == "reminder":
-            subject = f"Court Hearing Reminder: {case_title} on {formatted_date}"
-        elif notice_type == "rescheduled":
-            subject = f"Updated Court Hearing Date: {case_title} - {formatted_date}"
-        else:
-            subject = f"Court Hearing Date Notice: {case_title} on {formatted_date}"
-
-        await send_email(to_email, subject, html_body, text_body)
-        logger.info("Successfully sent court hearing email (%s) to %s for case %s", notice_type, to_email, case_no)
-        return True
-    except Exception as exc:
-        logger.error("Failed to send court hearing email to %s: %s", to_email, exc, exc_info=True)
-        return False
+async def send_court_hearing_email(*args, **kwargs) -> bool:
+    """Suppressed: only Login Successful and Password Reset Code emails are dispatched."""
+    logger.info("[Email] send_court_hearing_email suppressed as per configuration.")
+    return True
 
 
 
