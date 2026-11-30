@@ -824,7 +824,6 @@ def generate_citizen_application(
 {incident_place or 'संबंधित कार्यक्षेत्र / पोलीस ठाणे'}.
 
 विषय: {opposite_party} यांच्याविरुद्ध {cat['names']['mr']} संदर्भात कायदेशीर तक्रार अर्ज.
-संदर्भ: {laws_citations} आणि संबंधित वैधानिक तरतुदी.
 
 अर्जदार:
 श्री/श्रीमती: {applicant_name}
@@ -892,7 +891,6 @@ def generate_citizen_application(
 {incident_place or 'संबंधित थाना / विभाग'}.
 
 विषय: {opposite_party} के विरुद्ध {cat['names']['hi']} के संबंध में विधिक शिकायत पत्र।
-संदर्भ: {laws_citations} एवं अन्य संबंधित विधिक प्रावधान।
 
 प्रार्थी / शिकायतकर्ता (Applicant):
 नाम: {applicant_name}
@@ -960,7 +958,6 @@ THE HON'BLE {auth_name.upper()},
 {incident_place or 'JURISDICTIONAL OFFICE / POLICE STATION'}.
 
 SUBJECT: Formal complaint regarding {cat['names']['en']} against {opposite_party}.
-STATUTORY REFERENCE: Under {laws_citations} and all enabling legal provisions.
 
 APPLICANT:
 Name: {applicant_name}

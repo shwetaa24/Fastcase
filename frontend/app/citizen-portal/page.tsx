@@ -257,7 +257,7 @@ export default function SimpleCitizenPortalPage() {
     const template = activeProblem?.draft_template || {
       recipient_title: "मा. पोलीस निरीक्षक साहेब, स्थानिक पोलीस ठाणे",
       subject: `${titleToUse} दाखल करणेबाबत`,
-      act_reference: "भारतीय नागरिक सुरक्षा संहिता (BNSS) २०२३ / भारतीय न्याय संहिता (BNS) २०२३",
+      act_reference: "",
       body_facts: "अर्जदाराने नमूद केलेल्या घटनेनुसार कायदेशीर हक्कांचे थेट व गंभीर उल्लंघन झाले आहे.",
       relief: "सदर प्रकरणी योग्य ती कायदेशीर चौकशी करून अर्जदारास तात्काळ न्याय व नुकसानभरपाई मिळवून द्यावी ही नम्र विनंती.",
     };
