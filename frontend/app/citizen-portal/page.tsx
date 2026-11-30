@@ -319,107 +319,136 @@ export default function SimpleCitizenPortalPage() {
       pageFormatPreference === "1page" ? false :
       (extra.length > 250 || (factsClean.length + template.relief.length > 700));
 
+    const email = user?.email || "";
+
     return {
-      applicant, phone, address, opp, oppAddress, place, date, time, amount, bank, utr, extra, today,
+      applicant, phone, address, opp, oppAddress, place, date, time, amount, bank, utr, extra, today, email,
       receiptToUse, titleToUse, chapterBadge, deadlineToUse, summaryTable, template,
       recipientClean, factsClean, isTwoPage
     };
   };
 
-  // ── Publication-Grade HTML Section Builders (Clean, Simple, Real Paper Letter) ──
-  const renderPublicationHeaderHtml = (chapterBadge: string, title: string) => `
-    <div style="text-align: center; margin-bottom: 14px; border-bottom: 1.5px solid #0f172a; padding-bottom: 8px;">
-      <div style="font-size: 15pt; font-weight: 800; color: #0f172a; letter-spacing: 0.5px;">
-        ${title}
+  // ── Publication-Grade HTML Section Builders (Clean, Official Handbook Letter) ──
+  const renderPublicationHeaderHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; font-family: 'Mukta', 'Noto Serif Devanagari', sans-serif;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; font-size: 8.5pt; color: #475569; margin-bottom: 4px;">
+        <div style="font-weight: 800; color: #0f172a; font-size: 10pt;">
+          नमुना अर्ज &bull; ${m.titleToUse}
+        </div>
+        <div style="text-align: right;">
+          <span>नमुना आवृत्ती &bull; माहिती दिनांक <b>${m.today}</b></span>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 8pt; color: #64748b;">
+        <div style="font-weight: 700; color: #047857;">
+          महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
+        </div>
+        <div style="font-style: italic; color: #dc2626;">
+          कायदेशीर सल्ल्याचा पर्याय नाही
+        </div>
       </div>
     </div>
   `;
 
-  const renderEFilingBarHtml = (receipt: string, today: string) => `
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 9pt; color: #475569;">
-      <div>नोंदणी क्र.: <span style="font-family: monospace; font-weight: 700; color: #0f172a;">${receipt}</span></div>
-      <div>दिनांक: <b>${today}</b></div>
-    </div>
-  `;
-
-  const renderSubjectBoxHtml = (recipient: string, subject: string, actRef?: string) => `
+  const renderSubjectBoxHtml = (m: ReturnType<typeof getPetitionModel>) => `
     <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
       <div style="font-weight: 800; margin-bottom: 2px;">प्रति,</div>
-      <div style="font-weight: 700; padding-left: 12px; color: #0f172a;">
-        ${recipient}
+      <div style="font-weight: 700; padding-left: 14px; color: #0f172a; line-height: 1.5;">
+        मा. ठाणे प्रभारी अधिकारी,<br/>
+        ${m.recipientClean.includes("पोलीस") ? m.recipientClean : `${m.recipientClean} पोलीस ठाणे`},<br/>
+        ${m.place ? `${m.place}, ` : ""}जिल्हा ${m.place || "स्थानिक"}.
       </div>
     </div>
 
     <div style="background: #f8fafc; border-left: 3px solid #0f172a; border-radius: 2px; padding: 6px 12px; margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5;">
       <div>
         <span style="font-weight: 800; color: #0f172a;">विषय:</span>
-        <span style="font-weight: 700; color: #0f172a; text-decoration: underline;"> ${subject.includes("अर्ज") || subject.includes("बाबत") ? subject : `${subject} बाबत.`}</span>
-      </div>
-      ${actRef ? `
-      <div style="margin-top: 2px; font-size: 8.5pt; color: #475569;">
-        <b>संदर्भ:</b> ${actRef}
-      </div>` : ""}
-    </div>
-  `;
-
-  // Clean Parties Section (Simple Letter Style - NO TABLES)
-  const renderPartiesTableHtml = (m: ReturnType<typeof getPetitionModel>) => `
-    <div style="margin-bottom: 14px; font-size: 9.5pt; line-height: 1.55; color: #0f172a;">
-      <div style="margin-bottom: 10px;">
-        <b>अर्जदार (तक्रारदार):</b><br/>
-        नाव: <b>${m.applicant}</b><br/>
-        पत्ता: ${m.address}<br/>
-        मोबाईल क्र.: <b>${m.phone}</b>
-        ${m.bank ? `<br/>बँक / संस्था: ${m.bank} ${m.utr ? `(खाते/UTR: ${m.utr})` : ""}` : ""}
-      </div>
-      <div>
-        <b>सामनेवाले (ज्यांच्याविरुद्ध तक्रार आहे):</b><br/>
-        नाव: <b>${m.opp}</b><br/>
-        पत्ता / शाखा: ${m.oppAddress}<br/>
-        घटनेचा दिनांक: ${m.date} ${m.time ? `(${m.time})` : ""}
-        ${m.amount ? `<br/>तक्रार रक्कम: <span style="color: #b91c1c; font-weight: 800;">₹ ${m.amount}/-</span>` : ""}
+        <span style="font-weight: 700; color: #0f172a; text-decoration: underline;">
+          ${m.template.subject.replace(/बाबत\s*$/, "").replace(/तक्रार\s*$/, "").trim()} बाबत तक्रार
+        </span>
       </div>
     </div>
   `;
 
-  // Educational deadline warning box is excluded
-  const renderOrangeDeadlineBox = (_deadlineToUse?: string) => "";
-
-  const renderReliefBox = (relief: string) => `
-    <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
-      <div style="font-weight: 800; margin-bottom: 2px;">विनंती:</div>
-      <div>${relief}</div>
+  const renderApplicantOpeningHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.6; color: #0f172a;">
+      <div style="font-weight: 800; margin-bottom: 4px;">महोदय/महोदया,</div>
+      <div style="text-indent: 14px; text-align: justify;">
+        मी, <b>${m.applicant}</b>, वय [वय], राहणार <b>${m.address}</b>, मोबाईल: <b>${m.phone}</b>, खालील घटनेबाबत तक्रार करत आहे.
+      </div>
     </div>
   `;
 
-  // Handbook guide table is excluded
-  const renderQuickSummaryTableHtml = (_summaryTable?: any) => "";
+  const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
+      <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
+      <div style="padding-left: 6px;">
+        <div style="margin-bottom: 4px;">
+          <b>१.</b> दिनांक <b>${m.date || m.today}</b> रोजी सुमारे <b>${m.time ? `${m.time} वाजता` : "सदर वेळी"}</b> <b>${m.place || "स्थानिक"}</b> येथे ${m.factsClean}...
+        </div>
+        <div style="margin-bottom: 4px;">
+          <b>२.</b> <b>${m.opp ? `${m.opp} (पत्ता: ${m.oppAddress})` : "आरोपी / विरोधी पक्ष"}</b> यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
+        </div>
+        <div style="margin-bottom: 4px;">
+          <b>३.</b> या घटनेचे साक्षीदार / पुरावे: ${m.utr ? `व्यवहार UTR/पावती क्र. <b>${m.utr}</b>, ` : ""}${m.bank ? `संबंधित बँक/संस्था ${m.bank}, ` : ""}संबंधित साक्षीदार, मेसेज व स्क्रीनशॉट.
+        </div>
+        <div style="margin-bottom: 4px;">
+          <b>४.</b> यामुळे माझे <b>${m.amount ? `आर्थिक नुकसान रुपये ₹ ${m.amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"}</b> झाले आहे.
+        </div>
+        ${m.extra ? `
+        <div style="margin-bottom: 4px;">
+          <b>५.</b> विशेष हकीकत: ${m.extra}
+        </div>` : ""}
+      </div>
+    </div>
+  `;
+
+  const renderStatutoryNoteHtml = () => `
+    <div style="margin-bottom: 10px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 7px 10px; text-align: justify;">
+      वरील कृत्ये <b>भारतीय न्याय संहिता (BNS), २०२३</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम १७३</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम १७४</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
+    </div>
+  `;
+
+  const renderReliefBox = (_relief?: string) => `
+    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
+      <div style="font-weight: 800; margin-bottom: 3px; text-decoration: underline;">विनंती:</div>
+      <div style="padding-left: 6px;">
+        <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची अधिकृत प्रति मला द्यावी.</div>
+        <div>२. आवश्यक तपास करून संबंधितांवर योग्य ती कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
+        <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावेत.</div>
+      </div>
+    </div>
+  `;
 
   const renderEnclosuresChecklistHtml = () => `
     <div style="margin-bottom: 12px; font-size: 9pt; line-height: 1.5; color: #334155;">
-      <b>सोबत जोडलेली कागदपत्रे:</b><br/>
-      १. आधार कार्डची प्रत<br/>
-      २. संबंधित बँक पासबुक / स्टेटमेंट / पावती<br/>
-      ३. व्यवहार पुरावे / मेसेज स्क्रीनशॉट
+      <div style="font-weight: 800; margin-bottom: 2px;">जोडपत्रे:</div>
+      <div style="padding-left: 6px;">
+        १. ओळखपत्राची प्रति (आधार कार्ड / ड्रायव्हिंग लायसन्स)<br/>
+        २. वैद्यकीय प्रमाणपत्र / बँक स्टेटमेंट / फोटो / स्क्रीनशॉट<br/>
+        ३. साक्षीदारांची यादी व पुरावे
+      </div>
     </div>
   `;
 
   const renderVerificationHtml = () => `
-    <div style="margin-bottom: 14px; font-size: 8.5pt; color: #475569; line-height: 1.4;">
+    <div style="margin-bottom: 12px; font-size: 8.5pt; color: #475569; line-height: 1.4;">
       <b>सत्यप्रतिज्ञा:</b> वरील अर्जातील सर्व मजकूर माझ्या व्यक्तिगत माहितीनुसार सत्य व बिनचूक आहे.
     </div>
   `;
 
-  const renderSignaturesHtml = (applicant: string, today: string, place: string) => `
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5pt; margin-top: 18px; margin-bottom: 10px;">
+  const renderSignaturesHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5pt; margin-top: 16px; margin-bottom: 10px;">
       <div>
-        <div><b>ठिकाण:</b> ${place || "स्थानिक"}</div>
-        <div><b>दिनांक:</b> ${today}</div>
+        <div><b>ठिकाण:</b> ${m.place || "स्थानिक"}</div>
+        <div><b>दिनांक:</b> ${m.today}</div>
       </div>
-      <div style="text-align: center;">
-        <div style="margin-bottom: 24px; color: #475569;">आपला/आपली नम्र,</div>
-        <div style="font-weight: 800; color: #0f172a;">(${applicant})</div>
-        <div style="font-size: 8.5pt; color: #64748b;">स्वाक्षरी</div>
+      <div style="text-align: right; min-width: 220px;">
+        <div style="margin-bottom: 4px; color: #475569;">आपला/आपली विश्वासू,</div>
+        <div style="height: 32px; border-bottom: 1px dashed #94a3b8; width: 140px; margin-left: auto; margin-bottom: 4px; display: flex; align-items: flex-end; justify-content: center; font-size: 8pt; color: #94a3b8;">[सही]</div>
+        <div style="font-weight: 800; color: #0f172a;">${m.applicant}</div>
+        <div style="font-size: 8.5pt; color: #334155;">${m.address}</div>
+        <div style="font-size: 8.5pt; color: #334155;">मोबाईल: ${m.phone}${m.email ? ` &bull; ई-मेल: ${m.email}` : ""}</div>
       </div>
     </div>
   `;
@@ -442,78 +471,45 @@ export default function SimpleCitizenPortalPage() {
     if (!m.isTwoPage) {
       bodyHtml = `
         <div class="a4-page">
-          ${renderPublicationHeaderHtml(m.chapterBadge, m.titleToUse)}
-          ${renderEFilingBarHtml(m.receiptToUse, m.today)}
-          ${renderSubjectBoxHtml(m.recipientClean, m.template.subject, m.template.act_reference)}
-          ${renderPartiesTableHtml(m)}
-
-          <div style="font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify; margin-bottom: 10px;">
-            <div style="font-weight: 800; margin-bottom: 4px; color: #0f172a;">महोदय,</div>
-            <div style="margin-bottom: 6px; text-indent: 18px;">मी खालील स्वाक्षरी करणार अर्जदार, याद्वारे आपणास नम्रपूर्वक लेखी तक्रार अर्ज सादर करतो/करते की:-</div>
-            <div style="margin-bottom: 5px;"><b>१. प्राथमिक वस्तुस्थिती व घटनाक्रम:</b> ${m.factsClean}</div>
-            <div style="margin-bottom: 5px;"><b>२. पाठपुरावा व नकार:</b> तक्रारदाराने सदर गंभीर घटनेबाबत विरोधी पक्षाकडे वारंवार कायदेशीर विचारणा व पाठपुरावा केला, परंतु त्यांनी कायदेशीर जबाबदारी पार पाडण्यास नकार दिला व जाणीवपूर्वक टाळाटाळ केली.</div>
-            <div><b>३. कायदेशीर उल्लंघन:</b> विरोधी पक्षाचे सदर कृत्य हे ${m.template.act_reference || "प्रचलित कायदे व नियमावली"} अन्वये कायद्याचे थेट व गंभीर उल्लंघन आहे.</div>
-            ${m.extra ? `<div style="margin-top: 5px;"><b>४. विशेष तपशील:</b> ${m.extra}</div>` : ""}
-          </div>
-
-          ${renderReliefBox(m.template.relief)}
+          ${renderPublicationHeaderHtml(m)}
+          ${renderSubjectBoxHtml(m)}
+          ${renderApplicantOpeningHtml(m)}
+          ${renderIncidentTimelineHtml(m)}
+          ${renderStatutoryNoteHtml()}
+          ${renderReliefBox()}
           ${renderEnclosuresChecklistHtml()}
           ${renderVerificationHtml()}
-          ${renderSignaturesHtml(m.applicant, m.today, m.place)}
-          ${renderInwardStampBoxHtml()}
-          ${renderPublicationFooterHtml(1, 1, m.receiptToUse)}
+          ${renderSignaturesHtml(m)}
         </div>
       `;
     } else {
       bodyHtml = `
         <div class="a4-page page-1">
-          ${renderPublicationHeaderHtml(m.chapterBadge, m.titleToUse)}
-          ${renderEFilingBarHtml(m.receiptToUse, m.today)}
-          ${renderSubjectBoxHtml(m.recipientClean, m.template.subject, m.template.act_reference)}
-          ${renderPartiesTableHtml(m)}
-
-          <div style="font-size: 9pt; line-height: 1.45; color: #0f172a; text-align: justify; margin-top: 6px;">
-            <div style="font-weight: 800; margin-bottom: 4px; color: #0f172a; font-size: 9.5pt;">महोदय, तक्रारदाराचे सविस्तर व सत्य कथन खालीलप्रमाणे आहे:-</div>
-            <div style="margin-bottom: 5px;"><b>१. प्राथमिक वस्तुस्थिती व घटनाक्रम:</b> ${m.factsClean}</div>
-            <div style="margin-bottom: 5px;"><b>२. पाठपुरावा व नकार:</b> तक्रारदाराने सदर गंभीर घटनेबाबत विरोधी पक्षाकडे वारंवार कायदेशीर विचारणा व पाठपुरावा केला. परंतु विरोधी पक्षाने आपली कायदेशीर जबाबदारी पार पाडण्यास साफ नकार दिला व जाणीवपूर्वक टाळाटाळ केली.</div>
-            <div><b>३. कायदेशीर उल्लंघन:</b> विरोधी पक्षाचे सदर कृत्य हे ${m.template.act_reference} अन्वये कायद्याचे थेट व गंभीर उल्लंघन असून तक्रारदारास कायदेशीर दाद मिळणे आवश्यक आहे.</div>
-          </div>
+          ${renderPublicationHeaderHtml(m)}
+          ${renderSubjectBoxHtml(m)}
+          ${renderApplicantOpeningHtml(m)}
+          ${renderIncidentTimelineHtml(m)}
+          ${renderStatutoryNoteHtml()}
 
           <div style="margin-top: 24px; text-align: right; font-size: 8.5pt; color: #475569; font-weight: 600;">
-            (सदर अर्जाचा पुढील भाग, मागणी व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
+            (सदर अर्जाचा पुढील भाग, विनंती व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
           </div>
-
-          ${renderPublicationFooterHtml(1, 2, m.receiptToUse)}
         </div>
 
         <div class="a4-page page-2 page-break">
-          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #0f172a; font-weight: 700;">
+          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #0f172a; font-weight: 700;">
             <div>
-              <span>🏛️ कोर्ट तक्रार अर्ज (पुढे चालू - पृष्ठ २) &bull; विषय: ${m.template.subject.slice(0, 48)}...</span>
+              <span>🏛️ ${m.titleToUse} (पुढे चालू - पृष्ठ २)</span>
             </div>
             <div style="font-family: monospace; font-size: 8pt; color: #475569;">
-              पावती: ${m.receiptToUse} &bull; ${m.today}
+              माहिती दिनांक: ${m.today}
             </div>
           </div>
 
-          <div style="font-size: 9pt; line-height: 1.45; color: #0f172a; text-align: justify; margin-bottom: 8px;">
-            ${m.extra ? `
-            <div style="margin-bottom: 7px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 3px;">
-              <b style="color: #0f172a;">४. विशेष हकीकत व पुराव्यांचा तपशील:</b><br/>
-              <span style="font-size: 8.5pt; color: #1e293b;">${m.extra}</span>
-            </div>` : ""}
-
-            <div style="margin-bottom: 7px;">
-              <b>५. नुकसान व मानसिक त्रास:</b> विरोधी पक्षाच्या बेकायदेशीर व निष्काळजी वागणुकीमुळे तक्रारदाराचे गंभीर आर्थिक नुकसान झाले असून प्रचंड मानसिक व आर्थिक त्रास सहन करावा लागला आहे.
-            </div>
-          </div>
-
-          ${renderReliefBox(m.template.relief)}
+          ${renderReliefBox()}
           ${renderEnclosuresChecklistHtml()}
           ${renderVerificationHtml()}
-          ${renderSignaturesHtml(m.applicant, m.today, m.place)}
-          ${renderInwardStampBoxHtml()}
-          ${renderPublicationFooterHtml(2, 2, m.receiptToUse)}
+          ${renderSignaturesHtml(m)}
         </div>
       `;
     }
@@ -655,26 +651,15 @@ export default function SimpleCitizenPortalPage() {
         pageEl.style.overflow = "hidden";
 
         pageEl.innerHTML = `
-          ${renderPublicationHeaderHtml(m.chapterBadge, m.titleToUse)}
-          ${renderEFilingBarHtml(m.receiptToUse, m.today)}
-          ${renderSubjectBoxHtml(m.recipientClean, m.template.subject, m.template.act_reference)}
-          ${renderPartiesTableHtml(m)}
-
-          <div style="font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify; margin-bottom: 10px;">
-            <div style="font-weight: 800; margin-bottom: 4px; color: #0f172a;">महोदय,</div>
-            <div style="margin-bottom: 6px; text-indent: 18px;">मी खालील स्वाक्षरी करणार अर्जदार, याद्वारे आपणास नम्रपूर्वक लेखी तक्रार अर्ज सादर करतो/करते की:-</div>
-            <div style="margin-bottom: 5px;"><b>१. प्राथमिक वस्तुस्थिती व घटनाक्रम:</b> ${m.factsClean}</div>
-            <div style="margin-bottom: 5px;"><b>२. पाठपुरावा व नकार:</b> तक्रारदाराने सदर गंभीर घटनेबाबत विरोधी पक्षाकडे वारंवार कायदेशीर विचारणा व पाठपुरावा केला, परंतु त्यांनी कायदेशीर जबाबदारी पार पाडण्यास नकार दिला व जाणीवपूर्वक टाळाटाळ केली.</div>
-            <div><b>३. कायदेशीर उल्लंघन:</b> विरोधी पक्षाचे सदर कृत्य हे ${m.template.act_reference || "प्रचलित कायदे व नियमावली"} अन्वये कायद्याचे थेट व गंभीर उल्लंघन आहे.</div>
-            ${m.extra ? `<div style="margin-top: 5px;"><b>४. विशेष तपशील:</b> ${m.extra}</div>` : ""}
-          </div>
-
-          ${renderReliefBox(m.template.relief)}
+          ${renderPublicationHeaderHtml(m)}
+          ${renderSubjectBoxHtml(m)}
+          ${renderApplicantOpeningHtml(m)}
+          ${renderIncidentTimelineHtml(m)}
+          ${renderStatutoryNoteHtml()}
+          ${renderReliefBox()}
           ${renderEnclosuresChecklistHtml()}
           ${renderVerificationHtml()}
-          ${renderSignaturesHtml(m.applicant, m.today, m.place)}
-          ${renderInwardStampBoxHtml()}
-          ${renderPublicationFooterHtml(1, 1, m.receiptToUse)}
+          ${renderSignaturesHtml(m)}
         `;
 
         container.appendChild(pageEl);
@@ -705,23 +690,15 @@ export default function SimpleCitizenPortalPage() {
         page1El.style.overflow = "hidden";
 
         page1El.innerHTML = `
-          ${renderPublicationHeaderHtml(m.chapterBadge, m.titleToUse)}
-          ${renderEFilingBarHtml(m.receiptToUse, m.today)}
-          ${renderSubjectBoxHtml(m.recipientClean, m.template.subject, m.template.act_reference)}
-          ${renderPartiesTableHtml(m)}
-
-          <div style="font-size: 9pt; line-height: 1.45; color: #0f172a; text-align: justify; margin-top: 6px;">
-            <div style="font-weight: 800; margin-bottom: 4px; color: #0f172a; font-size: 9.5pt;">महोदय, तक्रारदाराचे सविस्तर व सत्य कथन खालीलप्रमाणे आहे:-</div>
-            <div style="margin-bottom: 5px;"><b>१. प्राथमिक वस्तुस्थिती व घटनाक्रम:</b> ${m.factsClean}</div>
-            <div style="margin-bottom: 5px;"><b>२. पाठपुरावा व नकार:</b> तक्रारदाराने सदर गंभीर घटनेबाबत विरोधी पक्षाकडे वारंवार कायदेशीर विचारणा व पाठपुरावा केला. परंतु विरोधी पक्षाने आपली कायदेशीर जबाबदारी पार पाडण्यास साफ नकार दिला व जाणीवपूर्वक टाळाटाळ केली.</div>
-            <div><b>३. कायदेशीर उल्लंघन:</b> विरोधी पक्षाचे सदर कृत्य हे ${m.template.act_reference} अन्वये कायद्याचे थेट व गंभीर उल्लंघन असून तक्रारदारास कायदेशीर दाद मिळणे आवश्यक आहे.</div>
-          </div>
+          ${renderPublicationHeaderHtml(m)}
+          ${renderSubjectBoxHtml(m)}
+          ${renderApplicantOpeningHtml(m)}
+          ${renderIncidentTimelineHtml(m)}
+          ${renderStatutoryNoteHtml()}
 
           <div style="margin-top: 24px; text-align: right; font-size: 8.5pt; color: #475569; font-weight: 600;">
-            (सदर अर्जाचा पुढील भाग, मागणी व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
+            (सदर अर्जाचा पुढील भाग, विनंती व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
           </div>
-
-          ${renderPublicationFooterHtml(1, 2, m.receiptToUse)}
         `;
 
         container.appendChild(page1El);
@@ -753,14 +730,20 @@ export default function SimpleCitizenPortalPage() {
         page2El.style.overflow = "hidden";
 
         page2El.innerHTML = `
-          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #0f172a; font-weight: 700;">
+          <div style="border-bottom: 2px solid #0f172a; padding-bottom: 5px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: #0f172a; font-weight: 700;">
             <div>
-              <span>🏛️ कोर्ट तक्रार अर्ज (पुढे चालू - पृष्ठ २) &bull; विषय: ${m.template.subject.slice(0, 48)}...</span>
+              <span>🏛️ ${m.titleToUse} (पुढे चालू - पृष्ठ २)</span>
             </div>
             <div style="font-family: monospace; font-size: 8pt; color: #475569;">
-              पावती: ${m.receiptToUse} &bull; ${m.today}
+              माहिती दिनांक: ${m.today}
             </div>
           </div>
+
+          ${renderReliefBox()}
+          ${renderEnclosuresChecklistHtml()}
+          ${renderVerificationHtml()}
+          ${renderSignaturesHtml(m)}
+        `;
 
           <div style="font-size: 9pt; line-height: 1.45; color: #0f172a; text-align: justify; margin-bottom: 8px;">
             ${m.extra ? `
@@ -920,56 +903,50 @@ export default function SimpleCitizenPortalPage() {
     recipient = recipient.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
     facts = facts.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
 
-    // Natural, respectful Marathi text letter draft (NO ASCII tables or English jargon)
-    const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "तक्रार अर्ज";
+    // Natural, respectful Marathi text letter draft matching official handbook template
+    const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
 
-    const textDraft = `${titleToUse}
-दिनांक: ${todayFormatted}
-नोंदणी क्र.: FC-DOC-${Date.now().toString().slice(-6)}
+    const textDraft = `नमुना अर्ज • ${titleToUse}
+नमुना आवृत्ती • माहिती दिनांक ${todayFormatted}
+कायदेशीर सल्ल्याचा पर्याय नाही
+महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
 
 प्रति,
-${recipient}
+मा. ठाणे प्रभारी अधिकारी,
+${recipient.includes("पोलीस") ? recipient : `${recipient} पोलीस ठाणे`},
+${place ? `${place}, ` : ""}जिल्हा ${place || "स्थानिक"}.
 
-विषय: ${template.subject}
-${template.act_reference ? `संदर्भ: ${template.act_reference}\n` : ""}
-अर्जदार:
-नाव: ${applicant}
-मोबाईल: ${phone || "उपलब्ध नाही"}
-पत्ता: ${address}${bank ? `\nबँक / संस्था: ${bank}` : ""}${utr ? `\nखाते / UTR क्र.: ${utr}` : ""}
+विषय: ${template.subject.replace(/बाबत\s*$/, "").replace(/तक्रार\s*$/, "").trim()} बाबत तक्रार
 
-सामनेवाले:
-नाव: ${opp}
-पत्ता: ${oppAddress || place}
-घटनेचा दिनांक: ${date} ${time ? `(${time})` : ""}${amount ? `\nरक्कम: ₹ ${amount}/-` : ""}
+महोदय/महोदया,
+मी, ${applicant}, वय [वय], राहणार ${address}, मोबाईल: ${phone || "________________"}, खालील घटनेबाबत तक्रार करत आहे.
 
-महोदय,
-मी खालीलप्रमाणे तक्रार अर्ज सादर करत आहे:
+घटनाक्रम:
+1. दिनांक ${date || todayFormatted} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place || "स्थानिक"} येथे ${facts}...
+2. ${opp ? `${opp} (पत्ता: ${oppAddress || place})` : "आरोपी / विरोधी पक्ष"} यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
+3. या घटनेचे साक्षीदार / पुरावे: ${utr ? `व्यवहार UTR/पावती क्र. ${utr}, ` : ""}${bank ? `बँक ${bank}, ` : ""}संबंधित साक्षीदार व पुरावे.
+4. यामुळे माझे ${amount ? `आर्थिक नुकसान रुपये ₹ ${amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"} झाले आहे.
+${extra ? `5. विशेष हकीकत: ${extra}\n` : ""}
+वरील कृत्ये भारतीय न्याय संहिता, 2023 अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास BNSS कलम 173 नुसार FIR नोंदवावी; अदखलपात्र असल्यास कलम 174 नुसार नोंद करून मला त्याची प्रति द्यावी.
 
-१. प्राथमिक वस्तुस्थिती:
-   ${facts}
-
-२. पाठपुरावा: मी याबाबत विरोधी पक्षाकडे वारंवार विचारणा व पाठपुरावा केला, परंतु त्यांनी टाळाटाळ केली.
-
-३. कायदेशीर उल्लंघन: विरोधी पक्षाचे सदर कृत्य प्रचलित नियमांचे थेट उल्लंघन आहे.
-${extra ? `\n४. विशेष तपशील:\n   ${extra}\n` : ""}
 विनंती:
-${template.relief}
+1. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.
+2. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.
+3. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.
 
-सोबत जोडलेली कागदपत्रे:
-१. आधार कार्डची प्रत
-२. बँक पासबुक / पावती / व्यवहार पुरावा
-३. तक्रार व पत्रव्यवहार पुरावे
+जोडपत्रे:
+1. ओळखपत्राची प्रति
+2. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट
+3. साक्षीदारांची यादी
 
-सत्यप्रतिज्ञा:
-वरील अर्जातील सर्व मजकूर माझ्या माहितीनुसार सत्य व बिनचूक आहे.
-
-ठिकाण: ${place}
+ठिकाण: ${place || "स्थानिक"}
 दिनांक: ${todayFormatted}
 
-आपला/आपली नम्र,
-
-(${applicant})
-स्वाक्षरी`;
+आपला/आपली विश्वासू,
+[सही]
+${applicant}
+${address}
+मोबाईल: ${phone || "________________"} • ई-मेल: ${user?.email || "—"}`;
 
     setGeneratedDoc(textDraft);
     return textDraft;
@@ -1901,133 +1878,112 @@ ${template.relief}
                 <div className="p-3 sm:p-5 bg-slate-200/90 rounded-2xl border border-slate-300 max-h-[750px] overflow-y-auto shadow-inner">
                   {generatedDoc ? (
                     <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
-                      {/* Document Title Header */}
-                      <div className="text-center border-b border-slate-300 pb-3">
-                        <h2 className="text-base sm:text-lg font-bold text-slate-950">
-                          {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "अधिकृत कायदेशीर तक्रार अर्ज"}
-                        </h2>
-                      </div>
-
-                      {/* Date & Ref */}
-                      <div className="flex justify-between items-center text-xs text-slate-600">
-                        <div>
-                          <b>नोंदणी क्र.:</b>{" "}
-                          <span className="font-mono text-slate-900">{receiptId || "FC-COURT-ONLINE"}</span>
+                      {/* Top Handbook Header */}
+                      <div className="border-b-2 border-slate-900 pb-2">
+                        <div className="flex justify-between items-start text-xs text-slate-700 font-bold mb-1">
+                          <span className="text-slate-950 text-sm">
+                            नमुना अर्ज &bull; {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार"}
+                          </span>
+                          <span className="text-right text-[11px] font-semibold text-slate-600">
+                            नमुना आवृत्ती &bull; माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
+                          </span>
                         </div>
-                        <div>
-                          <b>दिनांक:</b> {incidentDate || new Date().toLocaleDateString("mr-IN")}
+                        <div className="flex justify-between items-center text-[10px]">
+                          <span className="font-bold text-emerald-800">
+                            महाराष्ट्र नागरिक कायदेविषयक मार्गदर्शिका
+                          </span>
+                          <span className="italic text-red-600 font-medium">
+                            कायदेशीर सल्ल्याचा पर्याय नाही
+                          </span>
                         </div>
                       </div>
 
                       {/* Recipient */}
-                      <div className="space-y-0.5 text-xs">
-                        <div className="font-bold text-slate-950">प्रति,</div>
-                        <div className="pl-3 font-semibold text-slate-900">
-                          {activeProblem?.draft_template?.recipient_title
-                            ?.replace(/\[पोलीस ठाण्याचे नाव\]/g, opponentAddress || incidentPlace || "स्थानिक पोलीस ठाणे")
-                            ?.replace(/\[बँकेचे नाव\]/g, bankOrOrgName || oppositeParty || "संबंधित बँक शाखा")
-                            ?.replace(/\[कार्यालयाचे नाव\]/g, oppositeParty || "सक्षम कार्यालय")
-                            ?.replace(/\[[^\]]+\]/g, "") || "मा. पोलीस निरीक्षक साहेब / सक्षम अधिकारी"}
+                      <div className="space-y-0.5 text-xs text-slate-950 font-semibold leading-relaxed">
+                        <div className="font-bold">प्रति,</div>
+                        <div className="pl-3">
+                          मा. ठाणे प्रभारी अधिकारी,<br />
+                          {(opponentAddress || incidentPlace || "स्थानिक").includes("पोलीस")
+                            ? (opponentAddress || incidentPlace || "स्थानिक")
+                            : `${opponentAddress || incidentPlace || "स्थानिक"} पोलीस ठाणे`},<br />
+                          {incidentPlace ? `${incidentPlace}, ` : ""}जिल्हा {incidentPlace || "स्थानिक"}.
                         </div>
                       </div>
 
                       {/* Subject */}
-                      <div className="bg-slate-50 border-l-3 border-l-slate-800 p-2.5 rounded text-xs space-y-1">
+                      <div className="bg-slate-50 border-l-3 border-l-slate-900 p-2.5 rounded text-xs space-y-1">
                         <div>
                           <span className="font-bold text-slate-950">विषय: </span>
-                          <span className="underline font-semibold text-slate-900">
-                            {((activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "लेखी तक्रार अर्ज")} दाखल करणेबाबत.
+                          <span className="underline font-bold text-slate-950">
+                            {((activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "तक्रार अर्ज").replace(/तक्रार\s*$/, "").replace(/अर्ज\s*$/, "").trim()} बाबत तक्रार
                           </span>
                         </div>
-                        {activeProblem?.draft_template?.act_reference && (
-                          <div className="text-[11px] text-slate-600">
-                            <b>संदर्भ:</b> {activeProblem.draft_template.act_reference}
-                          </div>
-                        )}
                       </div>
 
-                      {/* Parties (Clean Letter Format - No Tables) */}
-                      <div className="bg-slate-50/70 border border-slate-200 rounded p-3 text-xs space-y-2 text-slate-800">
-                        <div>
-                          <div className="font-bold text-slate-950 underline mb-0.5">अर्जदार:</div>
-                          <div><b>नाव:</b> {applicantName || "नागरिक अर्जदार"} &bull; <b>मोबाईल:</b> {applicantPhone || "________________"}</div>
-                          <div><b>पत्ता:</b> {applicantAddress || incidentPlace || "स्थानिक पत्ता"}</div>
-                          {bankOrOrgName && <div><b>बँक / संस्था:</b> {bankOrOrgName} {accountOrUtr ? `(खाते/UTR: ${accountOrUtr})` : ""}</div>}
-                        </div>
-                        <div className="border-t border-slate-200 pt-2">
-                          <div className="font-bold text-slate-950 underline mb-0.5">सामनेवाले:</div>
-                          <div><b>नाव:</b> {oppositeParty || "विरोधी पक्ष / आरोपी"} &bull; <b>पत्ता:</b> {opponentAddress || "नमूद पत्ता"}</div>
-                          <div>
-                            <b>घटनेचा दिनांक:</b> {incidentDate || "सदर तारीख"} {incidentTime ? `(${incidentTime})` : ""}
-                            {claimAmount && (
-                              <span className="text-red-700 font-bold ml-2">
-                                &bull; <b>रक्कम:</b> ₹ {claimAmount}/-
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Facts */}
-                      <div className="space-y-2 text-xs text-justify">
-                        <div className="font-bold text-slate-950">महोदय,</div>
+                      {/* Applicant Opening */}
+                      <div className="text-xs text-slate-950 space-y-1">
+                        <div className="font-bold">महोदय/महोदया,</div>
                         <p className="leading-relaxed indent-3">
-                          मी खालील स्वाक्षरी करणार अर्जदार, याद्वारे आपणास नम्रपूर्वक लेखी तक्रार अर्ज सादर करतो/करते की:-
+                          मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, वय [वय], राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
                         </p>
-                        <p className="leading-relaxed">
-                          <b>१. प्राथमिक वस्तुस्थिती:</b>{" "}
-                          {extraDetails.trim()
-                            ? extraDetails
-                            : activeProblem?.draft_template?.body_facts
-                                ?.replace(/\[आपले नाव\]/g, applicantName || "अर्जदार")
-                                ?.replace(/\[बँकेचे नाव\]/g, bankOrOrgName || oppositeParty || "बँक")
-                                ?.replace(/\[रक्कम\]/g, claimAmount ? `रु. ${claimAmount}/-` : "रक्कम")
-                                ?.replace(/\[[^\]]+\]/g, "") || "अर्जदाराच्या कायदेशीर हक्कांचे थेट व गंभीर उल्लंघन झाले आहे."}
-                        </p>
-                        <p className="leading-relaxed">
-                          <b>२. पाठपुरावा:</b> मी सदर घटनेबाबत विरोधी पक्षाकडे वारंवार विचारणा व पाठपुरावा केला, परंतु त्यांनी टाळाटाळ केली.
-                        </p>
-                        <p className="leading-relaxed">
-                          <b>३. कायदेशीर उल्लंघन:</b> विरोधी पक्षाचे सदर कृत्य प्रचलित कायदे व नियमावली अन्वये कायद्याचे थेट उल्लंघन आहे.
-                        </p>
-                        {extraDetails && (
+                      </div>
+
+                      {/* Timeline */}
+                      <div className="space-y-1.5 text-xs text-slate-900 text-justify">
+                        <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
+                        <div className="space-y-1 pl-2">
                           <p className="leading-relaxed">
-                            <b>४. विशेष तपशील:</b> {extraDetails}
+                            <b>१.</b> दिनांक <b>{incidentDate || new Date().toLocaleDateString("mr-IN")}</b> रोजी सुमारे <b>{incidentTime ? `${incidentTime} वाजता` : "सदर वेळी"}</b> <b>{incidentPlace || "स्थानिक"}</b> येथे {extraDetails.trim() ? extraDetails : (activeProblem?.draft_template?.body_facts?.replace(/\[[^\]]+\]/g, "") || "विरोधी पक्षाने गैरव्यवहार केला")}...
                           </p>
-                        )}
+                          <p className="leading-relaxed">
+                            <b>२.</b> <b>{oppositeParty || "आरोपी / विरोधी पक्ष"}</b> (पत्ता: {opponentAddress || "नमूद पत्ता"}) यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
+                          </p>
+                          <p className="leading-relaxed">
+                            <b>३.</b> या घटनेचे साक्षीदार / पुरावे: {accountOrUtr ? `व्यवहार UTR/पावती क्र. ${accountOrUtr}, ` : ""}{bankOrOrgName ? `बँक/संस्था ${bankOrOrgName}, ` : ""}संबंधित साक्षीदार व पुरावे.
+                          </p>
+                          <p className="leading-relaxed">
+                            <b>४.</b> यामुळे माझे <b>{claimAmount ? `आर्थिक नुकसान रुपये ₹ ${claimAmount}/-` : "शारीरिक / आर्थिक नुकसान व मानसिक त्रास"}</b> झाले आहे.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Statutory Note */}
+                      <div className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify">
+                        वरील कृत्ये <b>भारतीय न्याय संहिता, 2023</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम 173</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम 174</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
                       </div>
 
                       {/* Relief */}
-                      <div className="bg-slate-50 border-l-3 border-l-slate-800 p-2.5 rounded text-xs space-y-1">
-                        <div className="font-bold text-slate-950">विनंती:</div>
-                        <p className="text-slate-800 leading-relaxed">
-                          {activeProblem?.draft_template?.relief || "सदर प्रकरणी योग्य ती कायदेशीर चौकशी करून अर्जदारास तात्काळ न्याय व भरपाई मिळवून द्यावी ही नम्र विनंती."}
-                        </p>
+                      <div className="space-y-1 text-xs">
+                        <div className="font-bold text-slate-950 underline">विनंती:</div>
+                        <div className="space-y-0.5 pl-2 text-slate-900 leading-relaxed">
+                          <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.</div>
+                          <div>२. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
+                          <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.</div>
+                        </div>
                       </div>
 
                       {/* Enclosures */}
                       <div className="text-xs text-slate-700 space-y-0.5">
-                        <b>सोबत जोडलेली कागदपत्रे:</b><br />
-                        १. आधार कार्डची प्रत &bull;
-                        २. बँक पासबुक / पावती / व्यवहार पुरावा &bull;
-                        ३. तक्रार व पत्रव्यवहार पुरावे
+                        <div className="font-bold text-slate-950">जोडपत्रे:</div>
+                        <div className="pl-2">
+                          <div>१. ओळखपत्राची प्रति (आधार कार्ड)</div>
+                          <div>२. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट</div>
+                          <div>३. साक्षीदारांची यादी</div>
+                        </div>
                       </div>
 
-                      {/* Verification */}
-                      <div className="text-[11px] text-slate-600">
-                        <b>सत्यप्रतिज्ञा:</b> वरील अर्जातील सर्व मजकूर माझ्या व्यक्तिगत माहितीनुसार सत्य व बिनचूक आहे.
-                      </div>
-
-                      {/* Signature */}
+                      {/* Footer & Signature */}
                       <div className="flex justify-between items-end pt-3 text-xs">
                         <div>
                           <div><b>ठिकाण:</b> {incidentPlace || "स्थानिक"}</div>
                           <div><b>दिनांक:</b> {incidentDate || new Date().toLocaleDateString("mr-IN")}</div>
                         </div>
-                        <div className="text-center">
-                          <div className="text-slate-500 mb-4">आपला/आपली नम्र,</div>
-                          <div className="font-bold text-slate-950">({applicantName || "अर्जदार"})</div>
-                          <div className="text-[11px] text-slate-500">स्वाक्षरी</div>
+                        <div className="text-right min-w-[200px]">
+                          <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
+                          <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
+                          <div className="font-bold text-slate-950">{applicantName || "नागरिक अर्जदार"}</div>
+                          <div className="text-[11px] text-slate-600">{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</div>
+                          <div className="text-[11px] text-slate-600">मोबाईल: {applicantPhone || "________________"}{user?.email ? ` • ई-मेल: ${user.email}` : ""}</div>
                         </div>
                       </div>
                     </div>
