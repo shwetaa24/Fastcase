@@ -228,105 +228,413 @@ export default function SimpleCitizenPortalPage() {
   };
 
   // ── Petition Layout & Content Model (Handbook-Grade Legal Architecture) ───
-  const getPetitionModel = (docTitle?: string, customReceipt?: string) => {
-    const applicant = (applicantName.trim() || user?.full_name || "नागरिक अर्जदार");
-    const phone = (applicantPhone.trim() || user?.phone || "नोंदणीकृत मोबाईल");
-    const address = (applicantAddress.trim() || incidentPlace.trim() || "स्थानिक रहिवासी");
-    const age = applicantAge.trim() ? (applicantAge.includes("वर्ष") ? applicantAge.trim() : `${applicantAge.trim()} वर्षे`) : "";
-    const opp = (oppositeParty.trim() || "संबंधित कार्यालय / संस्था");
-    const oppAddress = (opponentAddress.trim() || incidentPlace.trim() || "स्थानिक शाखा / कार्यालय");
-    const place = (incidentPlace.trim() || "महाराष्ट्र");
-    const date = (incidentDate || new Date().toISOString().split("T")[0]);
-    const time = incidentTime.trim();
-    const amount = claimAmount.trim();
-    const bank = bankOrOrgName.trim();
-    const utr = accountOrUtr.trim();
-    const extra = extraDetails.trim();
+  const getPetitionModel = (
+    docTitle?: string,
+    customReceipt?: string,
+    probOverride?: QuickProblem,
+    overrides?: {
+      name?: string;
+      phone?: string;
+      address?: string;
+      age?: string;
+      opp?: string;
+      oppAddress?: string;
+      place?: string;
+      date?: string;
+      time?: string;
+      amount?: string;
+      bank?: string;
+      utr?: string;
+      extra?: string;
+    }
+  ) => {
+    const curProb = probOverride || activeProblem || QUICK_PROBLEMS[0];
+    const probId = curProb.id || "police_complaint";
+
+    const applicant = (overrides?.name ?? applicantName ?? user?.full_name ?? "नागरिक अर्जदार").trim() || "नागरिक अर्जदार";
+    const phone = (overrides?.phone ?? applicantPhone ?? user?.phone ?? "").trim() || "________________";
+    const address = (overrides?.address ?? applicantAddress ?? incidentPlace ?? "स्थानिक पत्ता").trim() || "स्थानिक पत्ता";
+    const rawAge = (overrides?.age ?? applicantAge ?? "").trim();
+    const age = rawAge ? (rawAge.includes("वर्ष") ? rawAge : `${rawAge} वर्षे`) : "";
+    const opp = (overrides?.opp ?? oppositeParty ?? "").trim() || "विरोधी पक्ष / संबंधित संस्था";
+    const oppAddress = (overrides?.oppAddress ?? opponentAddress ?? incidentPlace ?? "").trim() || "नमूद पत्ता";
+    const place = (overrides?.place ?? incidentPlace ?? "").trim() || "स्थानिक";
+    const date = (overrides?.date ?? incidentDate ?? new Date().toISOString().split("T")[0]).trim();
+    const time = (overrides?.time ?? incidentTime ?? "").trim();
+    const amount = (overrides?.amount ?? claimAmount ?? "").trim();
+    const bank = (overrides?.bank ?? bankOrOrgName ?? "").trim();
+    const utr = (overrides?.utr ?? accountOrUtr ?? "").trim();
+    const extra = (overrides?.extra ?? extraDetails ?? "").trim();
     const today = new Date().toLocaleDateString("mr-IN");
     const receiptToUse = customReceipt || receiptId || `FC-DOC-${Date.now().toString().slice(-6)}`;
+    const email = user?.email || "";
 
-    // Clean, natural title without tutorial questions or brackets
     const titleToUse =
-      (activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) ||
+      (CLEAN_TITLES_MAP[probId]) ||
       (docTitle
         ? docTitle.replace(/\s*\(General Police Complaint\)/gi, "").replace(/\s*\(Cyber Fraud\)/gi, "").replace(/कशी दाखल करावी\?/g, "").replace(/कशी करावी\?/g, "").trim() + " अर्ज"
-        : "लेखी तक्रार अर्ज");
+        : curProb.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार");
 
-    const chapterBadge = activeProblem?.chapter_badge || "प्रकरण १ • अधिकृत विधी मसुदा";
-    const deadlineToUse = activeProblem?.statutory_deadline_mr || "गुन्हा घडल्याबरोबर अथवा हक्कांचे उल्लंघन झाल्यावर तात्काळ दाद मागावी; विलंबाचे कारण अर्जात स्पष्ट लिहावे.";
-    const summaryTable = activeProblem?.quick_summary_table;
+    const chapterBadge = curProb.chapter_badge || "प्रकरण १ • अधिकृत विधी मसुदा";
+    const deadlineToUse = curProb.statutory_deadline_mr || "गुन्हा घडल्याबरोबर अथवा हक्कांचे उल्लंघन झाल्यावर तात्काळ दाद मागावी; विलंबाचे कारण अर्जात स्पष्ट लिहावे.";
+    const summaryTable = curProb.quick_summary_table;
+    const template = curProb.draft_template;
 
-    const template = activeProblem?.draft_template || {
-      recipient_title: "मा. पोलीस निरीक्षक साहेब, स्थानिक पोलीस ठाणे",
-      subject: `${titleToUse} दाखल करणेबाबत`,
-      act_reference: "",
-      body_facts: "अर्जदाराने नमूद केलेल्या घटनेनुसार कायदेशीर हक्कांचे थेट व गंभीर उल्लंघन झाले आहे.",
-      relief: "सदर प्रकरणी योग्य ती कायदेशीर चौकशी करून अर्जदारास तात्काळ न्याय व नुकसानभरपाई मिळवून द्यावी ही नम्र विनंती.",
-    };
+    // Build Tailored Recipient
+    let recipientLines: string[] = [];
+    if (probId === "consumer_fraud") {
+      recipientLines = [
+        "मा. अध्यक्ष / सदस्य,",
+        "जिल्हा ग्राहक तक्रार निवारण आयोग,",
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    } else if (probId === "unpaid_salary") {
+      recipientLines = [
+        "मा. सहाय्यक कामगार आयुक्त साहेब (Labour Commissioner),",
+        `कामगार भवन, ${place}, जिल्हा ${place}.`
+      ];
+    } else if (probId === "bail_procedure") {
+      recipientLines = [
+        "मेहेरबान प्रथम वर्ग न्यायदंडाधिकारी / सत्र न्यायालय,",
+        `${place}, जिल्हा ${place}.`
+      ];
+    } else if (probId === "property_land") {
+      recipientLines = [
+        "मा. तहसीलदार साहेब / पोलीस निरीक्षक साहेब,",
+        `तहसील कार्यालय / पोलीस ठाणे, ${place},`,
+        `जिल्हा ${place}.`
+      ];
+    } else if (probId === "police_refusal") {
+      recipientLines = [
+        "मा. पोलीस अधीक्षक (SP) साहेब / पोलीस उपायुक्त (DCP),",
+        `पोलीस अधीक्षक कार्यालय,`,
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    } else if (probId === "cyber_fraud") {
+      recipientLines = [
+        "मा. पोलीस निरीक्षक साहेब (सायबर सेल) / शाखा व्यवस्थापक,",
+        `${bank || opp || "स्थानिक सायबर पोलीस ठाणे / संबंधित बँक शाखा"},`,
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    } else if (probId === "women_safety") {
+      recipientLines = [
+        "मा. ठाणे प्रभारी अधिकारी (महिला सुरक्षा व तक्रार कक्ष),",
+        `${oppAddress.includes("पोलीस") ? oppAddress : `${oppAddress || place} पोलीस ठाणे`},`,
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    } else if (probId === "rti_portal") {
+      recipientLines = [
+        "मा. जन माहिती अधिकारी (PIO) साहेब,",
+        `${opp || oppAddress || "संबंधित शासकीय कार्यालय"},`,
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    } else {
+      recipientLines = [
+        "मा. ठाणे प्रभारी अधिकारी,",
+        `${oppAddress.includes("पोलीस") ? oppAddress : `${oppAddress || place} पोलीस ठाणे`},`,
+        `${place ? `${place}, ` : ""}जिल्हा ${place}.`
+      ];
+    }
 
-    let recipientClean = template.recipient_title
-      .replace(/\[बँकेचे नाव\]/g, bank || opp || "संबंधित बँक शाखा")
-      .replace(/\[कार्यालयाचे नाव\]/g, opp || "संबंधित कार्यालय")
-      .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
-      .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[पत्ता\]/g, oppAddress || "स्थानिक पत्ता")
-      .replace(/\[[^\]]+\]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    // Build Tailored Subject
+    let subjectText = "";
+    if (probId === "police_complaint") {
+      subjectText = "पोलीस ठाण्यात लेखी तक्रार अर्ज दाखल करणेबाबत.";
+    } else if (probId === "fir_registration") {
+      subjectText = "दखलपात्र गुन्ह्याबाबत भारतीय नागरिक सुरक्षा संहिता २०२३ चे कलम १७३ अन्वये FIR नोंदवणेबाबत.";
+    } else if (probId === "police_refusal") {
+      subjectText = "स्थानिक पोलिसांनी FIR न नोंदवल्याने BNSS २०२३ कलम १७३(४) अन्वये गुन्हा नोंदवणेबाबत.";
+    } else if (probId === "zero_fir") {
+      subjectText = "भारतीय नागरिक सुरक्षा संहिता २०२३ चे कलम १७३(१) अन्वये Zero FIR नोंदवणेबाबत अर्ज.";
+    } else if (probId === "cyber_fraud") {
+      subjectText = "सायबर फसवणूक व अनधिकृत बँक व्यवहाराबाबत BNS २०२३ चे कलम ३१८ व IT Act कलम ६६D अन्वये तक्रार अर्ज.";
+    } else if (probId === "consumer_fraud") {
+      subjectText = "ग्राहक संरक्षण कायदा २०१९ चे कलम ३५ अन्वये सेवेतील त्रुटी व सदोष वस्तूबाबत ग्राहक तक्रार अर्ज.";
+    } else if (probId === "property_land") {
+      subjectText = "मिळकतीवरील बेकायदेशीर अतिक्रमण रोखण्याबाबत व BNS २०२३ कलम ३२९ अन्वये तक्रार अर्ज.";
+    } else if (probId === "unpaid_salary") {
+      subjectText = "वेतन प्रदान कायदा १९३६ व BNS २०२३ अन्वये थकीत पगार व देणी मिळणेबाबत तक्रार अर्ज.";
+    } else if (probId === "women_safety") {
+      subjectText = "कौटुंबिक छळवणूक, मारहाण व दमदाटीबाबत BNS २०२३ कलम ८५ व कौटुंबिक हिंसाचार कायदा २००५ अन्वये तक्रार.";
+    } else if (probId === "lost_document") {
+      subjectText = "महत्त्वाचे मूळ कागदपत्र / मोबाईल फोन गहाळ (Lost) झाल्याबाबत अधिकृत नोंद मिळणेबाबत.";
+    } else if (probId === "bail_procedure") {
+      subjectText = "भारतीय नागरिक सुरक्षा संहिता २०२३ चे कलम ४७९ / ४८२ अन्वये जामीन मिळणेबाबत अर्ज.";
+    } else if (probId === "arrest_rights") {
+      subjectText = "डी.के. बासू निकाल व BNSS २०२३ चे कलम ३५ व ५८ अन्वये अटक अधिकारांचे पालन करणेबाबत.";
+    } else if (probId === "rti_portal") {
+      subjectText = "माहिती अधिकार अधिनियम २००५ चे कलम ६(१) अन्वये अधिकृत माहिती मिळणेबाबत.";
+    } else {
+      const rawSub = template?.subject?.trim() || titleToUse;
+      subjectText = rawSub.endsWith("बाबत") || rawSub.endsWith("बाबत.")
+        ? rawSub
+        : (rawSub.includes("तक्रार") ? `${rawSub} दाखल करणेबाबत.` : `${rawSub} बाबत तक्रार अर्ज दाखल करणेबाबत.`);
+    }
 
-    let factsClean = template.body_facts
-      .replace(/\[आपले नाव\]/g, applicant)
-      .replace(/\[मोबाईल\]/g, phone)
-      .replace(/\[पत्ता\]/g, address)
-      .replace(/\[तारीख\]/g, date)
-      .replace(/\[वेळ\]/g, time ? `अंदाजे वेळ ${time}` : "सदर वेळी")
-      .replace(/\[ठिकाण\]/g, place)
-      .replace(/\[बँकेचे नाव\]/g, bank || opp || "संबंधित बँक शाखा")
-      .replace(/\[खाते क्र\.\]/g, utr ? utr : "नोंदणीकृत बँक खाते")
-      .replace(/\[रक्कम\]/g, amount ? `रुपये ${amount}/-` : "कापलेली रक्कम")
-      .replace(/\[थकीत रक्कम\]/g, amount ? `रुपये ${amount}/-` : "थकीत रक्कम")
-      .replace(/\[आयडी\]/g, utr || "बँक स्टेटमेंटनुसार")
-      .replace(/\[बिल क्र\.\]/g, utr || "पावतीनुसार")
-      .replace(/\[मेसेज\/कॉल\/बनावट लिंक\]/g, extra || "बनावट कॉल / OTP / संशयास्पद लिंक")
-      .replace(/\[कंपनीचे नाव\]/g, opp)
-      .replace(/\[विरोधी पक्षाचे नाव\]/g, opp)
-      .replace(/\[आरोपीचे नाव\]/g, opp)
-      .replace(/\[कार्यालयाचे नाव\]/g, opp)
-      .replace(/\[पतीचे नाव\]/g, opp)
-      .replace(/\[गुन्ह्याचा तपशील - मारहाण\/धमकी\/चोरी\]/g, extra || "दखलपात्र गुन्हा")
-      .replace(/\[घटनेचा तपशील\]/g, extra || "कायदेशीर हक्कांचे उल्लंघन")
-      .replace(/\[दोषाचे वर्णन\]/g, extra || "वस्तू / सेवेमधील सदोषपणा")
-      .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
-      .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[तालुका \/ जिल्हा\]/g, place || "स्थानिक तालुका/जिल्हा")
-      .replace(/\[गावाचे नाव\]/g, place || "स्थानिक गाव")
-      .replace(/\[सर्व्हे क्र\.\]/g, utr || "मिळकत / सर्व्हे क्र.")
-      .replace(/\[विवाह तारीख\]/g, date)
-      .replace(/\[वस्तूचे नाव\]/g, extra || "खरेदी केलेली वस्तू / सेवा")
-      .replace(/\[हुद्दा\]/g, "कर्मचारी / कामगार")
-      .replace(/\[महिना\]/g, "संबंधित कालावधी")
-      .replace(/\[मुद्दा १\]/g, extra || "संबंधित कामाची अधिकृत नोंद व कागदपत्रांची प्रमाणित प्रत")
-      .replace(/\[मुद्दा २\]/g, "सदर प्रकरणातील सक्षम प्राधिकाऱ्यांचे आदेश व टिप्पणी")
-      .replace(/\[कार्यालयाचे नाव \/ काम\]/g, opp || "संबंधित कार्यालयीन कामकाज")
-      .replace(/\[कागदपत्राचे नाव व क्रमांक[^\]]*\]/g, extra || utr || "महत्त्वाचे अधिकृत मूळ कागदपत्र")
-      .replace(/\[[^\]]+\]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    // Applicant Line
+    const applicantSalutation = probId === "lost_document" || probId === "rti_portal" || probId === "bail_procedure"
+      ? "खालीलप्रमाणे अधिकृत अर्ज सादर करत आहे."
+      : "खालील घटनेबाबत तक्रार करत आहे.";
+    const applicantLine = `मी, ${applicant}, ${age ? `वय ${age}, ` : ""}राहणार ${address}, मोबाईल: ${phone}, ${applicantSalutation}`;
 
-    // Standard complaint defaults to 1 single clean page
+    // Build Tailored Timeline Points
+    const timelinePoints: string[] = [];
+    if (probId === "lost_document") {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे जात असताना माझे महत्त्वाचे मूळ कागदपत्र / मोबाईल फोन गहाळ (Lost) झाले आहे.`);
+      timelinePoints.push(`गहाळ तपशील: ${extra || utr || "मूळ अधिकृत कागदपत्र / मोबाईल फोन"}. सर्वत्र शोध घेऊनही ते मिळून आले नाही.`);
+      timelinePoints.push(`सदर गहाळ वस्तू अथवा कागदपत्रांचा कोणीही गैरवापर करू नये व मला सक्षम प्राधिकरणाकडून नवीन / डुप्लिकेट प्रत मिळण्यासाठी ही अधिकृत नोंद करत आहे.`);
+      timelinePoints.push(`यापूर्वी सदर वस्तू अथवा कागदपत्रांबाबत इतर कोणत्याही पोलीस ठाण्यात नोंद केलेली नाही.`);
+    } else if (probId === "consumer_fraud") {
+      timelinePoints.push(`तक्रारदाराने सामनेवाले यांच्याकडून दिनांक ${date} रोजी ${utr ? `बिल क्र. ${utr} द्वारे` : ""} ${amount ? `रुपये ₹ ${amount}/- देऊन` : ""} खरेदी केली.`);
+      timelinePoints.push(`सामनेवाले / विरोधी पक्ष (कंपनी/विक्रेता): ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`खरेदी केलेल्या वस्तू/सेवेमध्ये गंभीर दोष निर्माण झाला असून सामनेवाले यांना कळवूनही त्यांनी दुरुस्ती अथवा परतावा देण्यास नकार दिला.`);
+      timelinePoints.push(`यामुळे माझे आर्थिक नुकसान झाले असून मानसिक त्रास सहन करावा लागला आहे.`);
+    } else if (probId === "unpaid_salary") {
+      timelinePoints.push(`मी ${opp} येथे ${date ? `दिनांक ${date} पासून` : "गेल्या काही काळापासून"} कर्मचारी म्हणून प्रामाणिकपणे सेवेत कार्यरत होतो.`);
+      timelinePoints.push(`विरोधी पक्ष (कंपनी/नियोक्ता): ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`कंपनीने वारंवार मागणी करूनही माझे ${amount ? `एकूण थकीत वेतन रुपये ₹ ${amount}/-` : "थकीत वेतन"} अदा केलेले नाही आणि मला बेकायदेशीरपणे कामावरून थांबवले आहे.`);
+      timelinePoints.push(`यामुळे माझ्यावर व माझ्या कुटुंबावर उपासमारीची वेळ आली असून मोठे आर्थिक व मानसिक नुकसान झाले आहे.`);
+    } else if (probId === "cyber_fraud") {
+      timelinePoints.push(`मी वरील पत्त्यावर राहत असून दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} मला अज्ञात व्यक्तीने बनावट कॉल / फिशिंग लिंक / OTP द्वारे फसवून माझ्या बँक खात्यातून अनधिकृतपणे रक्कम काढून घेतली.`);
+      timelinePoints.push(`व्यवहार तपशील: ${bank ? `बँक: ${bank}, ` : ""}${utr ? `व्यवहार UTR / ट्रान्झॅक्शन आयडी: ${utr}, ` : ""}कापलेली रक्कम: ₹ ${amount || "कापलेली रक्कम"}/-.`);
+      timelinePoints.push(`संशयित लाभार्थी खाते / विरोधी पक्ष: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`यामुळे माझे मोठे आर्थिक नुकसान झाले असून संशयित खाते तात्काळ गोठवून (Freeze) रक्कम परत मिळणे आवश्यक आहे.`);
+    } else if (probId === "property_land") {
+      timelinePoints.push(`मी मौजे ${place} येथील मिळकतीचा (गट/सर्व्हे क्र. ${utr || "नमूद मिळकत"}) अधिकृत मालक व कायदेशीर वहिवाटदार आहे.`);
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} विरोधी पक्ष ${opp} (पत्ता: ${oppAddress}) यांनी गुंड प्रवृत्तीच्या लोकांना आणून माझ्या जागेवर बेकायदेशीर अतिक्रमण करण्याचा प्रयत्न केला व मला दमदाटी केली.`);
+      timelinePoints.push(`सदर जागेचे अधिकृत खरेदीखत, ७/१२ उतारा, मोजणी नकाशा व प्रत्यक्ष पुरावे उपलब्ध आहेत.`);
+      timelinePoints.push(`यामुळे माझ्या कायदेशीर मालकी हक्कांवर गदा आली असून शांतता भंग होण्याची दाट शक्यता निर्माण झाली आहे.`);
+    } else if (probId === "women_safety") {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे सासरच्या मंडळींनी / विरोधी पक्षाने माझ्याशी गैरवर्तन, शारीरिक व मानसिक छळ केला आणि दमदाटी केली.`);
+      timelinePoints.push(`विरोधी पक्ष / आरोपी: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`या घटनेचे प्रत्यक्ष साक्षीदार, वैद्यकीय पुरावे व पुरावे उपलब्ध आहेत.`);
+      timelinePoints.push(`यामुळे माझ्या जीवितास व सुरक्षिततेस गंभीर धोका निर्माण झाला असून असह्य शारीरिक व मानसिक यातना झाल्या आहेत.`);
+    } else if (probId === "fir_registration") {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे आरोपी यांनी माझ्यावर गंभीर दखलपात्र गुन्हा केला आहे.`);
+      timelinePoints.push(`आरोपीचे नाव: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`सदर घटनेचे प्रत्यक्ष पुरावे व साक्षीदार उपलब्ध आहेत.`);
+      timelinePoints.push(`यामुळे माझे गंभीर शारीरिक / आर्थिक नुकसान व मानसिक त्रास झाले आहे.`);
+    } else if (probId === "police_refusal") {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे आरोपी यांनी माझ्यावर गंभीर दखलपात्र गुन्हा केला.`);
+      timelinePoints.push(`याबाबत मी स्थानिक पोलीस ठाण्यात लेखी तक्रार दिली, परंतु ठाणे अंमलदारांनी सर्वोच्च न्यायालयाच्या आदेशाचे उल्लंघन करून FIR नोंदवण्यास नकार दिला.`);
+      timelinePoints.push(`आरोपीचे नाव: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`यामुळे मला कायदेशीर न्यायापासून वंचित राहावे लागत आहे.`);
+    } else if (probId === "zero_fir") {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे विरोधी पक्षाने माझ्यावर दखलपात्र गुन्हा केला.`);
+      timelinePoints.push(`आरोपी / विरोधी पक्ष: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`सदर गुन्हा दुसऱ्या पोलीस ठाण्याच्या हद्दीत घडलेला असला तरी आपत्कालीन परिस्थितीमुळे मी तात्काळ आपल्या ठाण्यात Zero FIR नोंदवण्यासाठी उपस्थित झालो/झाले आहे.`);
+      timelinePoints.push(`घटनेचे प्रत्यक्ष साक्षीदार व पुरावे उपलब्ध आहेत.`);
+    } else if (probId === "bail_procedure") {
+      timelinePoints.push(`अर्जदाराविरुद्ध पोलीस ठाणे ${oppAddress || place} येथे गुन्हा नोंद करण्यात आला आहे.`);
+      timelinePoints.push(`अर्जदार पूर्णपणे निष्पाप असून त्याचा सदर कथित गुन्ह्याशी कोणताही प्रत्यक्ष संबंध नाही.`);
+      timelinePoints.push(`अर्जदार स्थानिक प्रतिष्ठित नागरिक असून तो तपासात पूर्ण सहकार्य करण्यास व न्यायालयाच्या सर्व अटींचे पालन करण्यास तयार आहे.`);
+      timelinePoints.push(`अर्जदाराचा कोणताही पूर्व गुन्हेगारी इतिहास नाही.`);
+    } else if (probId === "arrest_rights") {
+      timelinePoints.push(`दिनांक ${date} रोजी स्थानिक पोलिसांनी ${opp} यांना ताब्यात घेतले आहे.`);
+      timelinePoints.push(`संबंधितांना अटकाचे कारण स्पष्ट केलेले नाही व अटक मेमो (Arrest Memo) दिलेला नाही.`);
+      timelinePoints.push(`सर्वोच्च न्यायालयाच्या डी.के. बासू मार्गदर्शक तत्त्वांचे व कायदेशीर नियमांचे उल्लंघन होत आहे.`);
+      timelinePoints.push(`संबंधितांची तात्काळ शासकीय रुग्णालयातून अधिकृत वैद्यकीय तपासणी करणे कायदेशीरदृष्ट्या अनिवार्य आहे.`);
+    } else if (probId === "rti_portal") {
+      timelinePoints.push(`अर्जदारास खालील कामकाजाबाबत/निर्णयाबाबत अधिकृत प्रमाणित प्रती मिळणे आवश्यक आहे.`);
+      timelinePoints.push(`माहितीचा तपशील: ${extra || "संबंधित कार्यालयीन कामकाजाच्या अधिकृत नोंदी, निर्णय व आदेशांच्या प्रमाणित प्रती"}.`);
+      timelinePoints.push(`संबंधित कालावधी: दिनांक ${date} ते आजतागायत.`);
+      timelinePoints.push(`अर्जाची विहित फी ₹१०/- चे कोर्ट फी स्टॅम्प / पोस्टल ऑर्डर सोबत जोडले आहे.`);
+    } else {
+      timelinePoints.push(`दिनांक ${date} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place} येथे विरोधी पक्ष यांनी गैरवर्तन व बेकायदेशीर कृत्य केले.`);
+      timelinePoints.push(`आरोपी / विरोधी पक्ष: ${opp} (पत्ता: ${oppAddress}).`);
+      timelinePoints.push(`या घटनेचे प्रत्यक्ष साक्षीदार व पुरावे उपलब्ध आहेत.`);
+      timelinePoints.push(`यामुळे माझे शारीरिक / आर्थिक नुकसान व मानसिक त्रास झाले आहे.`);
+    }
+
+    if (extra && !["lost_document", "rti_portal"].includes(probId)) {
+      timelinePoints.push(`विशेष हकीकत: ${extra}`);
+    }
+
+    // Statutory Note
+    let statutoryNoteHtml = "";
+    let statutoryNoteText = "";
+    if (probId === "consumer_fraud") {
+      statutoryNoteHtml = "सदर कृत्य <b>ग्राहक संरक्षण कायदा, २०१९ चे कलम ३५</b> अन्वये अनुचित व्यापारी प्रथा (Unfair Trade Practice) व सेवेतील त्रुटी (Deficiency in Service) ठरते.";
+      statutoryNoteText = "सदर कृत्य ग्राहक संरक्षण कायदा, २०१९ चे कलम ३५ अन्वये अनुचित व्यापारी प्रथा व सेवेतील त्रुटी ठरते.";
+    } else if (probId === "unpaid_salary") {
+      statutoryNoteHtml = "वेतन रोखून ठेवणे <b>वेतन प्रदान कायदा, १९३६</b> अन्वये बेकायदेशीर असून <b>भारतीय न्याय संहिता (BNS) २०२३ चे कलम ३१८</b> अन्वये फसवणूक ठरते.";
+      statutoryNoteText = "वेतन रोखून ठेवणे वेतन प्रदान कायदा, १९३६ अन्वये बेकायदेशीर असून भारतीय न्याय संहिता (BNS) २०२३ चे कलम ३१८ अन्वये फसवणूक ठरते.";
+    } else if (probId === "lost_document") {
+      statutoryNoteHtml = "सदर नोंद केवळ <b>महत्त्वाचे कागदपत्र / मोबाईल गहाळ झाल्याची अधिकृत नोंद (Lost Property Registration)</b> असून गैरवापरापासून संरक्षणासाठी केली आहे.";
+      statutoryNoteText = "सदर नोंद केवळ महत्त्वाचे कागदपत्र / मोबाईल गहाळ झाल्याची अधिकृत नोंद (Lost Property Registration) असून गैरवापरापासून संरक्षणासाठी केली आहे.";
+    } else if (probId === "property_land") {
+      statutoryNoteHtml = "सदर कृत्य <b>भारतीय न्याय संहिता (BNS), २०२३ चे कलम ३२९</b> (फौजदारी अतिक्रमण) व <b>Specific Relief Act कलम ६</b> अंतर्गत बेकायदेशीर आहे.";
+      statutoryNoteText = "सदर कृत्य भारतीय न्याय संहिता (BNS), २०२३ चे कलम ३२९ (फौजदारी अतिक्रमण) व Specific Relief Act कलम ६ अंतर्गत बेकायदेशीर आहे.";
+    } else if (probId === "women_safety") {
+      statutoryNoteHtml = "सदर कृत्य <b>भारतीय न्याय संहिता (BNS), २०२३ चे कलम ८५</b> व <b>कौटुंबिक हिंसाचार प्रतिबंधक कायदा, २००५</b> अंतर्गत दखलपात्र व गंभीर गुन्हा आहे.";
+      statutoryNoteText = "सदर कृत्य भारतीय न्याय संहिता (BNS), २०२३ चे कलम ८५ व कौटुंबिक हिंसाचार प्रतिबंधक कायदा, २००५ अंतर्गत दखलपात्र व गंभीर गुन्हा आहे.";
+    } else if (probId === "cyber_fraud") {
+      statutoryNoteHtml = "सदर कृत्य <b>भारतीय न्याय संहिता (BNS), २०२३ चे कलम ३१८</b> व <b>माहिती तंत्रज्ञान कायदा (IT Act) कलम ६६D</b> अन्वये दखलपात्र सायबर गुन्हा ठरते.";
+      statutoryNoteText = "सदर कृत्य भारतीय न्याय संहिता (BNS), २०२३ चे कलम ३१८ व माहिती तंत्रज्ञान कायदा (IT Act) कलम ६६D अन्वये दखलपात्र सायबर गुन्हा ठरते.";
+    } else if (probId === "bail_procedure") {
+      statutoryNoteHtml = "सर्वोच्च न्यायालयाच्या 'सत्येंद्र अंतिल' निकाल व <b>BNSS २०२३ चे कलम ४७९ / ४८२</b> अन्वये अर्जदार नियमित जामिनास पात्र आहे.";
+      statutoryNoteText = "सर्वोच्च न्यायालयाच्या 'सत्येंद्र अंतिल' निकाल व BNSS २०२३ चे कलम ४७९ / ४८२ अन्वये अर्जदार नियमित जामिनास पात्र आहे.";
+    } else if (probId === "arrest_rights") {
+      statutoryNoteHtml = "सर्वोच्च न्यायालयाच्या 'डी.के. बासू' मार्गदर्शक तत्त्वे व <b>BNSS २०२३ चे कलम ३५ व ५८</b> अन्वये अटक अधिकारांचे पालन करणे पोलिसांवर बंधनकारक आहे.";
+      statutoryNoteText = "सर्वोच्च न्यायालयाच्या 'डी.के. बासू' मार्गदर्शक तत्त्वे व BNSS २०२३ चे कलम ३५ व ५८ अन्वये अटक अधिकारांचे पालन करणे पोलिसांवर बंधनकारक आहे.";
+    } else if (probId === "rti_portal") {
+      statutoryNoteHtml = "<b>माहितीचा अधिकार अधिनियम, २००५ चे कलम ७(१)</b> नुसार अर्ज मिळाल्यापासून ३० दिवसांच्या आत माहिती देणे कायदेशीर बंधनकारक आहे.";
+      statutoryNoteText = "माहितीचा अधिकार अधिनियम, २००५ चे कलम ७(१) नुसार अर्ज मिळाल्यापासून ३० दिवसांच्या आत माहिती देणे कायदेशीर बंधनकारक आहे.";
+    } else {
+      statutoryNoteHtml = "वरील कृत्ये <b>भारतीय न्याय संहिता (BNS), २०२३</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम १७३</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम १७४</b> नुसार नोंद करून मला त्याची प्रति द्यावी.";
+      statutoryNoteText = "वरील कृत्ये भारतीय न्याय संहिता (BNS), २०२३ अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास BNSS कलम १७३ नुसार FIR नोंदवावी; अदखलपात्र असल्यास कलम १७४ नुसार नोंद करून मला त्याची प्रति द्यावी.";
+    }
+
+    // Relief List
+    let reliefList: string[] = [];
+    if (probId === "consumer_fraud") {
+      reliefList = [
+        "१. सामनेवाले यांनी वस्तूची/सेवेची संपूर्ण रक्कम सव्याज परत करण्याचे आदेश द्यावेत.",
+        "२. सेवेतील त्रुटी व झालेल्या मानसिक त्रासापोटी योग्य ती नुकसानभरपाई व तक्रार खर्च मंजूर करावा."
+      ];
+    } else if (probId === "unpaid_salary") {
+      reliefList = [
+        "१. नियोक्त्याकडून माझी थकीत पगाराची संपूर्ण रक्कम सव्याज तात्काळ वसूल करून द्यावी.",
+        "२. बेकायदेशीर कामावरून थांबवल्याबद्दल कायदेशीर भरपाई मिळवून द्यावी व कारवाई करावी."
+      ];
+    } else if (probId === "lost_document") {
+      reliefList = [
+        "१. सदर गहाळ नोंदीची (Lost Report) अधिकृत नोंद करून मला पोलीस दाखला / पोचपावती (Missing Certificate) द्यावी.",
+        "२. सदर गहाळ वस्तू अथवा कागदपत्रांचा कोणीही गैरवापर केल्यास त्याची जबाबदारी माझ्यावर राहू नये.",
+        "३. मला सक्षम प्राधिकरणाकडून नवीन / डुप्लिकेट कागदपत्र व सिमकार्ड मिळण्यासाठी ही नोंद ग्राह्य धरावी."
+      ];
+    } else if (probId === "property_land") {
+      reliefList = [
+        "१. प्रत्यक्ष घटनास्थळाची पाहणी करून तातडीने पंचनामा करण्यात यावा.",
+        "२. विरोधी पक्षाचे बेकायदेशीर अतिक्रमण तात्काळ थांबवून शांतता व सुव्यवस्था राखण्याचे आदेश द्यावेत.",
+        "३. दमदाटी करणाऱ्या संबंधितांवर योग्य ती कायदेशीर कारवाई करावी."
+      ];
+    } else if (probId === "women_safety") {
+      reliefList = [
+        "१. माझ्या जीविताचे व सुरक्षिततेचे रक्षण करून मला तात्काळ कायदेशीर पोलीस संरक्षण द्यावे.",
+        "२. आरोपींवर तात्काळ दखलपात्र गुन्हा नोंदवून कडक कायदेशीर कारवाई करावी.",
+        "३. मला सुरक्षित निवासाचा व देखभालीचा कायदेशीर अधिकार मिळवून द्यावा."
+      ];
+    } else if (probId === "cyber_fraud") {
+      reliefList = [
+        "१. संशयित आरोपीचे बँक खाते / UPI वॉलेट तात्काळ गोठवून (Freeze) माझी रक्कम परत मिळवून द्यावी.",
+        "२. संबंधित सायबर गुन्हेगारांविरुद्ध गुन्हा नोंदवून कायदेशीर कारवाई करावी."
+      ];
+    } else if (probId === "bail_procedure") {
+      reliefList = [
+        "१. अर्जदारास योग्य त्या अटी व शर्तींवर जामिनावर मुक्त करण्याचे मेहेरबान न्यायालयाने आदेश द्यावेत."
+      ];
+    } else if (probId === "arrest_rights") {
+      reliefList = [
+        "१. संबंधितांची शासकीय रुग्णालयातून अधिकृत वैद्यकीय तपासणी करून कुटुंबीयांना अधिकृत माहिती द्यावी.",
+        "२. २४ तासांच्या आत सक्षम दंडाधिकाऱ्यांसमोर हजर करून मोफत विधी सहाय्य उपलब्ध करून द्यावे."
+      ];
+    } else if (probId === "rti_portal") {
+      reliefList = [
+        "१. विचारलेली सर्व माहिती विहित ३० दिवसांच्या मुदतीत अधिकृत प्रमाणित प्रतींसह उपलब्ध करून द्यावी."
+      ];
+    } else {
+      reliefList = [
+        "१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची अधिकृत प्रति मला द्यावी.",
+        "२. आवश्यक तपास करून संबंधितांवर योग्य ती कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.",
+        "३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावेत."
+      ];
+    }
+
+    // Enclosures List
+    let enclosuresList: string[] = [];
+    if (probId === "consumer_fraud") {
+      enclosuresList = [
+        "१. खरेदीचे मूळ बिल / टॅक्स इन्व्हॉईस व पावती",
+        "२. वॉरंटी कार्ड / पेमेंट पावती (बँक स्टेटमेंट / UTR)",
+        "३. कंपनीशी केलेला पत्रव्यवहार / ईमेल / व्हॉट्सॲप संवाद"
+      ];
+    } else if (probId === "unpaid_salary") {
+      enclosuresList = [
+        "१. ऑफर लेटर / नियुक्तीपत्र किंवा ओळखपत्र",
+        "२. मागील महिन्यांच्या सॅलरी स्लिप्स / बँक खात्याचे स्टेटमेंट",
+        "३. कामाचे हजेरी पुरावे / ईमेल संवाद"
+      ];
+    } else if (probId === "lost_document") {
+      enclosuresList = [
+        "१. अर्जदाराचे ओळखपत्र (आधार कार्ड)",
+        "२. गहाळ कागदपत्राची जुनी प्रत (उपलब्ध असल्यास)",
+        "३. मोबाईल असल्यास खरेदी बिल व IMEI क्रमांक"
+      ];
+    } else if (probId === "property_land") {
+      enclosuresList = [
+        "१. ७/१२ उतारा / ८-अ / प्रॉपर्टी कार्ड",
+        "२. नोंदणीकृत खरेदीखत (Sale Deed)",
+        "३. जागेचे फोटो व मोजणी नकाशा"
+      ];
+    } else if (probId === "cyber_fraud") {
+      enclosuresList = [
+        "१. बँक खात्याचे स्टेटमेंट (कापलेल्या रकमेची नोंद)",
+        "२. व्यवहार UTR पावती / SMS स्क्रीनशॉट",
+        "३. तक्रारदाराचे आधार कार्ड"
+      ];
+    } else if (probId === "bail_procedure") {
+      enclosuresList = [
+        "१. FIR ची प्रमाणित प्रत",
+        "२. जामीनदाराचे आधार कार्ड व पत्ता पुरावा",
+        "३. संपत्ती / मिळकत पुरावा (७/१२ उतारा / घरपट्टी)"
+      ];
+    } else if (probId === "rti_portal") {
+      enclosuresList = [
+        "१. ₹१० चे कोर्ट फी स्टॅम्प / पावती",
+        "२. दारिद्र्यरेषेखालील दाखला (लागू असल्यास)"
+      ];
+    } else {
+      enclosuresList = [
+        "१. ओळखपत्राची प्रति (आधार कार्ड)",
+        "२. वैद्यकीय प्रमाणपत्र / बँक स्टेटमेंट / फोटो / स्क्रीनशॉट",
+        "३. साक्षीदारांची यादी व पुरावे"
+      ];
+    }
+
+    // Plaintext Draft for clipboard / persistence
+    const plainTextDraft = `नमुना अर्ज • ${titleToUse}
+माहिती दिनांक: ${today}
+
+प्रति,
+${recipientLines.join("\n")}
+
+विषय: ${subjectText}
+
+महोदय/महोदया,
+${applicantLine}
+
+घटनाक्रम:
+${timelinePoints.map((pt, idx) => `${["१", "२", "३", "४", "५", "६", "७"][idx] || idx + 1}. ${pt}`).join("\n")}
+
+${statutoryNoteText}
+
+विनंती:
+${reliefList.join("\n")}
+
+जोडपत्रे:
+${enclosuresList.join("\n")}
+
+ठिकाण: ${place}
+दिनांक: ${date || today}
+
+आपला/आपली विश्वासू,
+[सही]
+${applicant}
+${address}
+मोबाईल: ${phone}${email ? ` • ई-मेल: ${email}` : ""}`;
+
     const isTwoPage =
       pageFormatPreference === "2page" ? true :
         pageFormatPreference === "1page" ? false :
-          (extra.length > 250 || (factsClean.length + template.relief.length > 700));
-
-    const email = user?.email || "";
+          (extra.length > 250 || (timelinePoints.join(" ").length > 700));
 
     return {
       applicant, phone, address, age, opp, oppAddress, place, date, time, amount, bank, utr, extra, today, email,
       receiptToUse, titleToUse, chapterBadge, deadlineToUse, summaryTable, template,
-      recipientClean, factsClean, isTwoPage
+      probId, recipientLines, subjectText, applicantSalutation, applicantLine,
+      timelinePoints, statutoryNoteHtml, statutoryNoteText, reliefList, enclosuresList,
+      plainTextDraft, factsClean: timelinePoints.join("\n"), isTwoPage
     };
   };
 
@@ -344,100 +652,81 @@ export default function SimpleCitizenPortalPage() {
     </div>
   `;
 
-  const renderSubjectBoxHtml = (m: ReturnType<typeof getPetitionModel>) => {
-    const rawSub = m.template.subject.trim();
-    const cleanSub = rawSub.endsWith("बाबत") || rawSub.endsWith("बाबत.")
-      ? rawSub
-      : (rawSub.includes("तक्रार") ? `${rawSub} दाखल करणेबाबत.` : `${rawSub} बाबत तक्रार अर्ज.`);
-
-    return `
-      <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
-        <div style="font-weight: 800; margin-bottom: 2px;">प्रति,</div>
-        <div style="font-weight: 700; padding-left: 14px; color: #0f172a; line-height: 1.5;">
-          मा. ठाणे प्रभारी अधिकारी,<br/>
-          ${m.recipientClean.includes("पोलीस") ? m.recipientClean : `${m.recipientClean} पोलीस ठाणे`},<br/>
-          ${m.place ? `${m.place}, ` : ""}जिल्हा ${m.place || "स्थानिक"}.
-        </div>
+  const renderSubjectBoxHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
+      <div style="font-weight: 800; margin-bottom: 2px;">प्रति,</div>
+      <div style="font-weight: 700; padding-left: 14px; color: #0f172a; line-height: 1.5;">
+        ${m.recipientLines.join("<br/>")}
       </div>
+    </div>
 
-      <div style="background: #f8fafc; border-left: 3px solid #0f172a; border-radius: 2px; padding: 6px 12px; margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5;">
-        <div>
-          <span style="font-weight: 800; color: #0f172a;">विषय:</span>
-          <span style="font-weight: 700; color: #0f172a; text-decoration: underline;">
-            ${cleanSub}
-          </span>
-        </div>
+    <div style="background: #f8fafc; border-left: 3px solid #0f172a; border-radius: 2px; padding: 6px 12px; margin-bottom: 12px; font-size: 9.5pt; line-height: 1.5;">
+      <div>
+        <span style="font-weight: 800; color: #0f172a;">विषय:</span>
+        <span style="font-weight: 700; color: #0f172a; text-decoration: underline;">
+          ${m.subjectText}
+        </span>
       </div>
-    `;
-  };
+    </div>
+  `;
 
   const renderApplicantOpeningHtml = (m: ReturnType<typeof getPetitionModel>) => `
     <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.6; color: #0f172a;">
       <div style="font-weight: 800; margin-bottom: 4px;">महोदय/महोदया,</div>
       <div style="text-indent: 14px; text-align: justify;">
-        मी, <b>${m.applicant}</b>, ${m.age ? `वय <b>${m.age}</b>, ` : ""}राहणार <b>${m.address}</b>, मोबाईल: <b>${m.phone}</b>, खालील घटनेबाबत तक्रार करत आहे.
+        ${m.applicantLine}
       </div>
     </div>
   `;
 
-  const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => {
-    const cleanTimelineText = m.factsClean
-      .replace(/^दिनांक.*?येथे\s*/i, "")
-      .replace(/^मी\s+वरील\s+पत्त्यावर\s+राहणारा\s+असून\s*/i, "")
-      .trim() || "विरोधी पक्ष यांनी गैरवर्तन व बेकायदेशीर कृत्य केले.";
+  const renderIncidentTimelineHtml = (m: ReturnType<typeof getPetitionModel>) => `
+    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
+      <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
+      <div style="padding-left: 6px;">
+        ${m.timelinePoints.map((pt, idx) => `
+          <div style="margin-bottom: 4px;">
+            <b>${["१", "२", "३", "४", "५", "६", "७"][idx] || idx + 1}.</b> ${pt}
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
 
+  const renderStatutoryNoteHtml = (m?: ReturnType<typeof getPetitionModel>) => `
+    <div style="margin-bottom: 10px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 7px 10px; text-align: justify;">
+      ${m?.statutoryNoteHtml || "सदर प्रकरणाची विहित कायद्यानुसार नोंद घेऊन योग्य ती कायदेशीर कारवाई करण्यात यावी."}
+    </div>
+  `;
+
+  const renderReliefBox = (m?: ReturnType<typeof getPetitionModel>) => {
+    const list = m?.reliefList || [
+      "१. माझी तक्रार नोंदवून अधिकृत प्रत मला द्यावी.",
+      "२. आवश्यक तपास करून संबंधितांवर कायदेशीर कारवाई करावी."
+    ];
     return `
-      <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.55; color: #0f172a; text-align: justify;">
-        <div style="font-weight: 800; margin-bottom: 4px; text-decoration: underline;">घटनाक्रम:</div>
+      <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
+        <div style="font-weight: 800; margin-bottom: 3px; text-decoration: underline;">विनंती:</div>
         <div style="padding-left: 6px;">
-          <div style="margin-bottom: 4px;">
-            <b>१.</b> दिनांक <b>${m.date || m.today}</b> रोजी सुमारे <b>${m.time ? `${m.time} वाजता` : "सदर वेळी"}</b> <b>${m.place || "स्थानिक"}</b> येथे ${cleanTimelineText}
-          </div>
-          <div style="margin-bottom: 4px;">
-            <b>२.</b> <b>${m.opp ? `${m.opp} (पत्ता: ${m.oppAddress})` : "आरोपी / विरोधी पक्ष"}</b> यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
-          </div>
-          <div style="margin-bottom: 4px;">
-            <b>३.</b> या घटनेचे साक्षीदार / पुरावे: ${m.utr ? `व्यवहार UTR/पावती क्र. <b>${m.utr}</b>, ` : ""}${m.bank ? `संबंधित बँक/संस्था ${m.bank}, ` : ""}संबंधित साक्षीदार, मेसेज व स्क्रीनशॉट.
-          </div>
-          <div style="margin-bottom: 4px;">
-            <b>४.</b> यामुळे माझे <b>${m.amount ? `आर्थिक नुकसान रुपये ₹ ${m.amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"}</b> झाले आहे.
-          </div>
-          ${m.extra ? `
-          <div style="margin-bottom: 4px;">
-            <b>५.</b> विशेष हकीकत: ${m.extra}
-          </div>` : ""}
+          ${list.map(r => `<div>${r}</div>`).join("")}
         </div>
       </div>
     `;
   };
 
-  const renderStatutoryNoteHtml = () => `
-    <div style="margin-bottom: 10px; font-size: 9pt; line-height: 1.5; color: #1e293b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 7px 10px; text-align: justify;">
-      वरील कृत्ये <b>भारतीय न्याय संहिता (BNS), २०२३</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम १७३</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम १७४</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
-    </div>
-  `;
-
-  const renderReliefBox = (_relief?: string) => `
-    <div style="margin-bottom: 10px; font-size: 9.5pt; line-height: 1.5; color: #0f172a;">
-      <div style="font-weight: 800; margin-bottom: 3px; text-decoration: underline;">विनंती:</div>
-      <div style="padding-left: 6px;">
-        <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची अधिकृत प्रति मला द्यावी.</div>
-        <div>२. आवश्यक तपास करून संबंधितांवर योग्य ती कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
-        <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावेत.</div>
+  const renderEnclosuresChecklistHtml = (m?: ReturnType<typeof getPetitionModel>) => {
+    const list = m?.enclosuresList || [
+      "१. ओळखपत्राची प्रति (आधार कार्ड)",
+      "२. संबंधित पुरावे व कागदपत्रे"
+    ];
+    return `
+      <div style="margin-bottom: 12px; font-size: 9pt; line-height: 1.5; color: #334155;">
+        <div style="font-weight: 800; margin-bottom: 2px;">जोडपत्रे:</div>
+        <div style="padding-left: 6px;">
+          ${list.map(e => `<div>${e}</div>`).join("")}
+        </div>
       </div>
-    </div>
-  `;
-
-  const renderEnclosuresChecklistHtml = () => `
-    <div style="margin-bottom: 12px; font-size: 9pt; line-height: 1.5; color: #334155;">
-      <div style="font-weight: 800; margin-bottom: 2px;">जोडपत्रे:</div>
-      <div style="padding-left: 6px;">
-        १. ओळखपत्राची प्रति (आधार कार्ड / ड्रायव्हिंग लायसन्स)<br/>
-        २. वैद्यकीय प्रमाणपत्र / बँक स्टेटमेंट / फोटो / स्क्रीनशॉट<br/>
-        ३. साक्षीदारांची यादी व पुरावे
-      </div>
-    </div>
-  `;
+    `;
+  };
 
   const renderVerificationHtml = () => `
     <div style="margin-bottom: 12px; font-size: 8.5pt; color: #475569; line-height: 1.4;">
@@ -449,7 +738,7 @@ export default function SimpleCitizenPortalPage() {
     <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5pt; margin-top: 16px; margin-bottom: 10px;">
       <div>
         <div><b>ठिकाण:</b> ${m.place || "स्थानिक"}</div>
-        <div><b>दिनांक:</b> ${m.today}</div>
+        <div><b>दिनांक:</b> ${m.date || m.today}</div>
       </div>
       <div style="text-align: right; min-width: 220px;">
         <div style="margin-bottom: 4px; color: #475569;">आपला/आपली विश्वासू,</div>
@@ -483,9 +772,9 @@ export default function SimpleCitizenPortalPage() {
           ${renderSubjectBoxHtml(m)}
           ${renderApplicantOpeningHtml(m)}
           ${renderIncidentTimelineHtml(m)}
-          ${renderStatutoryNoteHtml()}
-          ${renderReliefBox()}
-          ${renderEnclosuresChecklistHtml()}
+          ${renderStatutoryNoteHtml(m)}
+          ${renderReliefBox(m)}
+          ${renderEnclosuresChecklistHtml(m)}
           ${renderVerificationHtml()}
           ${renderSignaturesHtml(m)}
         </div>
@@ -497,7 +786,7 @@ export default function SimpleCitizenPortalPage() {
           ${renderSubjectBoxHtml(m)}
           ${renderApplicantOpeningHtml(m)}
           ${renderIncidentTimelineHtml(m)}
-          ${renderStatutoryNoteHtml()}
+          ${renderStatutoryNoteHtml(m)}
 
           <div style="margin-top: 24px; text-align: right; font-size: 8.5pt; color: #475569; font-weight: 600;">
             (सदर अर्जाचा पुढील भाग, विनंती व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
@@ -514,8 +803,8 @@ export default function SimpleCitizenPortalPage() {
             </div>
           </div>
 
-          ${renderReliefBox()}
-          ${renderEnclosuresChecklistHtml()}
+          ${renderReliefBox(m)}
+          ${renderEnclosuresChecklistHtml(m)}
           ${renderVerificationHtml()}
           ${renderSignaturesHtml(m)}
         </div>
@@ -663,9 +952,9 @@ export default function SimpleCitizenPortalPage() {
           ${renderSubjectBoxHtml(m)}
           ${renderApplicantOpeningHtml(m)}
           ${renderIncidentTimelineHtml(m)}
-          ${renderStatutoryNoteHtml()}
-          ${renderReliefBox()}
-          ${renderEnclosuresChecklistHtml()}
+          ${renderStatutoryNoteHtml(m)}
+          ${renderReliefBox(m)}
+          ${renderEnclosuresChecklistHtml(m)}
           ${renderVerificationHtml()}
           ${renderSignaturesHtml(m)}
         `;
@@ -702,7 +991,7 @@ export default function SimpleCitizenPortalPage() {
           ${renderSubjectBoxHtml(m)}
           ${renderApplicantOpeningHtml(m)}
           ${renderIncidentTimelineHtml(m)}
-          ${renderStatutoryNoteHtml()}
+          ${renderStatutoryNoteHtml(m)}
 
           <div style="margin-top: 24px; text-align: right; font-size: 8.5pt; color: #475569; font-weight: 600;">
             (सदर अर्जाचा पुढील भाग, विनंती व स्वाक्षरी पृष्ठ २ वर चालू...) &rarr;
@@ -747,8 +1036,8 @@ export default function SimpleCitizenPortalPage() {
             </div>
           </div>
 
-          ${renderReliefBox()}
-          ${renderEnclosuresChecklistHtml()}
+          ${renderReliefBox(m)}
+          ${renderEnclosuresChecklistHtml(m)}
           ${renderVerificationHtml()}
           ${renderSignaturesHtml(m)}
         `;
@@ -782,7 +1071,7 @@ export default function SimpleCitizenPortalPage() {
         doc.text("FASTCASE OFFICIAL COURT PETITION", 14, 20);
         doc.setFontSize(10);
         doc.text(`Receipt: ${ m.receiptToUse } | Fee: Rs 30(PAID)`, 14, 28);
-        doc.text(docText || m.factsClean, 14, 38, { maxWidth: 180 });
+        doc.text(docText || m.plainTextDraft, 14, 38, { maxWidth: 180 });
         doc.save(`${ m.titleToUse.replace(/[\/\s\\:\*\?"<>\|]+/g, "_") } _Fastcase_Petition.pdf`);
         toast.success("अधिकृत PDF फाईल यशस्वीरीत्या डाऊनलोड झाली!");
       } catch (fallbackErr) {
@@ -825,134 +1114,13 @@ export default function SimpleCitizenPortalPage() {
       date: posDate,
     };
 
-    const applicant = (opts.name ?? applicantName ?? user?.full_name ?? "नागरिक अर्जदार").trim() || "नागरिक अर्जदार";
-    const phone = (opts.phone ?? applicantPhone ?? user?.phone ?? "").trim();
-    const address = (opts.address ?? applicantAddress ?? incidentPlace ?? "स्थानिक रहिवासी").trim() || "स्थानिक रहिवासी";
-    const age = (opts.age ?? applicantAge ?? "").trim();
-    const ageFormatted = age ? (age.includes("वर्ष") ? age : `${age} वर्षे`) : "";
-    const opp = (opts.opp ?? oppositeParty ?? "संबंधित कार्यालय / संस्था / व्यक्ती").trim() || "संबंधित कार्यालय / संस्था";
-    const oppAddress = (opts.oppAddress ?? opponentAddress ?? incidentPlace ?? "").trim();
-    const place = (opts.place ?? incidentPlace ?? "स्थानिक परिसर").trim() || "स्थानिक परिसर";
-    const date = (opts.date ?? incidentDate ?? new Date().toISOString().split("T")[0]).trim();
-    const time = (opts.time ?? incidentTime ?? "").trim();
-    const amount = (opts.amount ?? claimAmount ?? "").trim();
-    const bank = (opts.bank ?? bankOrOrgName ?? "").trim();
-    const utr = (opts.utr ?? accountOrUtr ?? "").trim();
-    const extra = (opts.extra ?? extraDetails ?? "").trim();
+    const m = getPetitionModel(prob.title_mr, undefined, prob, opts);
+    setGeneratedDoc(m.plainTextDraft);
+    return m.plainTextDraft;
+  };
 
-    const template = prob.draft_template;
-    const todayFormatted = new Date().toLocaleDateString(lang === "mr" ? "mr-IN" : "en-IN");
-
-    // Replace placeholders in recipient
-    let recipient = template.recipient_title
-      .replace(/\[बँकेचे नाव\]/g, bank || opp || "संबंधित बँक शाखा")
-      .replace(/\[कार्यालयाचे नाव\]/g, opp || "संबंधित कार्यालय")
-      .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
-      .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
-      .replace(/\[पत्ता\]/g, oppAddress || place || "स्थानिक शाखा");
-
-    // Replace placeholders in body facts
-    let facts = template.body_facts
-      .replace(/\[आपले नाव\]/g, applicant)
-      .replace(/\[मोबाईल\]/g, phone || "नोंदणीकृत मोबाईल")
-      .replace(/\[पत्ता\]/g, address)
-      .replace(/\[तारीख\]/g, date || todayFormatted)
-      .replace(/\[वेळ\]/g, time ? `अंदाजे वेळ ${ time } ` : "सदर वेळी")
-      .replace(/\[ठिकाण\]/g, place)
-      .replace(/\[बँकेचे नाव\]/g, bank || opp || "संबंधित बँक शाखा")
-      .replace(/\[खाते क्र\.\]/g, utr ? utr : "नोंदणीकृत बँक खाते")
-      .replace(/\[रक्कम\]/g, amount ? `रुपये ${ amount }/-` : "कापलेली रक्कम")
-      .replace(/\[थकीत रक्कम\]/g, amount ? `रुपये ${amount}/-` : "थकीत रक्कम")
-    .replace(/\[आयडी\]/g, utr || "बँक स्टेटमेंटनुसार")
-    .replace(/\[बिल क्र\.\]/g, utr || "पावतीनुसार")
-    .replace(/\[मेसेज\/कॉल\/बनावट लिंक\]/g, extra || "बनावट कॉल / फिशिंग लिंक / OTP द्वारे")
-    .replace(/\[कंपनीचे नाव\]/g, opp)
-    .replace(/\[विरोधी पक्षाचे नाव\]/g, opp)
-    .replace(/\[आरोपीचे नाव\]/g, opp)
-    .replace(/\[कार्यालयाचे नाव\]/g, opp)
-    .replace(/\[पतीचे नाव\]/g, opp)
-    .replace(/\[गुन्ह्याचा तपशील - मारहाण\/धमकी\/चोरी\]/g, extra || "दखलपात्र गुन्हा व कायदेशीर उल्लंघन")
-    .replace(/\[घटनेचा तपशील\]/g, extra || "कायदेशीर हक्कांचे उल्लंघन")
-    .replace(/\[दोषाचे वर्णन\]/g, extra || "वस्तू / सेवेमधील सदोषपणा")
-    .replace(/\[पोलीस ठाण्याचे नाव\]/g, oppAddress || place || "स्थानिक पोलीस ठाणे")
-    .replace(/\[जिल्ह्याचे नाव\]/g, place || "स्थानिक जिल्हा")
-    .replace(/\[जिल्हा\]/g, place || "स्थानिक जिल्हा")
-    .replace(/\[तालुका \/ जिल्हा\]/g, place || "स्थानिक तालुका/जिल्हा")
-    .replace(/\[गावाचे नाव\]/g, place || "स्थानिक गाव")
-    .replace(/\[सर्व्हे क्र\.\]/g, utr || "मिळकत / सर्व्हे क्र.")
-    .replace(/\[विवाह तारीख\]/g, date)
-    .replace(/\[वस्तूचे नाव\]/g, extra || "खरेदी केलेली वस्तू / सेवा")
-    .replace(/\[हुद्दा\]/g, "कर्मचारी / कामगार")
-    .replace(/\[महिना\]/g, "संबंधित कालावधी")
-    .replace(/\[मुद्दा १\]/g, extra || "संबंधित कामाची अधिकृत नोंद व कागदपत्रांची प्रमाणित प्रत")
-    .replace(/\[मुद्दा २\]/g, "सदर प्रकरणातील सक्षम प्राधिकाऱ्यांचे आदेश व टिप्पणी")
-    .replace(/\[कार्यालयाचे नाव \/ काम\]/g, opp || "संबंधित कार्यालयीन कामकाज")
-    .replace(/\[कागदपत्राचे नाव व क्रमांक[^\]]*\]/g, extra || utr || "महत्त्वाचे अधिकृत मूळ कागदपत्र");
-
-  // Clean any lingering brackets
-  recipient = recipient.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
-  facts = facts.replace(/\[[^\]]+\]/g, "").replace(/\s+/g, " ").trim();
-
-  const cleanTimelineFacts = facts
-    .replace(/^दिनांक.*?येथे\s*/i, "")
-    .replace(/^मी\s+वरील\s+पत्त्यावर\s+राहणारा\s+असून\s*/i, "")
-    .trim() || "विरोधी पक्ष यांनी गैरवर्तन व बेकायदेशीर कृत्य केले.";
-
-  // Natural, respectful Marathi text letter draft matching official handbook template
-  const titleToUse = (problem?.id && CLEAN_TITLES_MAP[problem.id]) || problem?.title_mr || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
-
-  const rawSub = template.subject.trim();
-  const displaySubject = rawSub.endsWith("बाबत") || rawSub.endsWith("बाबत.")
-    ? rawSub
-    : (rawSub.includes("तक्रार") ? `${rawSub} दाखल करणेबाबत.` : `${rawSub} बाबत तक्रार अर्ज.`);
-
-  const textDraft = `नमुना अर्ज • ${titleToUse}
-माहिती दिनांक: ${todayFormatted}
-
-प्रति,
-मा. ठाणे प्रभारी अधिकारी,
-${recipient.includes("पोलीस") ? recipient : `${recipient} पोलीस ठाणे`},
-${place ? `${place}, ` : ""}जिल्हा ${place || "स्थानिक"}.
-
-विषय: ${displaySubject}
-
-महोदय/महोदया,
-मी, ${applicant}, ${ageFormatted ? `वय ${ageFormatted}, ` : ""}राहणार ${address}, मोबाईल: ${phone || "________________"}, खालील घटनेबाबत तक्रार करत आहे.
-
-घटनाक्रम:
-1. दिनांक ${date || todayFormatted} रोजी सुमारे ${time ? `${time} वाजता` : "सदर वेळी"} ${place || "स्थानिक"} येथे ${cleanTimelineFacts}
-2. ${opp ? `${opp} (पत्ता: ${oppAddress || place})` : "आरोपी / विरोधी पक्ष"} यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
-3. या घटनेचे साक्षीदार / पुरावे: ${utr ? `व्यवहार UTR/पावती क्र. ${utr}, ` : ""}${bank ? `बँक ${bank}, ` : ""}संबंधित साक्षीदार व पुरावे.
-4. यामुळे माझे ${amount ? `आर्थिक नुकसान रुपये ₹ ${amount}/-` : "शारीरिक / आर्थिक नुकसान व प्रचंड मानसिक त्रास"} झाले आहे.
-${extra ? `5. विशेष हकीकत: ${extra}\n` : ""}
-वरील कृत्ये भारतीय न्याय संहिता, 2023 अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास BNSS कलम 173 नुसार FIR नोंदवावी; अदखलपात्र असल्यास कलम 174 नुसार नोंद करून मला त्याची प्रति द्यावी.
-
-विनंती:
-1. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.
-2. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.
-3. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.
-
-जोडपत्रे:
-1. ओळखपत्राची प्रति (आधार कार्ड)
-2. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट
-3. साक्षीदारांची यादी
-
-ठिकाण: ${place || "स्थानिक"}
-दिनांक: ${todayFormatted}
-
-आपला/आपली विश्वासू,
-[सही]
-${applicant}
-${address}
-मोबाईल: ${phone || "________________"} • ई-मेल: ${user?.email || "—"}`;
-
-  setGeneratedDoc(textDraft);
-  return textDraft;
-};
-
-// ── Problem Solver (Directly opens Document Generator) ─────────────────────
-const executeSolve = (customQuery?: string) => {
+  // ── Problem Solver (Directly opens Document Generator) ─────────────────────
+  const executeSolve = (customQuery?: string) => {
   const query = customQuery !== undefined ? customQuery : problemText;
   if (!query.trim()) {
     toast.info("कृपया आधी आपली कायदेशीर समस्या निवडा किंवा वर शोधा.");
@@ -1887,113 +2055,105 @@ return (
 
               {/* ── Realistic Interactive A4 Court Document Paper Preview ── */}
               <div className="p-3 sm:p-5 bg-slate-200/90 rounded-2xl border border-slate-300 max-h-[750px] overflow-y-auto shadow-inner">
-                {generatedDoc ? (
-                  <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
-                    {/* Top Handbook Header */}
-                    <div className="border-b-2 border-slate-900 pb-2">
-                      <div className="flex justify-between items-center text-xs text-slate-800 font-bold">
-                        <span className="text-slate-950 text-sm font-extrabold tracking-wide">
-                          नमुना अर्ज &bull; {(activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार"}
-                        </span>
-                        <span className="text-right text-[11px] font-semibold text-slate-600 font-mono">
-                          माहिती दिनांक {incidentDate || new Date().toLocaleDateString("mr-IN")}
-                        </span>
+                {generatedDoc ? (() => {
+                  const m = getPetitionModel();
+                  return (
+                    <div className="bg-white rounded-xl shadow-lg border border-slate-200 p-6 sm:p-10 max-w-2xl mx-auto text-slate-900 text-xs sm:text-[13px] leading-relaxed space-y-4 transition-all relative font-sans">
+                      {/* Top Handbook Header */}
+                      <div className="border-b-2 border-slate-900 pb-2">
+                        <div className="flex justify-between items-center text-xs text-slate-800 font-bold">
+                          <span className="text-slate-950 text-sm font-extrabold tracking-wide">
+                            नमुना अर्ज &bull; {m.titleToUse}
+                          </span>
+                          <span className="text-right text-[11px] font-semibold text-slate-600 font-mono">
+                            माहिती दिनांक {m.today}
+                          </span>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Recipient */}
-                    <div className="space-y-0.5 text-xs text-slate-950 font-semibold leading-relaxed">
-                      <div className="font-bold">प्रति,</div>
-                      <div className="pl-3">
-                        मा. ठाणे प्रभारी अधिकारी,<br />
-                        {(opponentAddress || incidentPlace || "स्थानिक").includes("पोलीस")
-                          ? (opponentAddress || incidentPlace || "स्थानिक")
-                          : `${opponentAddress || incidentPlace || "स्थानिक"} पोलीस ठाणे`},<br />
-                        {incidentPlace ? `${incidentPlace}, ` : ""}जिल्हा {incidentPlace || "स्थानिक"}.
+                      {/* Recipient */}
+                      <div className="space-y-0.5 text-xs text-slate-950 font-semibold leading-relaxed">
+                        <div className="font-bold">प्रति,</div>
+                        <div className="pl-3">
+                          {m.recipientLines.map((line, idx) => (
+                            <div key={idx}>{line}</div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Subject */}
-                    <div className="bg-slate-50 border-l-3 border-l-slate-900 p-2.5 rounded text-xs space-y-1">
-                      <div>
-                        <span className="font-bold text-slate-950">विषय: </span>
-                        <span className="underline font-bold text-slate-950">
-                          {(() => {
-                            const rawT = (activeProblem?.id && CLEAN_TITLES_MAP[activeProblem.id]) || "पोलीस ठाण्यात द्यायची सर्वसाधारण तक्रार";
-                            return rawT.includes("तक्रार") ? `${rawT} दाखल करणेबाबत.` : `${rawT} बाबत तक्रार अर्ज दाखल करणेबाबत.`;
-                          })()}
-                        </span>
+                      {/* Subject */}
+                      <div className="bg-slate-50 border-l-3 border-l-slate-900 p-2.5 rounded text-xs space-y-1">
+                        <div>
+                          <span className="font-bold text-slate-950">विषय: </span>
+                          <span className="underline font-bold text-slate-950">
+                            {m.subjectText}
+                          </span>
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Applicant Opening */}
-                    <div className="text-xs text-slate-950 space-y-1">
-                      <div className="font-bold">महोदय/महोदया,</div>
-                      <p className="leading-relaxed indent-3">
-                        मी, <b>{applicantName || "नागरिक अर्जदार"}</b>, {applicantAge.trim() ? `वय ${applicantAge.trim()} वर्षे, ` : "वय [वय], "}राहणार <b>{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</b>, मोबाईल: <b>{applicantPhone || "________________"}</b>, खालील घटनेबाबत तक्रार करत आहे.
-                      </p>
-                    </div>
-
-                    {/* Timeline */}
-                    <div className="space-y-1.5 text-xs text-slate-900 text-justify">
-                      <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
-                      <div className="space-y-1 pl-2">
-                        <p className="leading-relaxed">
-                          <b>१.</b> दिनांक <b>{incidentDate || new Date().toLocaleDateString("mr-IN")}</b> रोजी सुमारे <b>{incidentTime ? `${incidentTime} वाजता` : "सदर वेळी"}</b> <b>{incidentPlace || "स्थानिक"}</b> येथे {extraDetails.trim() ? extraDetails : (activeProblem?.draft_template?.body_facts?.replace(/\[[^\]]+\]/g, "") || "विरोधी पक्षाने गैरव्यवहार केला")}...
-                        </p>
-                        <p className="leading-relaxed">
-                          <b>२.</b> <b>{oppositeParty || "आरोपी / विरोधी पक्ष"}</b> (पत्ता: {opponentAddress || "नमूद पत्ता"}) यांनी माझ्याशी गैरवर्तन व बेकायदेशीर कृत्य केले...
-                        </p>
-                        <p className="leading-relaxed">
-                          <b>३.</b> या घटनेचे साक्षीदार / पुरावे: {accountOrUtr ? `व्यवहार UTR/पावती क्र. ${accountOrUtr}, ` : ""}{bankOrOrgName ? `बँक/संस्था ${bankOrOrgName}, ` : ""}संबंधित साक्षीदार व पुरावे.
-                        </p>
-                        <p className="leading-relaxed">
-                          <b>४.</b> यामुळे माझे <b>{claimAmount ? `आर्थिक नुकसान रुपये ₹ ${claimAmount}/-` : "शारीरिक / आर्थिक नुकसान व मानसिक त्रास"}</b> झाले आहे.
+                      {/* Applicant Opening */}
+                      <div className="text-xs text-slate-950 space-y-1">
+                        <div className="font-bold">महोदय/महोदया,</div>
+                        <p className="leading-relaxed indent-3">
+                          {m.applicantLine}
                         </p>
                       </div>
-                    </div>
 
-                    {/* Statutory Note */}
-                    <div className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify">
-                      वरील कृत्ये <b>भारतीय न्याय संहिता, 2023</b> अंतर्गत गुन्हा ठरतात असे माझे म्हणणे आहे. गुन्हा दखलपात्र असल्यास <b>BNSS कलम 173</b> नुसार FIR नोंदवावी; अदखलपात्र असल्यास <b>कलम 174</b> नुसार नोंद करून मला त्याची प्रति द्यावी.
-                    </div>
+                      {/* Timeline */}
+                      <div className="space-y-1.5 text-xs text-slate-900 text-justify">
+                        <div className="font-bold text-slate-950 underline">घटनाक्रम:</div>
+                        <div className="space-y-1 pl-2">
+                          {m.timelinePoints.map((pt, idx) => (
+                            <p key={idx} className="leading-relaxed">
+                              <b>{["१", "२", "३", "४", "५", "६", "७"][idx] || idx + 1}.</b> {pt}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
 
-                    {/* Relief */}
-                    <div className="space-y-1 text-xs">
-                      <div className="font-bold text-slate-950 underline">विनंती:</div>
-                      <div className="space-y-0.5 pl-2 text-slate-900 leading-relaxed">
-                        <div>१. माझी तक्रार नोंदवून FIR/NC क्रमांक आणि त्याची प्रति मला द्यावी.</div>
-                        <div>२. आवश्यक तपास करून योग्य कायदेशीर कारवाई करावी व नुकसानभरपाई मिळवून द्यावी.</div>
-                        <div>३. घटनास्थळाजवळील CCTV फुटेज / डिजिटल पुरावे तातडीने जतन करावे.</div>
+                      {/* Statutory Note */}
+                      <div
+                        className="text-xs text-slate-800 bg-slate-50 border border-slate-200 rounded p-2.5 leading-relaxed text-justify"
+                        dangerouslySetInnerHTML={{ __html: m.statutoryNoteHtml }}
+                      />
+
+                      {/* Relief */}
+                      <div className="space-y-1 text-xs">
+                        <div className="font-bold text-slate-950 underline">विनंती:</div>
+                        <div className="space-y-0.5 pl-2 text-slate-900 leading-relaxed">
+                          {m.reliefList.map((r, idx) => (
+                            <div key={idx}>{r}</div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Enclosures */}
+                      <div className="text-xs text-slate-700 space-y-0.5">
+                        <div className="font-bold text-slate-950">जोडपत्रे:</div>
+                        <div className="pl-2">
+                          {m.enclosuresList.map((e, idx) => (
+                            <div key={idx}>{e}</div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Footer & Signature */}
+                      <div className="flex justify-between items-end pt-3 text-xs">
+                        <div>
+                          <div><b>ठिकाण:</b> {m.place || "स्थानिक"}</div>
+                          <div><b>दिनांक:</b> {m.date || m.today}</div>
+                        </div>
+                        <div className="text-right min-w-[200px]">
+                          <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
+                          <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
+                          <div className="font-bold text-slate-950">{m.applicant}</div>
+                          <div className="text-[11px] text-slate-600">{m.address}</div>
+                          <div className="text-[11px] text-slate-600">मोबाईल: {m.phone}{m.email ? ` • ई-मेल: ${m.email}` : ""}</div>
+                        </div>
                       </div>
                     </div>
-
-                    {/* Enclosures */}
-                    <div className="text-xs text-slate-700 space-y-0.5">
-                      <div className="font-bold text-slate-950">जोडपत्रे:</div>
-                      <div className="pl-2">
-                        <div>१. ओळखपत्राची प्रति (आधार कार्ड)</div>
-                        <div>२. वैद्यकीय प्रमाणपत्र / फोटो / स्क्रीनशॉट / बँक स्टेटमेंट</div>
-                        <div>३. साक्षीदारांची यादी</div>
-                      </div>
-                    </div>
-
-                    {/* Footer & Signature */}
-                    <div className="flex justify-between items-end pt-3 text-xs">
-                      <div>
-                        <div><b>ठिकाण:</b> {incidentPlace || "स्थानिक"}</div>
-                        <div><b>दिनांक:</b> {incidentDate || new Date().toLocaleDateString("mr-IN")}</div>
-                      </div>
-                      <div className="text-right min-w-[200px]">
-                        <div className="text-slate-600 mb-1">आपला/आपली विश्वासू,</div>
-                        <div className="h-8 border-b border-dashed border-slate-400 w-28 ml-auto mb-1 flex items-end justify-center text-[10px] text-slate-400">[सही]</div>
-                        <div className="font-bold text-slate-950">{applicantName || "नागरिक अर्जदार"}</div>
-                        <div className="text-[11px] text-slate-600">{applicantAddress || incidentPlace || "स्थानिक पत्ता"}</div>
-                        <div className="text-[11px] text-slate-600">मोबाईल: {applicantPhone || "________________"}{user?.email ? ` • ई-मेल: ${user.email}` : ""}</div>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
+                  );
+                })() : (
                   <div className="text-center py-20 text-slate-400 space-y-2">
                     <FileText className="w-10 h-10 mx-auto opacity-30 text-[#013B36]" />
                     <p className="text-xs font-semibold text-slate-600">
