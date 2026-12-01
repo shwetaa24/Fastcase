@@ -45,6 +45,7 @@ import { useAuthStore } from "@/lib/store/authStore";
 import { api, getErrorMessage } from "@/lib/api";
 import { loadRazorpayScript } from "@/lib/razorpay";
 import PropertyLegalCheck from "./PropertyLegalCheck";
+import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
 
 type Language = "mr" | "hi" | "en";
 type ActiveTab = "draft" | "saved" | "property";
@@ -1578,52 +1579,52 @@ if (!hydrated) {
 }
 
 return (
-  <div className="min-h-screen bg-[#F4F6F5] text-gray-900 font-sans flex flex-col antialiased">
+  <div className="min-h-[100dvh] bg-[#F4F6F5] text-gray-900 font-sans flex flex-col antialiased overflow-x-hidden">
     {/* ── Compact Top Header ── */}
     <header className="bg-white border-b border-gray-200/90 sticky top-0 z-30 shadow-2xs">
-      <div className="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs">
+      <div className="max-w-5xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs shrink-0">
             <Scale className="w-4 h-4 text-[#059669]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-sm font-extrabold text-[#013B36] tracking-tight">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              <h1 className="text-xs sm:text-sm font-extrabold text-[#013B36] tracking-tight truncate">
                 फास्टकेस नागरिक विधी कक्ष
               </h1>
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] uppercase border border-[#A7F3D0]">
+              <span className="hidden sm:inline-flex text-[9px] font-black px-1.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] uppercase border border-[#A7F3D0] shrink-0">
                 १-क्लिक सहाय्य
               </span>
             </div>
-            <p className="text-[10px] text-gray-500 font-medium">
+            <p className="hidden sm:block text-[10px] text-gray-500 font-medium truncate">
               समस्या सांगा • कायदेशीर उपाय जाणून घ्या • कोर्ट अर्ज (₹३०)
             </p>
           </div>
         </div>
 
         {/* User Auth Status Button */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {isAuthenticated && user ? (
-            <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0] text-xs font-bold">
-                <User className="w-3 h-3 text-[#059669]" />
-                <span className="truncate max-w-[120px]">{user.full_name || user.email}</span>
+            <div className="flex items-center gap-1 sm:gap-1.5">
+              <div className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0] text-[11px] sm:text-xs font-bold">
+                <User className="w-3 h-3 text-[#059669] shrink-0" />
+                <span className="truncate max-w-[78px] sm:max-w-[120px]">{user.full_name || user.email}</span>
               </div>
               <button
                 onClick={logout}
-                className="px-2 py-1 rounded-lg text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer"
+                className="px-2 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer touch-manipulation"
                 title="Logout"
               >
                 बाहेर पडा
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 pl-2">
+            <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setShowAuthModal(true)}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold shadow-xs transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white text-xs font-bold shadow-xs transition cursor-pointer touch-manipulation"
               >
-                <User className="w-3 h-3" />
+                <User className="w-3.5 h-3.5 shrink-0" />
                 <span>लॉगिन / नोंदणी</span>
               </button>
             </div>
@@ -1634,19 +1635,19 @@ return (
 
     {/* ── Guest Awareness Notification Strip ── */}
     {isGuest && (
-      <div className="bg-gradient-to-r from-[#021F1B] via-[#03362E] to-[#02201D] text-white px-4 py-2 border-b border-[#03362E]/60 shadow-2xs">
+      <div className="bg-gradient-to-r from-[#021F1B] via-[#03362E] to-[#02201D] text-white px-3 sm:px-4 py-2 border-b border-[#03362E]/60 shadow-2xs">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded-full bg-[#059669] text-white font-black text-[10px] uppercase tracking-wider">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="px-2 py-0.5 rounded-full bg-[#059669] text-white font-black text-[10px] uppercase tracking-wider shrink-0">
               अतिथी कक्ष
             </span>
-            <span className="text-[#6EE7B7] font-medium text-[11px] sm:text-xs">
+            <span className="text-[#6EE7B7] font-medium text-[11px] sm:text-xs leading-snug">
               आपण मोफत कायदेशीर उपाय व मार्गदर्शन वाचू शकता. कोर्ट अर्ज तयार व डाऊनलोड करण्यासाठी लॉगिन करा.
             </span>
           </div>
           <button
             onClick={() => setShowAuthModal(true)}
-            className="text-[11px] sm:text-xs font-bold text-[#059669] hover:text-[#6EE7B7] transition cursor-pointer flex items-center gap-1 underline underline-offset-2"
+            className="text-xs font-bold text-[#6EE7B7] hover:text-white transition cursor-pointer flex items-center gap-1 underline underline-offset-2 py-1 touch-manipulation"
           >
             <span>येथे लॉगिन करा</span>
             <ArrowRight className="w-3 h-3" />
@@ -1656,20 +1657,20 @@ return (
     )}
 
     {/* ── 3 COMPACT NAVIGATION TABS ── */}
-    <div className="max-w-4xl w-full mx-auto px-4 pt-4 pb-2">
-      <div className="flex p-1 bg-white rounded-xl border border-gray-200 shadow-2xs max-w-xl mx-auto gap-1">
+    <div className="max-w-4xl w-full mx-auto px-3 sm:px-4 pt-3 sm:pt-4 pb-2">
+      <div className="grid grid-cols-3 p-1 bg-white rounded-xl border border-gray-200 shadow-2xs max-w-xl mx-auto gap-1">
         {/* Tab 1: कोर्ट अर्ज जनरेटर (₹३०) - DIRECT DEFAULT */}
         <button
           onClick={() => setActiveTab("draft")}
           className={cn(
-            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
+            "py-2 px-1.5 sm:px-3 rounded-lg transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-black cursor-pointer text-center leading-tight touch-manipulation",
             activeTab === "draft"
               ? "bg-[#013B36] text-white shadow-xs"
               : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
           )}
         >
-          <FileText className="w-3.5 h-3.5 text-[#059669]" />
-          <span>१. कोर्ट अर्ज जनरेटर (₹३०)</span>
+          <FileText className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+          <span>१. कोर्ट अर्ज (₹३०)</span>
         </button>
 
         {/* Tab 2: माझे अर्ज */}
@@ -1682,32 +1683,34 @@ return (
             }
           }}
           className={cn(
-            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer relative",
+            "py-2 px-1.5 sm:px-3 rounded-lg transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-black cursor-pointer relative text-center leading-tight touch-manipulation",
             activeTab === "saved"
               ? "bg-[#013B36] text-white shadow-xs"
               : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
           )}
         >
-          <FileCheck className="w-3.5 h-3.5 text-[#059669]" />
-          <span>२. माझे अर्ज</span>
-          {savedDocs.length > 0 && (
-            <span className="ml-1 px-1.5 py-0.2 rounded-full bg-[#059669] text-white text-[9px] font-black">
-              {savedDocs.length}
-            </span>
-          )}
+          <FileCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+          <span className="inline-flex items-center gap-1">
+            <span>२. माझे अर्ज</span>
+            {savedDocs.length > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#059669] text-white text-[9px] font-black">
+                {savedDocs.length}
+              </span>
+            )}
+          </span>
         </button>
 
         {/* Tab 3: मालमत्ता कायदेशीर तपासणी */}
         <button
           onClick={() => setActiveTab("property")}
           className={cn(
-            "flex-1 py-2 px-3 rounded-lg transition-all flex items-center justify-center gap-1.5 text-xs font-black cursor-pointer",
+            "py-2 px-1.5 sm:px-3 rounded-lg transition-all flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs font-black cursor-pointer text-center leading-tight touch-manipulation",
             activeTab === "property"
               ? "bg-[#013B36] text-white shadow-xs"
               : "text-gray-600 hover:text-gray-900 hover:bg-gray-100/60"
           )}
         >
-          <Building2 className="w-3.5 h-3.5 text-[#059669]" />
+          <Building2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
           <span>३. मालमत्ता तपासणी</span>
         </button>
       </div>
@@ -2757,108 +2760,142 @@ return (
 
     {/* ── Sign In / Register Modal (if session expires or needed) ── */}
     {showAuthModal && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
-        <div className="w-full max-w-sm bg-white rounded-2xl p-5 shadow-2xl border border-gray-100 space-y-4">
+      <div
+        className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4 overflow-y-auto"
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !authLoading) setShowAuthModal(false);
+        }}
+      >
+        <div className="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border border-gray-100 space-y-4 max-h-[92dvh] overflow-y-auto">
+          <div className="w-10 h-1 rounded-full bg-gray-200 mx-auto sm:hidden -mt-1" />
           <div className="flex items-center justify-between pb-2 border-b border-gray-100">
-            <h4 className="text-sm font-black text-gray-900">नागरिक लॉगिन / नोंदणी</h4>
-            <button onClick={() => setShowAuthModal(false)} className="text-gray-400 hover:text-gray-600 text-xs p-1">
-              ✕
+            <h4 className="text-base sm:text-sm font-black text-gray-900">नागरिक लॉगिन / नोंदणी</h4>
+            <button
+              type="button"
+              onClick={() => setShowAuthModal(false)}
+              aria-label="Close login modal"
+              className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer touch-manipulation"
+            >
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           <div className="grid grid-cols-2 p-1 bg-gray-100 rounded-xl gap-1 text-xs font-bold">
             <button
+              type="button"
               onClick={() => setAuthModalTab("login")}
-              className={cn("py-1.5 rounded-lg transition", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+              className={cn("py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
             >
               लॉगिन
             </button>
             <button
+              type="button"
               onClick={() => setAuthModalTab("register")}
-              className={cn("py-1.5 rounded-lg transition", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+              className={cn("py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
             >
               नवीन नोंदणी
             </button>
           </div>
 
           {authModalTab === "login" ? (
-            <form onSubmit={handleModalLogin} className="space-y-3 text-xs">
+            <form onSubmit={handleModalLogin} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
+                <label className="block font-bold text-gray-700 mb-1.5">ईमेल आयडी</label>
                 <input
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
                   placeholder="citizen@example.com"
-                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-[#013B36] focus:ring-2 focus:ring-[#059669]/20"
                 />
               </div>
               <div>
-                <div className="flex items-center justify-between mb-1">
+                <div className="flex items-center justify-between mb-1.5">
                   <label className="block font-bold text-gray-700">पासवर्ड</label>
                   <button
                     type="button"
                     onClick={() => {
-                      setAuthMode("otp");
-                      setAuthOtpStep("email");
+                      if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur();
+                      }
+                      setShowForgotModal(true);
                     }}
-                    className="text-[11px] font-bold text-[#059669] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#059669] hover:underline cursor-pointer py-1 px-1.5 -mr-1.5 touch-manipulation"
                   >
-                    पासवर्ड विसरलात? OTP लॉगिन वापरा →
+                    पासवर्ड विसरलात? (Forgot password?)
                   </button>
                 </div>
-                <input
-                  type="password"
-                  value={authPassword}
-                  onChange={(e) => setAuthPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
-                />
+                <div className="relative">
+                  <input
+                    type={showAuthPass ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={authPassword}
+                    onChange={(e) => setAuthPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3.5 pr-11 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-[#013B36] focus:ring-2 focus:ring-[#059669]/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthPass(!showAuthPass)}
+                    aria-label={showAuthPass ? "Hide password" : "Show password"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 cursor-pointer touch-manipulation"
+                  >
+                    {showAuthPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
+                className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-sm sm:text-xs rounded-xl shadow-xs transition cursor-pointer touch-manipulation disabled:opacity-50"
               >
                 {authLoading ? "लॉगिन होत आहे..." : "लॉगिन करा →"}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleModalRegister} className="space-y-3 text-xs">
+            <form onSubmit={handleModalRegister} className="space-y-3.5 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">पूर्ण नाव</label>
+                <label className="block font-bold text-gray-700 mb-1.5">पूर्ण नाव</label>
                 <input
                   type="text"
+                  autoComplete="name"
                   value={authFullName}
                   onChange={(e) => setAuthFullName(e.target.value)}
                   placeholder="आपले नाव"
-                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-[#013B36] focus:ring-2 focus:ring-[#059669]/20"
                 />
               </div>
               <div>
-                <label className="block font-bold text-gray-700 mb-1">ईमेल आयडी</label>
+                <label className="block font-bold text-gray-700 mb-1.5">ईमेल आयडी</label>
                 <input
                   type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  autoCapitalize="none"
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
                   placeholder="citizen@example.com"
-                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-[#013B36] focus:ring-2 focus:ring-[#059669]/20"
                 />
               </div>
               <div>
-                <label className="block font-bold text-gray-700 mb-1">पासवर्ड</label>
+                <label className="block font-bold text-gray-700 mb-1.5">पासवर्ड</label>
                 <input
                   type="password"
+                  autoComplete="new-password"
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-3 py-2 border rounded-xl focus:outline-none focus:border-[#013B36]"
+                  className="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-base sm:text-sm focus:outline-none focus:border-[#013B36] focus:ring-2 focus:ring-[#059669]/20"
                 />
               </div>
               <button
                 type="submit"
                 disabled={authLoading}
-                className="w-full py-2.5 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-xs rounded-xl shadow-xs transition"
+                className="w-full py-3 bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] font-black text-sm sm:text-xs rounded-xl shadow-xs transition cursor-pointer touch-manipulation disabled:opacity-50"
               >
                 {authLoading ? "नोंदणी होत आहे..." : "खाते तयार करा →"}
               </button>
@@ -2868,48 +2905,16 @@ return (
       </div>
     )}
 
-    {/* ── Reset Credentials / Forgot Password Modal ── */}
-    {showForgotModal && (
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-2xs p-4">
-        <div className="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl border border-gray-100 space-y-4 animate-in fade-in zoom-in-95 duration-200">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#ECFDF5] flex items-center justify-center text-[#065F46] border border-[#A7F3D0]">
-              <Scale className="w-5 h-5 text-[#059669]" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-gray-900">Reset Credentials</h3>
-              <p className="text-xs text-gray-500">Fastcase Security Assistance</p>
-            </div>
-          </div>
-          <p className="text-xs text-gray-600 leading-relaxed">
-            If you have forgotten your password or need to recover your email, please use <strong>OTP Sign-In</strong> or email{" "}
-            <a href="mailto:support@fastcase.in" className="font-bold text-gray-900 hover:text-[#059669] underline">
-              support@fastcase.in
-            </a>.
-          </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setShowForgotModal(false);
-                setAuthMode("otp");
-                setAuthOtpStep("email");
-              }}
-              className="flex-1 py-2.5 bg-[#013B36] text-white font-bold text-xs rounded-xl hover:bg-[#024E47] transition cursor-pointer text-center"
-            >
-              Use OTP Login
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowForgotModal(false)}
-              className="py-2.5 px-4 bg-gray-100 text-gray-700 font-bold text-xs rounded-xl hover:bg-gray-200 transition cursor-pointer"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
+    {/* ── Forgot Password Modal (6-Digit Email Reset Code) ── */}
+    <ForgotPasswordModal
+      open={showForgotModal}
+      onClose={() => setShowForgotModal(false)}
+      initialEmail={authEmail}
+      onSuccessEmail={(resetEmail) => {
+        setAuthEmail(resetEmail);
+        setAuthPassword("");
+      }}
+    />
   </div>
 );
 }

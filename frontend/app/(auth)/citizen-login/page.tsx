@@ -278,7 +278,7 @@ export default function CitizenLoginPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#02201D] font-sans antialiased">
+    <div className="flex min-h-[100dvh] bg-[#02201D] font-sans antialiased overflow-x-hidden">
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
 
       {/* ── Left Branding & Consumer Portal Services Panel (Desktop) ── */}
@@ -388,7 +388,7 @@ export default function CitizenLoginPage() {
       </div>
 
       {/* ── Right Form Panel ── */}
-      <div className="flex-1 flex flex-col justify-center items-center bg-[#F8FAFC] px-4 sm:px-8 lg:px-12 py-8 lg:py-12 overflow-y-auto">
+      <div className="flex-1 flex flex-col justify-center items-center bg-[#F8FAFC] px-4 sm:px-8 lg:px-12 py-6 sm:py-8 lg:py-12 overflow-y-auto">
         <div className="w-full max-w-md space-y-4">
           {/* Mobile Header & Portal Services Preview */}
           <div className="lg:hidden space-y-3 mb-2">
@@ -511,14 +511,17 @@ export default function CitizenLoginPage() {
                       REGISTERED EMAIL ADDRESS
                     </label>
                     <div className="relative">
-                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        autoCapitalize="none"
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
                         placeholder="name@example.com"
                         required
-                        className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200/90 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
+                        className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200/90 rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
                       />
                     </div>
                   </div>
@@ -530,27 +533,34 @@ export default function CitizenLoginPage() {
                       </label>
                       <button
                         type="button"
-                        onClick={() => setShowForgotModal(true)}
-                        className="text-[11px] font-bold text-[#059669] hover:underline cursor-pointer"
+                        onClick={() => {
+                          if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+                            document.activeElement.blur();
+                          }
+                          setShowForgotModal(true);
+                        }}
+                        className="text-xs font-bold text-[#059669] hover:underline cursor-pointer py-1.5 px-2 -mr-2 touch-manipulation"
                       >
                         Forgot password?
                       </button>
                     </div>
 
                     <div className="relative">
-                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         type={showPass ? "text" : "password"}
+                        autoComplete="current-password"
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
                         placeholder="••••••••"
                         required
-                        className="w-full pl-10 pr-10 py-3 bg-white border border-gray-200/90 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
+                        className="w-full pl-10 pr-12 py-3 bg-white border border-gray-200/90 rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPass(!showPass)}
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                        aria-label={showPass ? "Hide password" : "Show password"}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 cursor-pointer touch-manipulation"
                       >
                         {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -560,7 +570,7 @@ export default function CitizenLoginPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                    className="w-full py-3.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
                   >
                     {loading ? (
                       <>
@@ -614,8 +624,9 @@ export default function CitizenLoginPage() {
                     <input
                       {...registerCitizen("fullName")}
                       type="text"
+                      autoComplete="name"
                       placeholder="उदा. रमेश शंकर पाटील"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
                     />
                     {citizenErrors.fullName && (
                       <p className="text-[10px] text-red-500 mt-0.5">{citizenErrors.fullName.message}</p>
@@ -629,15 +640,18 @@ export default function CitizenLoginPage() {
                     <input
                       {...registerCitizen("email")}
                       type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      autoCapitalize="none"
                       placeholder="name@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
                     />
                     {citizenErrors.email && (
                       <p className="text-[10px] text-red-500 mt-0.5">{citizenErrors.email.message}</p>
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                     <div>
                       <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700 mb-1">
                         मोबाईल (Mobile)
@@ -645,8 +659,9 @@ export default function CitizenLoginPage() {
                       <input
                         {...registerCitizen("phone")}
                         type="tel"
+                        inputMode="tel"
                         placeholder="९८२२००११२२"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -657,7 +672,7 @@ export default function CitizenLoginPage() {
                         {...registerCitizen("city")}
                         type="text"
                         placeholder="पुणे / मुंबई"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -669,8 +684,9 @@ export default function CitizenLoginPage() {
                     <input
                       {...registerCitizen("password")}
                       type="password"
+                      autoComplete="new-password"
                       placeholder="••••••••"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-base sm:text-sm font-medium focus:border-[#059669] focus:outline-none"
                     />
                     {citizenErrors.password && (
                       <p className="text-[10px] text-red-500 mt-0.5">{citizenErrors.password.message}</p>

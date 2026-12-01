@@ -1141,6 +1141,28 @@ async def forgot_password(
         ip = extract_ip(request)
         log_action(db, "PASSWORD_RESET_REQUESTED", "AUTH", str(user.id), user=user, ip=ip)
         db.commit()
+    else:
+        from app.models.client import Client
+        client = (
+            db.query(Client)
+            .filter(
+                func.lower(Client.email) == clean_email,
+                Client.portal_access_enabled == True,
+                Client.is_active == True,
+                Client.is_deleted == False,
+            )
+            .first()
+        )
+        if client:
+            otp_code = generate_otp()
+            store_password_reset_otp(clean_email, otp_code, expiry_seconds=PASSWORD_RESET_OTP_EXPIRY_SECONDS)
+            background_tasks.add_task(
+                send_password_reset_otp_email,
+                to_email=clean_email,
+                otp_code=otp_code,
+                user_name=str(client.name or "Client"),
+                expiry_minutes=PASSWORD_RESET_OTP_EXPIRY_SECONDS // 60,
+            )
 
     return {
         "message": "If an active account exists for this email, a 6-digit password reset code has been sent.",
@@ -1172,31 +1194,49 @@ async def reset_password(
         )
 
     user = db.query(User).filter(func.lower(User.email) == clean_email).first()
-    if not user:
+    if user:
+        if not user.is_active:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated.")
+
+        user.hashed_password = get_password_hash(data.new_password)
+        user.failed_login_attempts = 0
+        user.locked_until = None
+        user.updated_at = utc_now()
+
+        db.query(UserSession).filter(
+            UserSession.user_id == user.id,
+            UserSession.is_active == True,
+        ).update({"is_active": False})
+
+        ip = extract_ip(request)
+        log_action(
+            db,
+            AuditAction.PASSWORD_CHANGED,
+            "USER",
+            str(user.id),
+            user=user,
+            ip=ip,
+            details={"method": "forgot_password_otp", "all_sessions_revoked": True},
+        )
+        db.commit()
+        return {"message": "Password reset successfully. You can now sign in with your new password."}
+
+    from app.models.client import Client
+    client = (
+        db.query(Client)
+        .filter(
+            func.lower(Client.email) == clean_email,
+            Client.portal_access_enabled == True,
+            Client.is_deleted == False,
+        )
+        .first()
+    )
+    if not client:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found.")
-    if not user.is_active:
+    if not client.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated.")
 
-    user.hashed_password = get_password_hash(data.new_password)
-    user.failed_login_attempts = 0
-    user.locked_until = None
-    user.updated_at = utc_now()
-
-    db.query(UserSession).filter(
-        UserSession.user_id == user.id,
-        UserSession.is_active == True,
-    ).update({"is_active": False})
-
-    ip = extract_ip(request)
-    log_action(
-        db,
-        AuditAction.PASSWORD_CHANGED,
-        "USER",
-        str(user.id),
-        user=user,
-        ip=ip,
-        details={"method": "forgot_password_otp", "all_sessions_revoked": True},
-    )
+    client.hashed_password = get_password_hash(data.new_password)
     db.commit()
     return {"message": "Password reset successfully. You can now sign in with your new password."}
 

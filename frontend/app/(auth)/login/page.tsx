@@ -212,7 +212,7 @@ export default function AdvocateLoginPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-[#021F1B] font-sans antialiased">
+    <div className="flex min-h-[100dvh] bg-[#021F1B] font-sans antialiased overflow-x-hidden">
       <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
       {/* ── Left Branding Panel (Fastcase Emerald & Mint) ── */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 xl:p-16 relative overflow-hidden bg-gradient-to-br from-[#021F1B] via-[#03362E] to-[#02201D] text-white">
@@ -273,7 +273,7 @@ export default function AdvocateLoginPage() {
       </div>
 
       {/* ── Right Form Panel Matching Exact Mockup ── */}
-      <div className="flex-1 flex items-center justify-center bg-[#F8FAFC] px-5 sm:px-10 lg:px-12 xl:px-16 2xl:px-20 py-8 lg:py-12">
+      <div className="flex-1 flex items-center justify-center bg-[#F8FAFC] px-4 sm:px-10 lg:px-12 xl:px-16 2xl:px-20 py-6 sm:py-8 lg:py-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -281,17 +281,17 @@ export default function AdvocateLoginPage() {
           className="w-full max-w-md lg:max-w-lg xl:max-w-[480px]"
         >
           {/* Mobile Logo */}
-          <div className="flex lg:hidden items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-[#013B36] flex items-center justify-center shadow-md text-white">
+          <div className="flex lg:hidden items-center gap-3 mb-5">
+            <div className="w-10 h-10 rounded-xl bg-[#013B36] flex items-center justify-center shadow-md text-white shrink-0">
               <Scale className="w-5 h-5 text-[#34D399]" />
             </div>
             <div>
-              <span className="text-gray-900 font-extrabold text-2xl tracking-tight leading-none block">Fastcase</span>
+              <span className="text-gray-900 font-extrabold text-xl sm:text-2xl tracking-tight leading-none block">Fastcase</span>
               <span className="text-[10px] text-[#013B36] font-bold uppercase tracking-wider">Advocate ERP Platform</span>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-6 sm:p-9 space-y-4">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 p-5 sm:p-9 space-y-4">
             {/* Back Link */}
             <div className="mb-2">
               <a
@@ -366,14 +366,17 @@ export default function AdvocateLoginPage() {
                   REGISTERED EMAIL ADDRESS
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    autoCapitalize="none"
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder="name@example.com"
                     required
-                    className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200/90 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
+                    className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200/90 rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
                   />
                 </div>
               </div>
@@ -385,27 +388,34 @@ export default function AdvocateLoginPage() {
                   </label>
                   <button
                     type="button"
-                    onClick={() => setShowForgotModal(true)}
-                    className="text-[11px] font-bold text-[#059669] hover:underline cursor-pointer"
+                    onClick={() => {
+                      if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
+                        document.activeElement.blur();
+                      }
+                      setShowForgotModal(true);
+                    }}
+                    className="text-xs font-bold text-[#059669] hover:underline cursor-pointer py-1.5 px-2 -mr-2 touch-manipulation"
                   >
                     Forgot password?
                   </button>
                 </div>
 
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type={showPass ? "text" : "password"}
+                    autoComplete="current-password"
                     value={passwordInput}
                     onChange={(e) => setPasswordInput(e.target.value)}
                     placeholder="••••••••"
                     required
-                    className="w-full pl-10 pr-10 py-3 bg-white border border-gray-200/90 rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
+                    className="w-full pl-10 pr-12 py-3 bg-white border border-gray-200/90 rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/20 transition"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPass(!showPass)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                    aria-label={showPass ? "Hide password" : "Show password"}
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 cursor-pointer touch-manipulation"
                   >
                     {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -418,17 +428,17 @@ export default function AdvocateLoginPage() {
                     AUTHENTICATOR CODE (2FA)
                   </label>
                   <div className="relative">
-                    <ShieldCheck className="w-4 h-4 text-[#059669] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <ShieldCheck className="w-4 h-4 text-[#059669] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       inputMode="numeric"
+                      autoComplete="one-time-code"
                       maxLength={8}
                       value={mfaCode}
                       onChange={(e) => setMfaCode(e.target.value)}
                       placeholder="6-digit code from authenticator app"
                       required
-                      autoFocus
-                      className="w-full pl-10 pr-4 py-3 bg-white border border-[#059669] rounded-xl text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#059669]/20 transition tracking-widest"
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-[#059669] rounded-xl text-base sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#059669]/20 transition tracking-widest"
                     />
                   </div>
                 </div>
@@ -437,7 +447,7 @@ export default function AdvocateLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                className="w-full py-3.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
               >
                 {loading ? (
                   <>
