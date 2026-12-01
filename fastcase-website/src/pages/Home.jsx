@@ -129,7 +129,7 @@ export default function Home() {
       </section>
 
       {/* ── CORE VALUE STRIP (3 ESSENTIALS ONLY) ─────────────────────────── */}
-      <section className="py-10 sm:py-12 bg-[#F8FAFC] border-b border-slate-200">
+      <section className="py-10 sm:py-12 bg-[#F8FAFC]">
         <div className="section-container max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-6">
           {highlights.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex items-start gap-3.5">
@@ -142,40 +142,6 @@ export default function Home() {
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      {/* ── COMPACT CTA STRIP ────────────────────────────────────────────── */}
-      <section
-        className="py-10 sm:py-12 text-white"
-        style={{ background: 'linear-gradient(160deg, #021F1B 0%, #03362E 60%, #05483D 100%)' }}
-      >
-        <div className="section-container max-w-5xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div>
-            <h2 className="font-heading font-[800] text-xl sm:text-2xl !text-white tracking-tight">
-              Get started with Fastcase today.
-            </h2>
-            <p className="mt-1 text-[13.5px] text-white/75">
-              Register your chamber in minutes or open the Citizen Desk right away.{' '}
-              <Link to="/pricing" className="text-[#6EE7B7] font-semibold hover:underline">View pricing</Link>
-              {' · '}
-              <Link to="/faq" className="text-[#6EE7B7] font-semibold hover:underline">FAQ</Link>
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2.5 flex-shrink-0">
-            <a
-              href={appLinks.advocateRegister()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#34D399] hover:bg-[#6EE7B7] text-[#013B36] text-[13px] font-extrabold transition"
-            >
-              Register Chamber <ArrowRight className="w-4 h-4" />
-            </a>
-            <a
-              href={appLinks.consumerPortal()}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/25 text-white text-[13px] font-semibold hover:bg-white/10 transition"
-            >
-              Open Citizen Portal
-            </a>
-          </div>
         </div>
       </section>
     </div>
