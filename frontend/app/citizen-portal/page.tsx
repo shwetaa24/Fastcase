@@ -1787,10 +1787,11 @@ return (
             </div>
           </div>
 
-          {/* ── SMALL DOWNLOAD BUTTON ON LEFT CORNER OF PAGE ── */}
-          <div className="flex items-center justify-start pt-1">
+          {/* ── SMALL DOWNLOAD BUTTON ON RIGHT SIDE TOP OF PAGE ── */}
+          <div className="flex items-center justify-end pt-1">
             <button
               type="button"
+              disabled={isDownloadingPdf}
               onClick={() => {
                 if (isPaid) {
                   downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId);
@@ -1798,11 +1799,11 @@ return (
                   setShowPayModal(true);
                 }
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] text-xs font-bold shadow-xs cursor-pointer transition hover:scale-[1.02]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] text-xs font-bold shadow-xs cursor-pointer transition hover:scale-[1.02] disabled:opacity-60"
               title="अधिकृत तक्रार अर्ज डाऊनलोड करा"
             >
               <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
-              <span>{isPaid ? "PDF डाऊनलोड" : "₹३० डाऊनलोड"}</span>
+              <span>{isPaid ? (isDownloadingPdf ? "PDF डाऊनलोड होत आहे..." : "PDF डाऊनलोड") : "₹३० डाऊनलोड"}</span>
             </button>
           </div>
 
@@ -2099,19 +2100,10 @@ return (
                   </span>
                 </div>
 
-                {/* Actions: Top Download & Options Bar */}
+                {/* Actions: Edit / Print / Copy Bar */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {isPaid ? (
+                  {isPaid && (
                     <>
-                      <button
-                        type="button"
-                        disabled={isDownloadingPdf}
-                        onClick={() => downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
-                        className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 cursor-pointer shadow-md shadow-[#013B36]/25 disabled:opacity-60 transition-all hover:scale-[1.02]"
-                      >
-                        <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
-                        <span>{isDownloadingPdf ? "PDF डाऊनलोड होत आहे..." : "📄 PDF डाऊनलोड"}</span>
-                      </button>
                       <button
                         type="button"
                         onClick={() => printOfficialA4Document(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId)}
@@ -2134,15 +2126,6 @@ return (
                         <span>कॉपी</span>
                       </button>
                     </>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setShowPayModal(true)}
-                      className="px-3.5 py-1.5 text-xs font-black rounded-lg bg-[#013B36] hover:bg-[#024E47] text-white flex items-center gap-1.5 shadow-md shadow-[#013B36]/25 cursor-pointer transition-all hover:scale-[1.02]"
-                    >
-                      <CreditCard className="w-3.5 h-3.5 text-[#6EE7B7]" />
-                      <span>₹३० भरणा करा व डाऊनलोड करा →</span>
-                    </button>
                   )}
 
                   {generatedDoc && docPreviewTab === "court" && (
