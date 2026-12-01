@@ -1601,26 +1601,8 @@ return (
           </div>
         </div>
 
-        {/* User Auth Status Button & Top Sticky Download Button */}
+        {/* User Auth Status Button */}
         <div className="flex items-center gap-2">
-          {activeTab === "draft" && (
-            <button
-              type="button"
-              onClick={() => {
-                if (isPaid) {
-                  downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId);
-                } else {
-                  setShowPayModal(true);
-                }
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] border border-[#059669]/60 text-xs font-black shadow-xs cursor-pointer transition hover:scale-[1.02]"
-              title="अधिकृत तक्रार अर्ज डाऊनलोड करा"
-            >
-              <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
-              <span>{isPaid ? "PDF डाऊनलोड" : "₹३० डाऊनलोड"}</span>
-            </button>
-          )}
-
           {isAuthenticated && user ? (
             <div className="flex items-center gap-1.5 pl-1 sm:pl-2">
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0] text-xs font-bold">
@@ -1833,26 +1815,9 @@ return (
                   <FileText className="w-4 h-4 text-[#059669]" />
                   <span>तक्रार अर्जाची माहिती प्रविष्ट करा:</span>
                 </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (isPaid) {
-                        downloadPetitionPdf(generatedDoc, activeProblem?.title_mr || "तक्रार अर्ज", receiptId);
-                      } else {
-                        setShowPayModal(true);
-                      }
-                    }}
-                    className="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-[#013B36] hover:bg-[#024E47] text-[#6EE7B7] flex items-center gap-1 cursor-pointer transition shadow-2xs"
-                    title="येथून त्वरित डाऊनलोड करा"
-                  >
-                    <Download className="w-3 h-3 text-[#6EE7B7]" />
-                    <span>{isPaid ? "PDF डाऊनलोड" : "₹३० डाऊनलोड"}</span>
-                  </button>
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
-                    शुल्क: ₹३०/-
-                  </span>
-                </div>
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#013B36] border border-[#A7F3D0]">
+                  शुल्क: ₹३०/-
+                </span>
               </div>
 
               <div className="space-y-3.5">
