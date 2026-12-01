@@ -1,287 +1,138 @@
-import { Link } from 'react-router-dom';
-import {
-  Scale, Target, Eye, MapPin, CheckCircle,
-  Building2, Award, Shield, Users, Server, Globe2, FileText, Phone, Mail,
-  Sparkles, CheckCircle2, Milestone, Lock
-} from 'lucide-react';
+import { Scale, MapPin, CheckCircle, Building2, Phone, Mail } from 'lucide-react';
 
 const team = [
   {
     initials: 'AP',
     name: 'Abhijit Patil',
     role: 'Founder',
-    badges: ['SEBI Registered Research Analyst', 'Member of ACFE (USA)'],
-    bio: 'Abhijit founded FastCase with a vision to simplify legal processes through technology, making case management, legal documentation, and access to justice more efficient and accessible. With a background in financial research and forensic accounting, he brings analytical expertise and a problem-solving approach to developing technology-driven solutions for legal professionals, businesses, and individuals.',
-  },
-  {
-    initials: 'P',
-    name: 'Priyankka',
-    role: 'Management Team',
-    badges: ['Strategic Planning', 'Operations & Growth'],
-    bio: 'Priyankka plays an integral role in FastCase’s management, contributing to strategic planning, operational oversight, and organisational development. She focuses on improving operational efficiency, strengthening service delivery, and ensuring that FastCase’s products and processes align with the platform’s mission.',
+    credentials: 'SEBI Registered Research Analyst · Member of ACFE (USA)',
+    bio: 'Founded Fastcase to simplify legal case management and access to justice through practical software.',
   },
   {
     initials: 'BP',
     name: 'Bhupal Pujari',
     role: 'Director · SOSM Services Pvt Ltd',
-    badges: ['Director'],
-    bio: 'As Director of SOSM Services Pvt Ltd, Bhupal Pujari provides leadership and strategic direction for FastCase’s development and growth. He contributes to business development, operational strategy, and organisational expansion, supporting the platform’s vision of delivering reliable, technology-driven solutions for legal case management and documentation.',
+    credentials: 'Business & Operational Strategy',
+    bio: 'Leads strategic direction, operations, and organisational growth for SOSM Services Private Limited.',
+  },
+  {
+    initials: 'P',
+    name: 'Priyankka',
+    role: 'Management Team',
+    credentials: 'Operations & Growth',
+    bio: 'Oversees strategic planning, service delivery, and product operations across the platform.',
   },
   {
     initials: 'SJ',
     name: 'Shweta Jadhav',
     role: 'DevOps Engineer',
-    badges: ['DevOps Engineer'],
-    bio: 'Contributed as a DevOps Engineer in managing deployments and maintaining project infrastructure, ensuring the FastCase platform remains reliable, scalable, and always available.',
-  },
-];
-
-const pillars = [
-  {
-    icon: Shield,
-    title: 'Attorney-Client Privilege',
-    desc: 'Section 126 of the Indian Evidence Act compliant data confidentiality with multi-tenant encryption isolating all case records and client files.',
-  },
-  {
-    icon: Server,
-    title: 'Secure Cloud Platform',
-    desc: 'Role-based access, a separate workspace for each firm and regular data backups protect client and case records.',
-  },
-  {
-    icon: Globe2,
-    title: 'Vernacular Judicial Access',
-    desc: 'The ERP works in English, Marathi, Hindi and Gujarati, and the Consumer Portal prepares documents in Marathi.',
-  },
-  {
-    icon: Scale,
-    title: 'Bar Council Alignment',
-    desc: 'Engineered as practice-enhancement software adhering strictly to professional ethics and Bar Council of India standards.',
-  },
-];
-
-const milestones = [
-  {
-    year: '2024',
-    title: 'Incorporation & Foundation',
-    desc: 'SOSM Services Private Limited incorporated in Kolhapur, Maharashtra with a dedicated mission to digitize advocate operations.',
-  },
-  {
-    year: '2024',
-    title: 'Multi-Court Architecture',
-    desc: 'Engineered High Court and District Court cause list tracking and limitation timeline calculators.',
-  },
-  {
-    year: '2025',
-    title: 'Drafting & Research Workspace',
-    desc: 'Added the draft workspace, template library and legal research tools to the Advocate ERP.',
-  },
-  {
-    year: '2026',
-    title: 'Consumer Portal',
-    desc: 'Launched the Consumer Portal so citizens can understand their legal rights and prepare complaints and applications.',
+    credentials: 'Cloud & Infrastructure',
+    bio: 'Manages deployments, cloud reliability, and infrastructure uptime for the Fastcase platform.',
   },
 ];
 
 export default function About() {
   return (
     <div className="bg-[#F8FAFC]">
-      {/* ── HERO ───────────────────────────────────────────────────── */}
-      <section
-        style={{
-          background: 'linear-gradient(135deg, #021F1B 0%, #03362E 55%, #05483D 100%)'
-        }}
-        className="pt-28 pb-20 text-white relative overflow-hidden"
-      >
-        <div className="section-container text-center max-w-3xl mx-auto relative z-10">
-          <div className="inline-flex items-center gap-2 bg-amber-400/10 border border-amber-400/25 text-amber-300 text-[12px] font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-6 shadow-sm">
-            <Scale className="w-3.5 h-3.5 text-amber-400" />
-            Institutional Profile
-          </div>
-          <h1 className="font-heading font-[900] text-3xl sm:text-4xl md:text-5xl tracking-tight mb-5 text-white">
-            Engineering the Digital Backbone for Indian Legal Practice
+      {/* ── COMPACT HEADER ── */}
+      <section className="bg-white border-b border-slate-200">
+        <div className="section-container py-10 sm:py-12 text-center max-w-3xl">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#065F46]">
+            <Scale className="w-3.5 h-3.5" /> About Fastcase
+          </span>
+          <h1 className="mt-3 font-heading font-[900] text-[28px] sm:text-4xl leading-tight tracking-tight text-slate-900">
+            Practical legal software built in Maharashtra, for India.
           </h1>
-          <p className="text-base sm:text-lg text-slate-200/80 leading-relaxed max-w-2xl mx-auto">
-            Developed by SOSM Services Private Limited in Kolhapur, Maharashtra, Fastcase offers two products: an Advocate ERP for advocates and law firms, and a Consumer Portal for citizens who need legal help.
+          <p className="mt-3 text-[14.5px] text-slate-600 leading-relaxed max-w-2xl mx-auto">
+            Developed by <strong className="font-semibold text-slate-800">SOSM Services Private Limited</strong> in Kolhapur, Fastcase runs two focused products: the <strong>Advocate ERP</strong> for law practices and the <strong>Consumer Portal</strong> for citizens.
           </p>
         </div>
       </section>
 
-      {/* ── MISSION & VISION ───────────────────────────────────────── */}
-      <section className="section-padding py-16 bg-[#F8FAFC]">
+      {/* ── LEADERSHIP TEAM ── */}
+      <section className="py-10 sm:py-12">
         <div className="section-container max-w-5xl">
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-5">
-                <Target className="w-6 h-6" />
-              </div>
-              <h2 className="font-heading font-[800] text-2xl text-slate-900 mb-3">Our Mission</h2>
-              <p className="text-slate-600 text-[14px] leading-relaxed">
-                To give advocates dependable software to run their practice — clients, cases, hearings, drafting and teams — and to give ordinary citizens a simple way to understand their legal rights and prepare the right complaint or application.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
-                <Eye className="w-6 h-6" />
-              </div>
-              <h2 className="font-heading font-[800] text-2xl text-slate-900 mb-3">Our Vision</h2>
-              <p className="text-slate-600 text-[14px] leading-relaxed">
-                A legal system where advocates spend less time on paperwork and more on advocacy, and where every citizen knows where to go and what to file when they face a legal problem.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CORE PILLARS ───────────────────────────────────────────── */}
-      <section className="section-padding py-16 bg-white border-y border-slate-200">
-        <div className="section-container">
-          <div className="text-center mb-12">
-            <p className="eyebrow mb-2">Our Foundation</p>
-            <h2 className="font-heading font-[800] text-3xl text-slate-900">Built on Trust & Professional Ethics</h2>
-            <p className="text-slate-500 text-sm max-w-lg mx-auto mt-2">
-              Designed around the statutory realities and ethical codes of the Indian legal fraternity.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {pillars.map((p) => {
-              const Icon = p.icon;
-              return (
-                <div key={p.title} className="p-6 rounded-3xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all">
-                  <div className="w-12 h-12 rounded-2xl bg-white text-primary border border-slate-200 flex items-center justify-center mb-4 shadow-sm">
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <h3 className="font-heading font-[700] text-base text-slate-900 mb-2">{p.title}</h3>
-                  <p className="text-[13px] text-slate-600 leading-relaxed">{p.desc}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── PLATFORM MILESTONES ────────────────────────────────────── */}
-      <section className="section-padding py-16 bg-[#F8FAFC]">
-        <div className="section-container max-w-4xl">
-          <div className="text-center mb-12">
-            <p className="eyebrow mb-2">Our Evolution</p>
-            <h2 className="font-heading font-[800] text-3xl text-slate-900">Platform Milestones</h2>
-          </div>
-          <div className="grid sm:grid-cols-2 gap-6">
-            {milestones.map((m) => (
-              <div key={m.title} className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex items-start gap-4">
-                <div className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary font-heading font-[900] text-sm flex-shrink-0">
-                  {m.year}
-                </div>
-                <div>
-                  <h3 className="font-heading font-[800] text-base text-slate-900 mb-1">{m.title}</h3>
-                  <p className="text-[13px] text-slate-600 leading-relaxed">{m.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── LEADERSHIP TEAM ────────────────────────────────────────── */}
-      <section className="section-padding py-16 bg-white border-t border-slate-200">
-        <div className="section-container">
-          <div className="text-center mb-12">
-            <p className="eyebrow mb-2">Leadership & Technology</p>
-            <h2 className="font-heading font-[800] text-3xl text-slate-900">The Minds Behind Fastcase</h2>
-            <p className="text-slate-500 text-sm max-w-lg mx-auto mt-2">
-              Combining forensic analytics, operational legal acumen, and high-reliability cloud architecture.
-            </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <h2 className="font-heading font-[800] text-xl sm:text-2xl text-slate-900 mb-5">
+            Team behind Fastcase
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {team.map((m) => (
-              <div key={m.name} className="bg-[#F8FAFC] rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md hover:-translate-y-1 transition-all duration-200">
-                <div>
-                  <div className="flex items-center gap-3.5 mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-[#0B1628] text-white flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">
-                      {m.initials}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-heading font-[800] text-[15px] text-slate-900 leading-snug truncate">{m.name}</p>
-                      <p className="text-[11px] font-semibold text-primary uppercase tracking-wide mt-0.5">{m.role}</p>
-                    </div>
+              <div key={m.name} className="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#013B36] text-[#34D399] flex items-center justify-center font-bold text-xs flex-shrink-0">
+                    {m.initials}
                   </div>
-                  <p className="text-[13px] text-slate-600 leading-relaxed mb-4">{m.bio}</p>
+                  <div className="min-w-0">
+                    <p className="font-heading font-[800] text-[14.5px] text-slate-900 truncate">{m.name}</p>
+                    <p className="text-[11px] font-semibold text-[#059669] truncate">{m.role}</p>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-200">
-                  {m.badges.map((b) => (
-                    <span key={b} className="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-white text-slate-700 border border-slate-200 shadow-2xs">
-                      {b}
-                    </span>
-                  ))}
-                </div>
+                <p className="text-[12.5px] text-slate-600 leading-relaxed flex-1">{m.bio}</p>
+                <p className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] font-medium text-slate-500">
+                  {m.credentials}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── STATUTORY CORPORATE REGISTRATION ───────────────────────── */}
-      <section className="section-padding py-16 bg-[#F8FAFC] border-t border-slate-200">
-        <div className="section-container max-w-4xl">
-          <div className="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-primary text-white rounded-2xl flex items-center justify-center shadow-md">
-                  <Building2 className="w-7 h-7" />
+      {/* ── VERIFIED COMPANY REGISTRATION ── */}
+      <section className="pb-12 sm:pb-14">
+        <div className="section-container max-w-5xl">
+          <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 bg-[#013B36] text-[#34D399] rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-[800] text-xl text-slate-900">SOSM Services Private Limited</h3>
-                  <p className="text-xs text-slate-500 font-medium mt-0.5">Incorporated under Companies Act, 2013 · Ministry of Corporate Affairs, India</p>
+                  <h3 className="font-heading font-[800] text-lg text-slate-900">SOSM Services Private Limited</h3>
+                  <p className="text-xs text-slate-500">Incorporated under Companies Act, 2013 · MCA, India</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full">
-                <CheckCircle className="w-4 h-4 text-emerald-600" /> Active & Verified Entity
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> Verified Entity
               </span>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-8 pt-6">
+            <div className="grid md:grid-cols-2 gap-6 pt-5">
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Registered Corporate Office</p>
-                <div className="flex items-start gap-2.5 text-slate-700 text-sm leading-relaxed">
-                  <MapPin className="w-4 h-4 text-[#059669] flex-shrink-0 mt-1" />
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Registered Office</p>
+                <div className="flex items-start gap-2 text-slate-700 text-[13.5px] leading-relaxed">
+                  <MapPin className="w-4 h-4 text-[#059669] flex-shrink-0 mt-0.5" />
                   <address className="not-italic">
-                    B4/5, Omkar Plaza, Rajaram Road,<br />
-                    Near ICICI Bank, E Ward, Shahupuri,<br />
-                    Kolhapur – 416001, Maharashtra, India
+                    B4/5, Omkar Plaza, Rajaram Road, Near ICICI Bank,<br />
+                    E Ward, Shahupuri, Kolhapur – 416001, Maharashtra
                   </address>
                 </div>
+                <div className="mt-3 flex flex-wrap gap-4 text-[13px] text-slate-700">
+                  <a href="mailto:contact@fastcase.in" className="inline-flex items-center gap-1.5 font-semibold hover:text-[#059669]">
+                    <Mail className="w-3.5 h-3.5 text-[#059669]" /> contact@fastcase.in
+                  </a>
+                  <a href="tel:+919405669420" className="inline-flex items-center gap-1.5 font-semibold hover:text-[#059669]">
+                    <Phone className="w-3.5 h-3.5 text-[#059669]" /> +91 94056 69420
+                  </a>
+                </div>
               </div>
 
               <div>
-                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Statutory Identifiers</p>
-                <div className="space-y-1.5 text-sm text-slate-700">
+                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Statutory Details</p>
+                <div className="space-y-1.5 text-[13px]">
                   <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                    <span className="text-slate-500 text-xs">CIN</span>
-                    <span className="font-mono font-semibold text-xs text-slate-800">U70200PN2024PTC236589</span>
+                    <span className="text-slate-500">CIN</span>
+                    <span className="font-mono font-semibold text-slate-800">U70200PN2024PTC236589</span>
                   </div>
                   <div className="flex items-center justify-between py-1 border-b border-slate-100">
-                    <span className="text-slate-500 text-xs">GSTIN</span>
-                    <span className="font-mono font-semibold text-xs text-slate-800">27ABOCS9037R1Z6</span>
+                    <span className="text-slate-500">GSTIN</span>
+                    <span className="font-mono font-semibold text-slate-800">27ABOCS9037R1Z6</span>
                   </div>
                   <div className="flex items-center justify-between py-1">
-                    <span className="text-slate-500 text-xs">Jurisdiction</span>
-                    <span className="font-semibold text-xs text-slate-800">Kolhapur & Bombay High Court</span>
+                    <span className="text-slate-500">Jurisdiction</span>
+                    <span className="font-semibold text-slate-800">Kolhapur & Bombay High Court</span>
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="mt-6 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-              <div className="flex items-center gap-4">
-                <a href="mailto:contact@fastcase.in" className="flex items-center gap-1.5 hover:text-primary transition-colors">
-                  <Mail className="w-3.5 h-3.5 text-primary" /> contact@fastcase.in
-                </a>
-                <a href="tel:+919405669420" className="flex items-center gap-1.5 hover:text-primary transition-colors">
-                  <Phone className="w-3.5 h-3.5 text-primary" /> +91 94056 69420
-                </a>
-              </div>
-              <span>Fastcase Platform by SOSM Services Pvt Ltd</span>
             </div>
           </div>
         </div>
