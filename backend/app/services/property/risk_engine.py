@@ -133,43 +133,107 @@ class PropertyRiskEngine:
                 })
                 risk_score += 20.0
 
-        # ── 4. Uploaded Document Verification ────────────────────────────────────
+        # ── 4. Uploaded Document Verification & Category Checklist ───────────────
+        category_required_docs = {
+            "agricultural_land": [
+                "ताजा डिजिटल ७/१२ उतारा व ८-अ (Latest Digital 7/12 & 8A Extract)",
+                "मागील ३० वर्षांचे फेरफार उतारे (Mutation / Ferfar Entries)",
+                "खरेदीखत व सूची २ (Registered Sale Deed & Index II)",
+                "कुळकायदा / भोगवटादार वर्ग तपासणी (Class I vs Class II Occupant Check)",
+            ],
+            "residential_plot": [
+                "ताजा ७/१२ उतारा किंवा प्रॉपर्टी कार्ड (7/12 or Property Card)",
+                "मंजूर लेआउट नकाशा (Sanctioned Layout Plan)",
+                "कलेक्टर अकृषक आदेश (Collector NA Order)",
+                "खरेदीखत व सूची २ (Sale Deed & Index II)",
+            ],
+            "na_plot": [
+                "कलेक्टर अकृषक आदेश (Collector NA Sanction Order)",
+                "मोजणी नकाशा व हद्द कायम प्रमाणपत्र (Demarcation / Gunthewari Map)",
+                "प्रॉपर्टी कार्ड / ७/१२ उतारा व सूची २ (Index II)",
+                "बांधकाम परवानगी / झोन दाखला (Zone Certificate)",
+            ],
+            "flat_apartment": [
+                "नोंदणीकृत खरेदीखत व सूची २ (Registered Agreement to Sell & Index II)",
+                "MahaRERA नोंदणी प्रमाणपत्र (MahaRERA Registration)",
+                "बांधकाम पूर्णत्व व भोगवटा प्रमाणपत्र (CC & Occupation Certificate - OC)",
+                "सोसायटी शेअर सर्टिफिकेट व NOC (Society Share Certificate & No-Dues NOC)",
+            ],
+            "commercial_property": [
+                "प्रॉपर्टी कार्ड / सिटी सर्व्हे उतारा (CTS Property Card)",
+                "कमर्शियल वापर परवानगी व भोगवटा प्रमाणपत्र (Commercial Use OC)",
+                "महानगरपालिका मालमत्ता कर पावती (Municipal Tax Receipt)",
+                "नोंदणीकृत खरेदीखत व सूची २ (Sale Deed & Index II)",
+            ],
+            "industrial_property": [
+                "MIDC अलॉटमेंट लेटर व लीज डीड (MIDC Allotment & Lease Deed)",
+                "MIDC ट्रान्सफर परवानगी व नो-ड्यूज (MIDC Transfer Consent & NOC)",
+                "औद्योगिक NA व प्रदूषण नियंत्रण मंजुरी (MPCB / Industrial Clearance)",
+                "बँक बोजा नसल्याचे प्रमाणपत्र (CERSAI / Bank NOC)",
+            ],
+        }
+
         if not uploaded_documents:
-            missing_docs.extend([
+            missing_docs.extend(category_required_docs.get(prop_category, [
                 "Registered Sale Deed (खरेदीखत)",
                 "Index II (सूची २ प्रत)",
-                "Prior Title Deeds (३० वर्षांची मालकी कागदपत्रे)"
-            ])
-            verification_limits.append("No primary title deeds were uploaded for OCR textual verification. Online assessment is limited to public database matching.")
+                "Prior Title Deeds (३० वर्षांची मालकी कागदपत्रे)",
+            ]))
+            verification_limits.append("खरेदीखत, ७/१२ किंवा सूची २ अपलोड केलेली नाही — कागदपत्रे अपलोड केल्यास OCR द्वारे सर्व्हे क्र. व मालकाचे नाव ताडून तपासता येईल.")
+        else:
+            for doc in uploaded_documents:
+                meta = doc.get("extracted_metadata") or {}
+                if meta.get("ocr_word_count", 0) > 0:
+                    if not meta.get("owner_name_matched") and searched_owner:
+                        discrepancies.append({
+                            "severity": "MEDIUM",
+                            "code": "UPLOADED_DOC_OWNER_NOT_FOUND",
+                            "source": f"Uploaded Document ({doc.get('filename', 'Document')})",
+                            "title": "अपलोड कागदपत्रात मालकाचे नाव थेट आढळले नाही (Owner Name Not Detected in OCR)",
+                            "detail": f"Uploaded file '{doc.get('filename')}' was scanned via OCR ({meta.get('ocr_word_count')} words), but '{property_request.get('current_owner_name')}' was not directly matched. Check spelling or handwritten Marathi text manually.",
+                        })
+                        risk_score += 10.0
+                    if not meta.get("identifier_matched") and (survey_gat or cts_no):
+                        discrepancies.append({
+                            "severity": "MEDIUM",
+                            "code": "UPLOADED_DOC_ID_NOT_FOUND",
+                            "source": f"Uploaded Document ({doc.get('filename', 'Document')})",
+                            "title": "अपलोड कागदपत्रात सर्व्हे / गट / CTS क्र. जुळला नाही (Identifier Not Detected in OCR)",
+                            "detail": f"Expected identifier ({survey_gat or cts_no}) was not directly detected in '{doc.get('filename')}'. Identified numbers: {', '.join(meta.get('identified_survey_numbers', [])) or 'None'}.",
+                        })
+                        risk_score += 10.0
 
         # ── 5. Standard Legal Verification Limitations ───────────────────────────
         verification_limits.extend([
-            "Public record searches do not conclusively guarantee unencumbered ownership or physical possession.",
-            "Undisclosed equitable mortgages, family oral partitions, or unnotified revenue disputes may not be reflected in computerized records.",
-            "Statutory notice: This computer-assisted report does NOT replace a physical Search Report or certified Title Certificate issued by a practicing Advocate under Section 54 Transfer of Property Act."
+            "सार्वजनिक ऑनलाइन नोंदींमधून प्रत्यक्ष ताबा किंवा अघोषित कौटुंबिक वाटणीची १००% खात्री होत नाही.",
+            "खरेदीपूर्वी नोंदणीकृत वकिलांकडून ३० वर्षांचा प्रत्यक्ष टायटल सर्च रिपोर्ट (Search Report) घेणे कायदेशीरदृष्ट्या सुरक्षित ठरते.",
         ])
 
         # ── 6. Recommended Next Steps ────────────────────────────────────────────
-        recommended_steps.append("Request an Advocate-Verified Title Search through FastCase to examine 30-year historical deeds.")
+        recommended_steps.append("खाली दिलेल्या अधिकृत महाभूमी, IGR Index II व eCourts पोर्टलवरून मूळ सरकारी उतारे तपासा व येथे अपलोड करा.")
+        recommended_steps.append("खरेदीखत, ७/१२ किंवा सूची २ अपलोड करून OCR द्वारे सर्व्हे क्र. व मालकाचे नाव ताडून पहा.")
         if discrepancies:
-            recommended_steps.append("Issue a public notice in two local newspapers (one Marathi, one English) inviting claims/objections within 14 days before signing agreement to sell.")
-        recommended_steps.append("Inspect original title deeds and demand latest physical 7/12 with Talathi signature and stamp.")
+            recommended_steps.append("दोन स्थानिक वृत्तपत्रांत (मराठी व इंग्रजी) १४ दिवसांची जाहीर हरकत नोटीस (Public Notice) प्रसिद्ध करा.")
+        recommended_steps.append("३० वर्षांच्या मूळ साखळीसाठी फास्टकेस वकिलांमार्फत अधिकृत टायटल सर्च रिपोर्ट बुक करा.")
         if satbara and satbara.get("has_bank_charge_flag"):
-            recommended_steps.append("Demand official Bank Loan Clearance Certificate and Deed of Reconveyance.")
+            recommended_steps.append("बँकेचे अधिकृत कर्जमुक्ती प्रमाणपत्र (Bank NOC & Release Deed) घ्या.")
 
         # ── 7. Mandatory Verdict Classification ──────────────────────────────────
         has_offline_source = any(status in ["offline", "circuit_open", "unavailable"] for status in sources_status.values())
         has_records = bool(satbara or property_card or court_cases or registration_data.get("transactions"))
+        has_uploaded_docs = bool(uploaded_documents)
 
-        if has_offline_source and not has_records:
-            category = RiskCategory.SOURCE_UNAVAILABLE
-            summary_verdict = "काही अधिकृत डेटा स्त्रोत अनुपलब्ध असल्यामुळे तपासणी अपूर्ण आहे. कृपया काही वेळानंतर पुन्हा प्रयत्न करा. (Source Unavailable / Search Incomplete)"
+        if has_offline_source and not has_records and not has_uploaded_docs:
+            category = RiskCategory.FURTHER_VERIFICATION_REQUIRED
+            summary_verdict = (
+                "प्राथमिक तपासणी तयार आहे: थेट सरकारी API सध्या जोडलेला नसल्याने खालील अधिकृत महाभूमी (७/१२), IGR (सूची २) व eCourts पोर्टलवरून नोंदी तपासा किंवा तुमचे कागदपत्रे अपलोड करून OCR पडताळणी करा."
+            )
         elif discrepancies:
             category = RiskCategory.FURTHER_VERIFICATION_REQUIRED
             summary_verdict = "मालमत्ता नोंदींमध्ये काही महत्त्वाच्या तफावती किंवा न्यायालयीन दावे आढळले आहेत. खरेदीपूर्वी वकिलांमार्फत सखोल तपासणी आवश्यक आहे. (Further Verification Required)"
-        elif has_records:
+        elif has_records or has_uploaded_docs:
             category = RiskCategory.RECORDS_FOUND
-            summary_verdict = "अधिकृत नोंदी यशस्वीरीत्या आढळल्या असून तपासलेल्या स्त्रोतांमध्ये कोणताही प्रतिकूल न्यायालयीन दावा आढळला नाही. प्रत्यक्ष मालकी तपासणीसाठी वकिलांचा सल्ला घ्या. (Records Found - No Adverse Findings in Sources Checked)"
+            summary_verdict = "नोंदी व अपलोड कागदपत्रांची प्राथमिक तपासणी पूर्ण झाली आहे. प्रत्यक्ष मालकी खात्रीसाठी वकिलांचा टायटल सल्ला घ्या. (Preliminary Check Complete)"
         else:
             category = RiskCategory.NO_RECORD_FOUND
             summary_verdict = "तपासलेल्या अधिकृत डेटा स्त्रोतांमध्ये दिलेल्या क्रमांकाची कोणतीही नोंद आढळली नाही. कृपया जिल्हा, तालुका आणि सर्व्हे/गट क्रमांक तपासा. (No Record Found in Sources Checked)"

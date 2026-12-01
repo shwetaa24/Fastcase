@@ -60,11 +60,16 @@ class AdvocateOpinionRequest(BaseModel):
 # ── Helper to resolve current citizen or user if logged in ────────────────────
 
 def get_optional_user(request: Request, db: Session) -> tuple[Optional[uuid.UUID], Optional[uuid.UUID]]:
+    token: Optional[str] = None
     auth_header = request.headers.get("Authorization")
     if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ", 1)[1].strip()
+    elif request.cookies.get("access_token"):
+        token = request.cookies.get("access_token")
+
+    if token:
         try:
             from app.core.security import decode_token
-            token = auth_header.split(" ")[1]
             token_data = decode_token(token)
             if token_data and "sub" in token_data:
                 u = db.query(User).filter(User.id == uuid.UUID(token_data["sub"])).first()
@@ -240,15 +245,29 @@ async def upload_property_document(
     # OCR text extraction
     ocr_text = await doc_service.extract_text(raw_content, file.content_type or "application/pdf")
 
-    # Regex extraction of Marathi/English land keywords
-    extracted_metadata = {}
+    # Regex extraction of Marathi/English land keywords + cross-check with request
+    extracted_metadata: Dict[str, Any] = {
+        "identified_survey_numbers": [],
+        "identified_dates": [],
+        "ocr_word_count": 0,
+        "owner_name_matched": False,
+        "identifier_matched": False,
+    }
     if ocr_text:
-        surveys = re.findall(r"(?:सर्वे|सर्व्हे|गट|Gat|Survey)\s*(?:क्र\.?|No\.?|नं\.?)?\s*([0-9\/\-\_]+)", ocr_text, re.IGNORECASE)
+        surveys = re.findall(r"(?:सर्वे|सर्व्हे|गट|Gat|Survey|CTS|सीटीएस)\s*(?:क्र\.?|No\.?|नं\.?)?\s*([0-9\/\-\_]+)", ocr_text, re.IGNORECASE)
         dates = re.findall(r"\b(\d{1,2}[-\/\.]\d{1,2}[-\/\.]\d{2,4})\b", ocr_text)
+        ocr_lower = ocr_text.lower()
+        owner_tokens = [tok for tok in (req.current_owner_name or "").lower().split() if len(tok) >= 3]
+        owner_matched = bool(owner_tokens) and any(tok in ocr_lower for tok in owner_tokens)
+        identifiers = [x.strip() for x in [req.survey_number, req.gat_number, req.cts_number] if x and x.strip()]
+        id_matched = any(ident.lower() in ocr_lower for ident in identifiers)
+
         extracted_metadata = {
-            "identified_survey_numbers": list(set(surveys[:5])),
-            "identified_dates": list(set(dates[:5])),
+            "identified_survey_numbers": list(dict.fromkeys(surveys))[:5],
+            "identified_dates": list(dict.fromkeys(dates))[:5],
             "ocr_word_count": len(ocr_text.split()),
+            "owner_name_matched": owner_matched,
+            "identifier_matched": id_matched,
         }
 
     prop_doc = PropertyDocument(
