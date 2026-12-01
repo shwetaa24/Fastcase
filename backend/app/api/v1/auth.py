@@ -456,6 +456,7 @@ async def _build_login_response(
     refresh_token = create_refresh_token({"sub": str(user.id), "jti": refresh_jti})
 
     # 5. Record success + session
+    is_first_login = (user.login_count or 0) == 0
     _record_success(user, db, ip, user_agent)
     _create_session(user, access_token, db, ip, user_agent)
     _create_refresh_session(user, refresh_token, db, ip, user_agent)
@@ -465,38 +466,39 @@ async def _build_login_response(
                details={"login_count": user.login_count})
     db.commit()
 
-    # 6. Send login notification email to user and admin (background — does not block response)
-    admin_emails = _get_admin_emails_for_notification(db, user.firm_id)
-    firm_name_str = user.firm.name if user.firm else None
+    # 6. Send login notification email ONCE (first login only — do not spam on every login)
+    if is_first_login:
+        admin_emails = _get_admin_emails_for_notification(db, user.firm_id)
+        firm_name_str = user.firm.name if user.firm else None
 
-    if background_tasks:
-        background_tasks.add_task(
-            notify_login,
-            user_email=str(user.email) if user.email else "",
-            user_name=str(user.full_name or user.email),
-            ip_address=ip,
-            user_agent=user_agent,
-            user_role=user_role_str,
-            firm_name=firm_name_str,
-            admin_emails=admin_emails,
-            login_time=user.last_login,
-        )
-    else:
-        try:
-            asyncio.create_task(
-                notify_login(
-                    user_email=str(user.email) if user.email else "",
-                    user_name=str(user.full_name or user.email),
-                    ip_address=ip,
-                    user_agent=user_agent,
-                    user_role=user_role_str,
-                    firm_name=firm_name_str,
-                    admin_emails=admin_emails,
-                    login_time=user.last_login,
-                )
+        if background_tasks:
+            background_tasks.add_task(
+                notify_login,
+                user_email=str(user.email) if user.email else "",
+                user_name=str(user.full_name or user.email),
+                ip_address=ip,
+                user_agent=user_agent,
+                user_role=user_role_str,
+                firm_name=firm_name_str,
+                admin_emails=admin_emails,
+                login_time=user.last_login,
             )
-        except Exception:
-            pass
+        else:
+            try:
+                asyncio.create_task(
+                    notify_login(
+                        user_email=str(user.email) if user.email else "",
+                        user_name=str(user.full_name or user.email),
+                        ip_address=ip,
+                        user_agent=user_agent,
+                        user_role=user_role_str,
+                        firm_name=firm_name_str,
+                        admin_emails=admin_emails,
+                        login_time=user.last_login,
+                    )
+                )
+            except Exception:
+                pass
 
     sub_data = _get_user_subscription(user, db)
     from app.services.tenant_domain import domain_fields, ensure_firm_subdomain
@@ -558,33 +560,35 @@ async def client_login(
     access_token = create_access_token({"sub": str(client.id), "role": "client", "jti": jti})
     refresh_token = create_refresh_token({"sub": str(client.id)})
 
+    is_first_client_login = client.last_login is None
     setattr(client, "last_login", utc_now())
     db.commit()
 
-    # Send login notification email to client and admin (fire-and-forget)
-    admin_emails = _get_admin_emails_for_notification(db, client.firm_id)
-    client_firm_name: Optional[str] = None
-    if client.firm_id:
-        try:
-            from app.models.firm import Firm
-            firm = db.query(Firm).filter(Firm.id == client.firm_id).first()
-            if firm and firm.name:
-                client_firm_name = str(firm.name)
-        except Exception:
-            pass
+    # Send login notification email ONCE (first login only)
+    if is_first_client_login:
+        admin_emails = _get_admin_emails_for_notification(db, client.firm_id)
+        client_firm_name: Optional[str] = None
+        if client.firm_id:
+            try:
+                from app.models.firm import Firm
+                firm = db.query(Firm).filter(Firm.id == client.firm_id).first()
+                if firm and firm.name:
+                    client_firm_name = str(firm.name)
+            except Exception:
+                pass
 
-    asyncio.create_task(
-        notify_login(
-            user_email=str(client.email) if client.email else "",
-            user_name=str(client.name or client.email),
-            ip_address=ip,
-            user_agent=user_agent,
-            user_role="client",
-            firm_name=client_firm_name,
-            admin_emails=admin_emails,
-            login_time=client.last_login,  # type: ignore[arg-type]
+        asyncio.create_task(
+            notify_login(
+                user_email=str(client.email) if client.email else "",
+                user_name=str(client.name or client.email),
+                ip_address=ip,
+                user_agent=user_agent,
+                user_role="client",
+                firm_name=client_firm_name,
+                admin_emails=admin_emails,
+                login_time=client.last_login,  # type: ignore[arg-type]
+            )
         )
-    )
 
     return LoginResponse(
         access_token=access_token,
@@ -677,12 +681,6 @@ async def citizen_login(
 
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated")
-
-    user.failed_login_attempts = 0
-    user.locked_until = None
-    user.last_login = utc_now()
-    user.login_count = (user.login_count or 0) + 1
-    db.commit()
 
     return await _build_login_response(user, db, ip, user_agent, background_tasks=background_tasks)
 
@@ -1520,6 +1518,7 @@ async def login_otp_verify(
     refresh_token = create_refresh_token({"sub": str(user.id), "jti": refresh_jti})
 
     # Record login & create session
+    is_first_login = (user.login_count or 0) == 0
     _record_success(user, db, ip, user_agent)
     _create_session(user, access_token, db, ip, user_agent)
     _create_refresh_session(user, refresh_token, db, ip, user_agent)
@@ -1529,21 +1528,22 @@ async def login_otp_verify(
                details={"login_count": user.login_count, "auth_method": "email_otp"})
     db.commit()
 
-    # Send login alert notification
-    admin_emails = _get_admin_emails_for_notification(db, user.firm_id)
-    user_role_str = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
-    asyncio.create_task(
-        notify_login(
-            user_email=str(user.email) if user.email else "",
-            user_name=str(user.full_name or user.email),
-            ip_address=ip,
-            user_agent=user_agent,
-            user_role=user_role_str,
-            firm_name=user.firm.name if user.firm else None,
-            admin_emails=admin_emails,
-            login_time=user.last_login,
+    # Send login notification ONCE (first login only)
+    if is_first_login:
+        admin_emails = _get_admin_emails_for_notification(db, user.firm_id)
+        user_role_str = user.user_type.value if hasattr(user.user_type, "value") else str(user.user_type)
+        asyncio.create_task(
+            notify_login(
+                user_email=str(user.email) if user.email else "",
+                user_name=str(user.full_name or user.email),
+                ip_address=ip,
+                user_agent=user_agent,
+                user_role=user_role_str,
+                firm_name=user.firm.name if user.firm else None,
+                admin_emails=admin_emails,
+                login_time=user.last_login,
+            )
         )
-    )
 
     sub_data = _get_user_subscription(user, db)
     from app.services.tenant_domain import domain_fields
