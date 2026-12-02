@@ -15,7 +15,9 @@ from app.core.database import SessionLocal
 from app.core.security import get_password_hash
 
 
-def setup_superadmin(email: str = "admin@fastcase.in", password: str = "Admin@Fastcase2026!"):
+def setup_superadmin(email: str, password: str):
+    if not email or len(password) < 8:
+        raise SystemExit("Usage: python scripts/setup_superadmin.py <email> <password> (or set TARGET_EMAIL and TARGET_PASSWORD env vars)")
     db = SessionLocal()
     clean_email = email.lower().strip()
     pw_hash = get_password_hash(password)
@@ -44,8 +46,7 @@ def setup_superadmin(email: str = "admin@fastcase.in", password: str = "Admin@Fa
             )
             db.commit()
             print(f"✓ SUCCESS: Updated existing account '{clean_email}'.")
-            print(f"✓ Password reset to: '{password}'")
-            print(f"✓ Account unlocked & superadmin privileges active.")
+            print("✓ Password updated & account unlocked with superadmin privileges.")
         else:
             # Discover exact PostgreSQL userrole enum values to prevent InvalidTextRepresentation
             try:
@@ -71,8 +72,7 @@ def setup_superadmin(email: str = "admin@fastcase.in", password: str = "Admin@Fa
                 {"h": pw_hash, "e": clean_email, "role": role_val}
             )
             db.commit()
-            print(f"✓ SUCCESS: Created new Super Admin account '{clean_email}'.")
-            print(f"✓ Password set to: '{password}' (role: {role_val})")
+            print(f"✓ SUCCESS: Created new Super Admin account '{clean_email}' (role: {role_val}).")
 
         # Print all active superadmins in the database for confirmation
         admins = db.execute(
@@ -92,6 +92,6 @@ def setup_superadmin(email: str = "admin@fastcase.in", password: str = "Admin@Fa
 
 
 if __name__ == "__main__":
-    target_email = sys.argv[1] if len(sys.argv) > 1 else "admin@fastcase.in"
-    target_password = sys.argv[2] if len(sys.argv) > 2 else "Admin@Fastcase2026!"
+    target_email = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("TARGET_EMAIL", "")
+    target_password = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("TARGET_PASSWORD", "")
     setup_superadmin(target_email, target_password)

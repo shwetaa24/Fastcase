@@ -6,7 +6,7 @@ Uses raw SQL via engine.connect() to avoid ORM mapper relationship dependencies.
 Usage:
     python scripts/cleanup_user.py <email_or_keyword>
 Example:
-    python scripts/cleanup_user.py shweta
+    python scripts/cleanup_user.py user@example.com
 """
 
 import sys

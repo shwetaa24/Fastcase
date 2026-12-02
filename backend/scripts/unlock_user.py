@@ -5,7 +5,7 @@ Unlock an account locked out due to OTP attempts.
 Usage:
     python scripts/unlock_user.py <email>
 Example:
-    python scripts/unlock_user.py shwetajadhav2324@gmail.com
+    python scripts/unlock_user.py user@example.com
 """
 
 import sys
@@ -34,6 +34,7 @@ def unlock(email: str):
 
 
 if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "shwetajadhav2324@gmail.com"
-    unlock(target)
+    if len(sys.argv) < 2:
+        raise SystemExit("Usage: python scripts/unlock_user.py <email>")
+    unlock(sys.argv[1])
 

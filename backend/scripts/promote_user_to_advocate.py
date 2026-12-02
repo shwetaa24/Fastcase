@@ -1,7 +1,7 @@
 """
-Script to promote a user (e.g. Shweta Jadhav / 7218834640) from citizen to advocate / senior_advocate.
+Script to promote a user from citizen to advocate / senior_advocate.
 Usage:
-    python scripts/promote_user_to_advocate.py [phone_or_email]
+    python scripts/promote_user_to_advocate.py <phone_or_email>
 """
 
 import sys
@@ -13,7 +13,7 @@ from sqlalchemy.sql import text
 from app.core.database import SessionLocal
 
 
-def promote_user(query_target: str = "7218834640"):
+def promote_user(query_target: str):
     db = SessionLocal()
     clean_target = query_target.strip().lower()
     phone_digits = "".join(filter(str.isdigit, clean_target))
@@ -46,7 +46,7 @@ def promote_user(query_target: str = "7218834640"):
                 WHERE phone LIKE :p OR lower(email) LIKE :e OR lower(full_name) LIKE :n
                 LIMIT 1
             """),
-            {"p": f"%{phone_10}%", "e": f"%{clean_target}%", "n": "%shweta%"}
+            {"p": f"%{phone_10}%", "e": f"%{clean_target}%", "n": f"%{clean_target}%"}
         ).fetchone()
 
         if not user:
@@ -100,5 +100,6 @@ def promote_user(query_target: str = "7218834640"):
 
 
 if __name__ == "__main__":
-    target = sys.argv[1] if len(sys.argv) > 1 else "7218834640"
-    promote_user(target)
+    if len(sys.argv) < 2:
+        raise SystemExit("Usage: python scripts/promote_user_to_advocate.py <phone_or_email>")
+    promote_user(sys.argv[1])

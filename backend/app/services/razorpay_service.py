@@ -163,6 +163,9 @@ async def fetch_razorpay_payment(payment_id: str) -> Optional[Dict[str, Any]]:
     """Fetch payment record directly from Razorpay to verify status and amount."""
     key_id, key_secret = get_razorpay_credentials()
     if not key_id or not key_secret:
+        if settings.APP_ENV == "production":
+            logger.error("Razorpay credentials missing in production; refusing simulated payment fetch.")
+            return None
         return {"id": payment_id, "status": "captured", "amount": 0, "currency": "INR"}
 
     url = f"{RAZORPAY_API_BASE}/payments/{payment_id}"

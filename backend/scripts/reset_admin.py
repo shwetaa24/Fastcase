@@ -7,7 +7,9 @@ from sqlalchemy.sql import text
 from app.core.database import SessionLocal
 from app.core.security import get_password_hash
 
-def reset_admin(email: str = "admin@fastcase.in", password: str = "Admin@Fastcase2026!"):
+def reset_admin(email: str, password: str):
+    if not email or len(password) < 8:
+        raise SystemExit("Usage: python scripts/reset_admin.py <email> <password> (or set TARGET_EMAIL and TARGET_PASSWORD env vars)")
     db = SessionLocal()
     clean_email = email.lower().strip()
     pw_hash = get_password_hash(password)
@@ -67,4 +69,6 @@ def reset_admin(email: str = "admin@fastcase.in", password: str = "Admin@Fastcas
         db.close()
 
 if __name__ == "__main__":
-    reset_admin()
+    target_email = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("TARGET_EMAIL", "")
+    target_password = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("TARGET_PASSWORD", "")
+    reset_admin(target_email, target_password)

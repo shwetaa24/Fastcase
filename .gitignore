@@ -45,3 +45,15 @@ logs/
 backend/.env.secrets
 backend/.env.aws
 backend/uploads/
+
+# Sensitive backups, keys & one-off debug scripts
+*backup*.sql
+*.sql.gz
+*.pem
+*.key
+backend/fix_hash.sql
+backend/scripts/cleanup_user.sql
+backend/quick_auth_fix.py
+backend/script_test_pwd.py
+backend/script_test_hash.py
+backend/hash_pwd.py

@@ -1,3 +1,4 @@
+import os
 import time
 from locust import HttpUser, task, between
 
@@ -5,10 +6,10 @@ class FastcaseLoadTest(HttpUser):
     wait_time = between(1, 3)
 
     def on_start(self):
-        """Login and get token before testing."""
+        """Login and get token before testing (set LOAD_TEST_EMAIL / LOAD_TEST_PASSWORD)."""
         response = self.client.post("/api/v1/auth/token", data={
-            "username": "admin@fastcase.in",
-            "password": "Fastcase@2026!"
+            "username": os.environ.get("LOAD_TEST_EMAIL", "admin@fastcase.in"),
+            "password": os.environ.get("LOAD_TEST_PASSWORD", ""),
         })
         if response.status_code == 200:
             token = response.json()["access_token"]

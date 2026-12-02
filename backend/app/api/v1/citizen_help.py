@@ -188,25 +188,30 @@ def generate_application(payload: GenerateApplicationRequest):
 @router.post("/save")
 def save_citizen_application(
     payload: SaveGrievanceRequest,
+    request: Request,
     db: Session = Depends(get_db),
-    request: Request = None,
 ):
     """
     Save the citizen's generated application to the database.
     Works for both logged-in advocates and anonymous citizens.
     """
-    # Optional authentication
+    # Optional authentication (Bearer header or HttpOnly access_token cookie)
+    token = None
     auth_header = request.headers.get("Authorization") if request else None
+    if auth_header and auth_header.startswith("Bearer "):
+        token = auth_header.split(" ", 1)[1].strip()
+    elif request and request.cookies.get("access_token"):
+        token = request.cookies.get("access_token")
+
     user_id = None
     firm_id = None
 
-    if auth_header and auth_header.startswith("Bearer "):
+    if token:
         try:
             from app.core.security import decode_token
-            token = auth_header.split(" ")[1]
             token_data = decode_token(token)
-            if token_data and "sub" in token_data:
-                u = db.query(User).filter(User.id == uuid.UUID(token_data["sub"])).first()
+            if token_data and token_data.get("type", "access") == "access" and "sub" in token_data:
+                u = db.query(User).filter(User.id == uuid.UUID(token_data["sub"]), User.is_active == True).first()
                 if u:
                     user_id = u.id
                     firm_id = u.firm_id
@@ -285,23 +290,29 @@ def get_user_grievances(
 def get_grievances_by_phone(
     phone: str = Query(..., min_length=10, max_length=20),
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """
     Lookup previously saved legal applications by citizen's phone number.
-    Allows returning citizens to retrieve and download their paid legal drafts without paying again.
+    Requires authentication and strictly isolates results to the caller's own records
+    (or firm records for advocates, or all records for superadmins).
     """
     clean_phone = "".join(filter(str.isdigit, phone))
     if len(clean_phone) < 10:
         raise HTTPException(status_code=400, detail="Invalid 10-digit mobile number.")
 
     last10 = clean_phone[-10:]
-    records = (
-        db.query(CitizenGrievance)
-        .filter(CitizenGrievance.applicant_phone.ilike(f"%{last10}%"))
-        .order_by(CitizenGrievance.created_at.desc())
-        .limit(25)
-        .all()
-    )
+    query = db.query(CitizenGrievance).filter(CitizenGrievance.applicant_phone.ilike(f"%{last10}%"))
+    if not current_user.is_superadmin:
+        if current_user.firm_id:
+            query = query.filter(
+                (CitizenGrievance.firm_id == current_user.firm_id)
+                | (CitizenGrievance.user_id == current_user.id)
+            )
+        else:
+            query = query.filter(CitizenGrievance.user_id == current_user.id)
+
+    records = query.order_by(CitizenGrievance.created_at.desc()).limit(25).all()
 
     return [
         {
@@ -497,8 +508,11 @@ async def create_citizen_payment_order(
     )
 
     key_id, _ = get_razorpay_credentials(db)
-    if not key_id:
-        key_id = "rzp_live_U2jZ388rztj8uF"
+    if not key_id and not order.get("is_simulation"):
+        raise HTTPException(
+            status_code=503,
+            detail="Payment gateway is not configured. Please contact support.",
+        )
 
     return {
         "order_id": order["id"],

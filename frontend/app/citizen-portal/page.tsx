@@ -1301,8 +1301,14 @@ const handleCompletePayment = async () => {
 
       const { order_id, amount, currency, key_id, receipt, prefill } = orderRes.data;
 
+      if (!key_id) {
+        toast.error("Razorpay पेमेंट गेटवे कॉन्फिगर केलेले नाही. कृपया UPI QR वापरा किंवा सपोर्टशी संपर्क साधा.");
+        setIsProcessingPay(false);
+        return;
+      }
+
       const options = {
-        key: key_id || "rzp_live_U2jZ388rztj8uF",
+        key: key_id,
         amount: amount,
         currency: currency || "INR",
         name: "Fastcase Legal Platform",

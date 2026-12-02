@@ -79,9 +79,9 @@ def seed_clients_and_matters():
         # 2. Define Clients
         clients_data = [
             {
-                "name": "Shweta Jadhav",
-                "phone": "07218834640",
-                "email": "shwetajadhav2324@gmail.com",
+                "name": "Ananya Deshmukh",
+                "phone": "9800000001",
+                "email": "ananya.deshmukh@example.com",
                 "type": ClientType.INDIVIDUAL,
                 "city": "Mumbai",
                 "state": "Maharashtra",
