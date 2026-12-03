@@ -6,9 +6,10 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Scale, ShieldCheck, FileText, Gavel, Users } from "lucide-react";
+import { Eye, EyeOff, Scale, ShieldCheck, FileText, Gavel, Users, ArrowLeft } from "lucide-react";
 import { useAuthStore } from "@/lib/store/authStore";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
+import { WEBSITE_URL } from "@/lib/websiteUrl";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/api";
 
@@ -106,18 +107,27 @@ export default function ClientLoginPage() {
       </div>
 
       {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8">
+      <div className="flex-1 flex items-center justify-center px-3.5 sm:px-6 py-6 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
           className="w-full max-w-md"
         >
-          <div className="flex lg:hidden items-center gap-2 mb-6">
-            <div className="w-9 h-9 rounded-xl bg-blue-900 flex items-center justify-center">
-              <Users className="w-4 h-4 text-blue-200" />
+          <div className="flex lg:hidden items-center justify-between gap-2 mb-5">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-blue-900 flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4 text-blue-200" />
+              </div>
+              <span className="text-blue-900 font-bold text-base sm:text-lg truncate">Fastcase Client Portal</span>
             </div>
-            <span className="text-blue-900 font-bold text-lg">Fastcase Client Portal</span>
+            <a
+              href={WEBSITE_URL}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-600 hover:text-blue-900 border border-gray-200 bg-white px-2.5 py-1.5 rounded-lg shadow-2xs shrink-0 touch-manipulation"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>fastcase.in</span>
+            </a>
           </div>
 
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-8">
@@ -184,7 +194,7 @@ export default function ClientLoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition-all
+                className="w-full min-h-[48px] rounded-xl bg-blue-600 py-3.5 text-sm font-semibold text-white transition-all
                   hover:bg-blue-700 active:scale-[0.99] disabled:opacity-60 cursor-pointer touch-manipulation"
               >
                 {loading ? "Signing in..." : "Access Portal"}

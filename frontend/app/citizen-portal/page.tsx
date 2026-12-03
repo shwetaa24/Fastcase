@@ -46,6 +46,7 @@ import { api, getErrorMessage } from "@/lib/api";
 import { loadRazorpayScript } from "@/lib/razorpay";
 import PropertyLegalCheck from "./PropertyLegalCheck";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 type Language = "mr" | "hi" | "en";
 type ActiveTab = "draft" | "saved" | "property";
@@ -2790,17 +2791,33 @@ return (
             <button
               type="button"
               onClick={() => setAuthModalTab("login")}
-              className={cn("py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+              className={cn("min-h-[40px] py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "login" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
             >
               लॉगिन
             </button>
             <button
               type="button"
               onClick={() => setAuthModalTab("register")}
-              className={cn("py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
+              className={cn("min-h-[40px] py-2 rounded-lg transition cursor-pointer touch-manipulation", authModalTab === "register" ? "bg-white text-[#013B36] shadow-2xs font-black ring-1 ring-gray-200" : "text-gray-600")}
             >
               नवीन नोंदणी
             </button>
+          </div>
+
+          {/* 1-Tap Mobile-Responsive Google Sign-In */}
+          <GoogleSignInButton
+            role="citizen"
+            disabled={authLoading}
+            onSuccess={() => resumePendingAction()}
+          />
+
+          <div className="relative flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-gray-200/90" />
+            </div>
+            <span className="relative bg-white px-2.5 text-[10px] font-black uppercase text-gray-400 tracking-wider">
+              किंवा ईमेलने पुढे जा
+            </span>
           </div>
 
           {authModalTab === "login" ? (

@@ -9,6 +9,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Eye, EyeOff, Scale, ShieldCheck, FileText, Brain, Gavel, Mail, ArrowLeft, RefreshCw, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { api, getErrorMessage } from "@/lib/api";
+import { WEBSITE_URL } from "@/lib/websiteUrl";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 const schema = z.object({
   full_name: z.string().min(2, "Name must be at least 2 characters"),
@@ -197,7 +199,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-[100dvh] flex overflow-x-hidden bg-[#021F1B]">
       {/* Left branding panel */}
       <div
         className="hidden lg:flex flex-1 flex-col justify-between p-10 lg:p-14 xl:p-18 2xl:p-24 relative overflow-hidden"
@@ -249,21 +251,30 @@ export default function RegisterPage() {
       </div>
 
       {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center bg-[#F7F8F6] px-6 sm:px-10 lg:px-12 xl:px-16 2xl:px-20 py-8 lg:py-12 overflow-y-auto">
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#F7F8F6] px-3.5 sm:px-10 lg:px-12 xl:px-16 2xl:px-20 py-5 sm:py-8 lg:py-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
           className="w-full max-w-md lg:max-w-lg xl:max-w-[500px] 2xl:max-w-[540px] my-auto"
         >
-          <div className="flex lg:hidden items-center gap-3 mb-8">
-            <div className="w-10 h-10 rounded-xl bg-sidebar flex items-center justify-center shadow-md">
-              <Scale className="w-5 h-5 text-mint" />
+          <div className="flex lg:hidden items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-sidebar flex items-center justify-center shadow-md shrink-0">
+                <Scale className="w-4 h-4 text-mint" />
+              </div>
+              <span className="text-sidebar font-extrabold text-xl tracking-tight truncate">Fastcase</span>
             </div>
-            <span className="text-sidebar font-extrabold text-2xl tracking-tight">Fastcase</span>
+            <a
+              href={WEBSITE_URL}
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-600 hover:text-sidebar border border-gray-200 bg-white px-2.5 py-1.5 rounded-lg shadow-2xs shrink-0 touch-manipulation"
+            >
+              <ArrowLeft className="w-3 h-3" />
+              <span>fastcase.in</span>
+            </a>
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100/80 p-8 sm:p-10 lg:p-12 xl:p-14">
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100/80 p-5 sm:p-10 lg:p-12 xl:p-14">
             <AnimatePresence mode="wait">
               {step === "form" ? (
                 <motion.div
@@ -273,9 +284,29 @@ export default function RegisterPage() {
                   exit={{ opacity: 0, x: 16 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <div className="mb-8 lg:mb-10">
+                  <div className="mb-5 sm:mb-8">
                     <h2 className="text-2xl lg:text-3xl xl:text-4xl font-extrabold text-gray-900 tracking-tight">Create an account</h2>
-                    <p className="text-sm lg:text-base text-gray-500 mt-2">Join Fastcase to manage your legal practice</p>
+                    <p className="text-xs sm:text-sm lg:text-base text-gray-500 mt-1.5">Join Fastcase to manage your legal practice</p>
+                  </div>
+
+                  {/* Mobile-Responsive Google Sign-Up */}
+                  <div className="mb-5">
+                    <GoogleSignInButton
+                      role="advocate"
+                      label="Continue with Google"
+                      disabled={loading}
+                      onSuccess={() => {
+                        window.location.href = "/dashboard";
+                      }}
+                    />
+                    <div className="relative my-4 flex items-center justify-center">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-200/90" />
+                      </div>
+                      <span className="relative bg-white px-3 text-[10px] font-black uppercase text-gray-400 tracking-wider">
+                        OR REGISTER WITH EMAIL
+                      </span>
+                    </div>
                   </div>
 
                   <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 lg:space-y-5">
@@ -284,8 +315,9 @@ export default function RegisterPage() {
                       <input
                         {...register("full_name")}
                         type="text"
+                        autoComplete="name"
                         placeholder="John Doe"
-                        className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all
+                        className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all
                           placeholder:text-gray-400 focus:ring-2 focus:ring-mint/30 focus:border-mint
                           ${errors.full_name ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                       />
@@ -297,9 +329,11 @@ export default function RegisterPage() {
                       <input
                         {...register("email")}
                         type="email"
+                        inputMode="email"
+                        autoCapitalize="none"
                         placeholder="advocate@lawfirm.in"
                         autoComplete="email"
-                        className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all
+                        className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all
                           placeholder:text-gray-400 focus:ring-2 focus:ring-mint/30 focus:border-mint
                           ${errors.email ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                       />
@@ -311,8 +345,10 @@ export default function RegisterPage() {
                       <input
                         {...register("phone")}
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         placeholder="+91 9876543210"
-                        className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all
+                        className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all
                           placeholder:text-gray-400 focus:ring-2 focus:ring-mint/30 focus:border-mint
                           ${errors.phone ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                       />
@@ -323,7 +359,7 @@ export default function RegisterPage() {
                       <label className="block text-xs lg:text-sm font-semibold text-gray-700 mb-1.5">Role</label>
                       <select
                         {...register("role")}
-                        className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all
+                        className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all
                           focus:ring-2 focus:ring-mint/30 focus:border-mint bg-white
                           ${errors.role ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                       >
@@ -344,7 +380,7 @@ export default function RegisterPage() {
                           {...register("bar_council_no")}
                           type="text"
                           placeholder="MAH/1234/2020"
-                          className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all
+                          className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all
                             placeholder:text-gray-400 focus:ring-2 focus:ring-mint/30 focus:border-mint
                             ${errors.bar_council_no ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                         />
@@ -360,12 +396,13 @@ export default function RegisterPage() {
                           type={showPass ? "text" : "password"}
                           placeholder="••••••••"
                           autoComplete="new-password"
-                          className={`w-full rounded-xl border px-4 py-3.5 lg:py-4 lg:px-5 text-sm lg:text-base outline-none transition-all pr-12
+                          className={`w-full min-h-[48px] rounded-xl border px-4 py-3 lg:py-4 lg:px-5 text-base sm:text-sm lg:text-base outline-none transition-all pr-12
                             placeholder:text-gray-400 focus:ring-2 focus:ring-mint/30 focus:border-mint
                             ${errors.password ? "border-red-300 bg-red-50" : "border-gray-200 hover:border-gray-300"}`}
                         />
                         <button type="button" onClick={() => setShowPass(!showPass)}
-                          className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors">
+                          aria-label={showPass ? "Hide password" : "Show password"}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-colors cursor-pointer touch-manipulation">
                           {showPass ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                         </button>
                       </div>
@@ -375,8 +412,8 @@ export default function RegisterPage() {
                     <button
                       type="submit"
                       disabled={loading}
-                      className="w-full rounded-xl bg-sidebar py-3.5 lg:py-4 text-sm lg:text-base font-semibold text-white transition-all
-                        hover:bg-sidebar-dark active:scale-[0.99] shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer mt-3"
+                      className="w-full min-h-[48px] rounded-xl bg-sidebar py-3.5 lg:py-4 text-sm lg:text-base font-semibold text-white transition-all
+                        hover:bg-sidebar-dark active:scale-[0.99] shadow-md hover:shadow-lg disabled:opacity-60 cursor-pointer touch-manipulation mt-3"
                     >
                       {loading ? "Sending Verification Code..." : "Create Account & Verify Email"}
                     </button>
@@ -426,8 +463,8 @@ export default function RegisterPage() {
                     </p>
                   </div>
 
-                  {/* 6-Digit OTP Inputs */}
-                  <div className="flex justify-between items-center gap-2 sm:gap-3 my-6">
+                  {/* 6-Digit OTP Inputs (Mobile-Responsive 6-Column Grid) */}
+                  <div className="grid grid-cols-6 gap-1.5 sm:gap-3 my-6">
                     {otpDigits.map((digit, idx) => (
                       <input
                         key={idx}
@@ -435,12 +472,13 @@ export default function RegisterPage() {
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*"
-                        maxLength={1}
+                        autoComplete={idx === 0 ? "one-time-code" : "off"}
+                        maxLength={6}
                         value={digit}
                         onChange={(e) => handleOtpChange(idx, e.target.value)}
                         onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                         onFocus={(e) => e.target.select()}
-                        className="w-11 h-14 sm:w-14 sm:h-16 text-center text-2xl font-bold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl outline-none transition-all focus:border-mint focus:bg-white focus:ring-4 focus:ring-mint/20"
+                        className="w-full h-12 sm:h-15 text-center text-lg sm:text-2xl font-bold text-gray-900 bg-gray-50 border border-gray-200 rounded-xl outline-none transition-all focus:border-mint focus:bg-white focus:ring-4 focus:ring-mint/20"
                       />
                     ))}
                   </div>

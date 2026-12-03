@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import Script from "next/script";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { WEBSITE_URL } from "@/lib/websiteUrl";
 import { useRouter } from "next/navigation";
@@ -19,19 +18,19 @@ import {
   Mail,
   Smartphone,
   ShieldCheck,
-  ChevronDown,
   CheckCircle2,
   Sparkles,
   ShieldAlert,
   FileText,
   Building2,
   FolderCheck,
-  Check,
 } from "lucide-react";
 import { useAuthStore } from "@/lib/store/authStore";
 import ForgotPasswordModal from "@/components/auth/ForgotPasswordModal";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import MobileOtpLoginForm from "@/components/auth/MobileOtpLoginForm";
 import { toast } from "sonner";
-import { api, getErrorMessage } from "@/lib/api";
+import { getErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 // Citizen Registration schema
@@ -51,6 +50,7 @@ export default function CitizenLoginPage() {
 
   // View: "login" vs "register"
   const [view, setView] = useState<"login" | "register">("login");
+  const [loginMethod, setLoginMethod] = useState<"password" | "otp">("password");
 
   const [emailInput, setEmailInput] = useState<string>("");
   const [passwordInput, setPasswordInput] = useState<string>("");
@@ -88,113 +88,8 @@ export default function CitizenLoginPage() {
     resolver: zodResolver(citizenRegisterSchema),
   });
 
-  const googleClientId =
-    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-    "46206747574-jed6tspi92c8rt2alfq72cbfd1h0mb9p.apps.googleusercontent.com";
-
-  // ── Google One-Tap & Sign-In Handler ─────────────────────────────────────────
-  useEffect(() => {
-    if (!googleClientId || typeof window === "undefined") return;
-    const checkGis = setInterval(() => {
-      if ((window as any).google?.accounts?.id) {
-        clearInterval(checkGis);
-        try {
-          (window as any).google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: async (response: any) => {
-              if (response?.credential) {
-                setLoading(true);
-                try {
-                  const res = await api.post("/auth/google", {
-                    credential: response.credential,
-                    role: "citizen",
-                  });
-                  localStorage.setItem("access_token", res.data.access_token);
-                  localStorage.setItem("refresh_token", res.data.refresh_token);
-                  if (typeof document !== "undefined") {
-                    document.cookie = `access_token=${res.data.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-                  }
-                  useAuthStore.setState({
-                    user: res.data.user,
-                    accessToken: res.data.access_token,
-                    refreshToken: res.data.refresh_token,
-                    isAuthenticated: true,
-                    isLoading: false,
-                  });
-                  toast.success(`Welcome, ${res.data.user?.full_name || "User"}!`);
-                  window.location.href = "/citizen-portal";
-                } catch (err: any) {
-                  toast.error(getErrorMessage(err));
-                } finally {
-                  setLoading(false);
-                }
-              }
-            },
-          });
-          (window as any).google.accounts.id.prompt();
-        } catch (e) {
-          // ignore prompt errors
-        }
-      }
-    }, 500);
-    return () => clearInterval(checkGis);
-  }, [googleClientId]);
-
-  const handleGoogleLogin = () => {
-    if (!googleClientId) {
-      toast.info(
-        "Google Client ID is not configured yet. Add NEXT_PUBLIC_GOOGLE_CLIENT_ID in your configuration to enable Google popup.",
-        { duration: 8000 }
-      );
-      return;
-    }
-
-    if (typeof window === "undefined" || !(window as any).google?.accounts?.oauth2) {
-      toast.error("Google Sign-In is initializing. Please click again in 2 seconds.");
-      return;
-    }
-
-    try {
-      const client = (window as any).google.accounts.oauth2.initTokenClient({
-        client_id: googleClientId,
-        scope: "email profile openid",
-        callback: async (tokenResponse: any) => {
-          if (tokenResponse?.access_token) {
-            setLoading(true);
-            try {
-              const res = await api.post("/auth/google", {
-                access_token: tokenResponse.access_token,
-                role: "citizen",
-              });
-
-              localStorage.setItem("access_token", res.data.access_token);
-              localStorage.setItem("refresh_token", res.data.refresh_token);
-              if (typeof document !== "undefined") {
-                document.cookie = `access_token=${res.data.access_token}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Lax`;
-              }
-
-              useAuthStore.setState({
-                user: res.data.user,
-                accessToken: res.data.access_token,
-                refreshToken: res.data.refresh_token,
-                isAuthenticated: true,
-                isLoading: false,
-              });
-
-              toast.success(`Welcome, ${res.data.user?.full_name || "User"}!`);
-              window.location.href = "/citizen-portal";
-            } catch (err: any) {
-              toast.error(getErrorMessage(err));
-            } finally {
-              setLoading(false);
-            }
-          }
-        },
-      });
-      client.requestAccessToken();
-    } catch (err: any) {
-      toast.error(getErrorMessage(err));
-    }
+  const navigateToCitizenPortal = () => {
+    window.location.href = "/citizen-portal";
   };
 
 
@@ -279,7 +174,6 @@ export default function CitizenLoginPage() {
 
   return (
     <div className="flex min-h-[100dvh] bg-[#02201D] font-sans antialiased overflow-x-hidden">
-      <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
 
       {/* ── Left Branding & Consumer Portal Services Panel (Desktop) ── */}
       <div className="hidden lg:flex lg:w-1/2 flex-col justify-between p-10 xl:p-14 relative overflow-hidden bg-gradient-to-br from-[#021F1B] via-[#03362E] to-[#02201D] text-white">
@@ -388,22 +282,23 @@ export default function CitizenLoginPage() {
       </div>
 
       {/* ── Right Form Panel ── */}
-      <div className="flex-1 flex flex-col justify-center items-center bg-[#F8FAFC] px-4 sm:px-8 lg:px-12 py-6 sm:py-8 lg:py-12 overflow-y-auto">
+      <div className="flex-1 flex flex-col justify-center items-center bg-[#F8FAFC] px-3.5 sm:px-8 lg:px-12 py-5 sm:py-8 lg:py-12 pb-[max(1.5rem,env(safe-area-inset-bottom))] overflow-y-auto">
         <div className="w-full max-w-md space-y-4">
           {/* Mobile Header & Portal Services Preview */}
           <div className="lg:hidden space-y-3 mb-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#013B36] text-white flex items-center justify-center shadow-xs shrink-0">
                   <Scale className="w-4 h-4 text-[#34D399]" />
                 </div>
-                <div>
-                  <span className="font-extrabold text-base text-gray-950 block leading-none">Fastcase</span>
-                  <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">नागरिक विधी कक्ष</span>
+                <div className="min-w-0">
+                  <span className="font-extrabold text-base text-gray-950 block leading-none truncate">Fastcase</span>
+                  <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider block truncate">नागरिक विधी कक्ष</span>
                 </div>
               </div>
-              <a href={WEBSITE_URL} className="text-[11px] font-bold text-gray-600 hover:text-gray-900 border border-gray-200 bg-white px-2.5 py-1 rounded-lg shadow-2xs">
-                fastcase.in
+              <a href={WEBSITE_URL} className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-600 hover:text-gray-900 border border-gray-200 bg-white px-2.5 py-1.5 rounded-lg shadow-2xs shrink-0 touch-manipulation">
+                <ArrowLeft className="w-3 h-3" />
+                <span>fastcase.in</span>
               </a>
             </div>
 
@@ -411,7 +306,7 @@ export default function CitizenLoginPage() {
             <div className="p-3.5 rounded-2xl bg-[#02201D] border border-white/10 text-white space-y-2 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold text-[#6EE7B7]">पोर्टलवर काय उपलब्ध आहे:</span>
-                <Link href="/citizen-portal" className="text-[10px] font-bold text-[#34D399] flex items-center gap-1">
+                <Link href="/citizen-portal" className="text-[10px] font-bold text-[#34D399] flex items-center gap-1 py-0.5">
                   <span>एक्सप्लोर करा</span>
                   <ArrowRight className="w-3 h-3" />
                 </Link>
@@ -441,7 +336,7 @@ export default function CitizenLoginPage() {
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-200/90 p-6 sm:p-8"
+            className="bg-white rounded-2xl sm:rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-200/90 p-5 sm:p-8"
           >
             {/* ═══════════════════════════════════════════════════════════════
                 VIEW 1: SIGN IN (FASTCASE CITIZEN PORTAL)
@@ -458,7 +353,7 @@ export default function CitizenLoginPage() {
 
                 {/* 2. Heading & Subtitle */}
                 <div className="space-y-1">
-                  <h2 className="text-3xl font-extrabold text-gray-950 tracking-tight">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-950 tracking-tight">
                     Welcome back
                   </h2>
                   <p className="text-xs sm:text-sm text-gray-500 font-medium leading-relaxed">
@@ -466,36 +361,16 @@ export default function CitizenLoginPage() {
                   </p>
                 </div>
 
-                {/* 3. Google Sign-In */}
-                <button
-                  type="button"
-                  onClick={handleGoogleLogin}
-                  className="w-full py-3 px-4 rounded-2xl border border-gray-200/90 bg-white hover:bg-gray-50/80 transition-all flex items-center justify-center gap-3 shadow-2xs cursor-pointer group text-gray-700 font-bold text-xs sm:text-sm"
-                >
-                  {/* Official Google 4-Color Logo */}
-                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
-                    <path
-                      fill="#4285F4"
-                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                    />
-                  </svg>
-                  <span>Continue with Google</span>
-                </button>
+                {/* 3. Mobile-Responsive Google Sign-In */}
+                <GoogleSignInButton
+                  role="citizen"
+                  enableOneTap
+                  disabled={loading}
+                  onSuccess={navigateToCitizenPortal}
+                />
 
                 {/* 4. Divider */}
-                <div className="relative my-4 flex items-center justify-center">
+                <div className="relative my-3 flex items-center justify-center">
                   <div className="absolute inset-0 flex items-center">
                     <div className="w-full border-t border-gray-200/90" />
                   </div>
@@ -504,7 +379,44 @@ export default function CitizenLoginPage() {
                   </span>
                 </div>
 
-                {/* 5. Direct Email & Password Sign-In Form */}
+                {/* 5. Segmented Toggle: Password vs Mobile / Email OTP */}
+                <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod("password")}
+                    className={cn(
+                      "min-h-[40px] py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer touch-manipulation",
+                      loginMethod === "password"
+                        ? "bg-white text-[#013B36] shadow-xs ring-1 ring-gray-200/80"
+                        : "text-gray-500 hover:text-gray-800"
+                    )}
+                  >
+                    <Lock className="w-3.5 h-3.5 shrink-0" />
+                    <span>Password</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLoginMethod("otp")}
+                    className={cn(
+                      "min-h-[40px] py-2 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer touch-manipulation",
+                      loginMethod === "otp"
+                        ? "bg-white text-[#013B36] shadow-xs ring-1 ring-gray-200/80"
+                        : "text-gray-500 hover:text-gray-800"
+                    )}
+                  >
+                    <Smartphone className="w-3.5 h-3.5 shrink-0" />
+                    <span>Mobile / OTP</span>
+                  </button>
+                </div>
+
+                {/* 6. Active Login Form */}
+                {loginMethod === "otp" ? (
+                  <MobileOtpLoginForm
+                    initialIdentifier={emailInput}
+                    submitLabel="Verify & Open Citizen Portal"
+                    onSuccess={navigateToCitizenPortal}
+                  />
+                ) : (
                 <form onSubmit={handlePasswordSignIn} className="space-y-4 pt-1">
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-gray-700 mb-1.5">
@@ -570,7 +482,7 @@ export default function CitizenLoginPage() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
+                    className="w-full min-h-[48px] py-3.5 bg-[#013B36] hover:bg-[#024E47] active:scale-[0.99] text-white font-bold text-sm rounded-xl shadow-md shadow-[#013B36]/25 transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
                   >
                     {loading ? (
                       <>
@@ -585,17 +497,29 @@ export default function CitizenLoginPage() {
                     )}
                   </button>
                 </form>
+                )}
 
                 {/* 7. Footer: Switch to Registration */}
-                <div className="pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
-                  New to Fastcase?{" "}
-                  <button
-                    type="button"
-                    onClick={() => setView("register")}
-                    className="font-bold text-[#059669] hover:underline cursor-pointer"
-                  >
-                    Create free account →
-                  </button>
+                <div className="pt-4 border-t border-gray-100 space-y-2 text-center text-xs text-gray-500">
+                  <div>
+                    New to Fastcase?{" "}
+                    <button
+                      type="button"
+                      onClick={() => setView("register")}
+                      className="font-bold text-[#059669] hover:underline cursor-pointer py-1 touch-manipulation"
+                    >
+                      Create free account →
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-gray-400">
+                    Are you an Advocate?{" "}
+                    <Link
+                      href="/login"
+                      className="font-bold text-gray-600 hover:text-[#013B36] hover:underline"
+                    >
+                      Advocate ERP Login
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -614,6 +538,22 @@ export default function CitizenLoginPage() {
                   <p className="text-xs text-gray-500">
                     नोंदणी करा व १-क्लिक कायदेशीर मार्गदर्शन व कोर्ट अर्ज मिळवा
                   </p>
+                </div>
+
+                {/* Quick 1-Tap Google Sign-Up on Mobile */}
+                <GoogleSignInButton
+                  role="citizen"
+                  disabled={loading}
+                  onSuccess={navigateToCitizenPortal}
+                />
+
+                <div className="relative my-2 flex items-center justify-center">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-200/90" />
+                  </div>
+                  <span className="relative bg-white px-3 text-[10px] font-black uppercase text-gray-400 tracking-wider">
+                    OR REGISTER WITH EMAIL
+                  </span>
                 </div>
 
                 <form onSubmit={handleCitizenRegisterSubmit(onCitizenRegister)} className="space-y-3">
