@@ -28,6 +28,7 @@ from app.services.citizen_legal_kb import (
     generate_citizen_application,
 )
 from app.services.razorpay_service import (
+    RazorpayGatewayError,
     get_razorpay_credentials,
     create_razorpay_order,
     verify_payment_signature,
@@ -501,13 +502,24 @@ async def create_citizen_payment_order(
         "title": payload.title or "Court Draft",
     }
 
-    order = await create_razorpay_order(
-        amount_inr=30.0,
-        receipt=receipt,
-        notes=notes,
-    )
+    try:
+        order = await create_razorpay_order(
+            amount_inr=30.0,
+            receipt=receipt,
+            notes=notes,
+            db=db,
+        )
+    except RazorpayGatewayError as exc:
+        logger.error(f"Citizen Razorpay order error [{exc.gateway_code}]: {exc.message}")
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
+    except Exception as exc:
+        logger.error(f"Citizen Razorpay order error: {exc}")
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to initiate payment gateway order. Please try again.",
+        )
 
-    key_id, _ = get_razorpay_credentials(db)
+    key_id = order.get("_resolved_key_id") or get_razorpay_credentials(db)[0]
     if not key_id and not order.get("is_simulation"):
         raise HTTPException(
             status_code=503,

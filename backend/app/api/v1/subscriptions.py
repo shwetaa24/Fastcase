@@ -39,6 +39,7 @@ from app.models.subscription import (
     RequestStatus,
 )
 from app.services.razorpay_service import (
+    RazorpayGatewayError,
     get_razorpay_credentials,
     calculate_price_breakdown,
     create_razorpay_order,
@@ -233,12 +234,16 @@ async def create_checkout_order(
             amount_inr=total_payable,
             receipt=receipt_id,
             notes=notes,
+            db=db,
         )
+    except RazorpayGatewayError as exc:
+        logger.error(f"Razorpay checkout error [{exc.gateway_code}]: {exc.message}")
+        raise HTTPException(status_code=exc.status_code, detail=exc.message)
     except Exception as exc:
         logger.error(f"Failed to generate Razorpay order: {exc}")
         raise HTTPException(status_code=500, detail="Failed to initiate payment gateway order. Please try again.")
 
-    key_id, _ = get_razorpay_credentials(db)
+    key_id = order.get("_resolved_key_id") or get_razorpay_credentials(db)[0]
 
     pending_txn = PaymentTransaction(
         firm_id=current_user.firm_id,

@@ -96,9 +96,15 @@ export default function SubscriptionProfile() {
 
       const { order_id, amount, currency, key_id, prefill, breakdown } = orderRes.data;
 
+      if (!key_id) {
+        toast.error("Razorpay payment gateway is not configured. Please contact support.");
+        setProcessingPlanId(null);
+        return;
+      }
+
       // 2. Open Razorpay Checkout modal
       const options = {
-        key: key_id || "rzp_test_placeholder",
+        key: key_id,
         amount: amount,
         currency: currency,
         name: "Fastcase Legal Platform",
@@ -209,7 +215,7 @@ export default function SubscriptionProfile() {
           <p className="text-xs text-slate-500">Save more with quarterly, half-yearly, or annual commitments</p>
         </div>
 
-        <div className="flex items-center p-1 bg-slate-100 rounded-xl">
+        <div className="flex flex-wrap items-center justify-center p-1 bg-slate-100 rounded-xl gap-1">
           <button
             onClick={() => setBillingCycle("monthly")}
             className={cn(
