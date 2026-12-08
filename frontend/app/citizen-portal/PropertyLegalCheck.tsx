@@ -135,6 +135,10 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
   const [lawyerNotes, setLawyerNotes] = useState("");
   const [advocateOrderSuccess, setAdvocateOrderSuccess] = useState(false);
 
+  // Clean Court Cases Filter & Pagination
+  const [caseFilter, setCaseFilter] = useState<"all" | "pending" | "civil" | "disposed">("all");
+  const [showAllCases, setShowAllCases] = useState(false);
+
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentOwnerName.trim()) {
@@ -150,6 +154,8 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
     setSearchResult(null);
     setUploadedDocs([]);
     setAdvocateOrderSuccess(false);
+    setCaseFilter("all");
+    setShowAllCases(false);
 
     try {
       const payload = {
@@ -452,238 +458,269 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
         </div>
       </form>
 
-      {/* ── Search Results Presentation ── */}
-      {searchResult && (
-        <div className="space-y-5 animate-fadeIn">
-          {/* Risk Verdict Banner */}
-          <div
-            className={cn(
-              "rounded-2xl p-5 border shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4",
-              searchResult.risk_category === "records_found"
-                ? "bg-[#ECFDF5] border-emerald-300 text-emerald-950"
-                : searchResult.risk_category === "further_verification_required"
-                ? "bg-[#FFF8EE] border-amber-300 text-amber-950"
-                : searchResult.risk_category === "source_unavailable"
-                ? "bg-[#FFF0EE] border-red-300 text-red-950"
-                : "bg-slate-50 border-slate-300 text-slate-900"
-            )}
-          >
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-black uppercase tracking-wider bg-white/90 border">
-                  {searchResult.risk_category === "records_found"
-                    ? "🟢 प्राथमिक तपासणी पूर्ण (Records Checked)"
-                    : searchResult.risk_category === "further_verification_required"
-                    ? "🟡 पुढील पडताळणी आवश्यक (Verification Needed)"
-                    : searchResult.risk_category === "source_unavailable"
-                    ? "🟡 अधिकृत पोर्टल पडताळणी आवश्यक"
-                    : "⚪ कोणतीही नोंद आढळली नाही"}
-                </span>
-                <span className="text-xs font-black">जोखीम निर्देशांक: {searchResult.risk_score}/100</span>
-              </div>
-              <p className="text-xs sm:text-sm font-bold leading-relaxed">{searchResult.summary_verdict}</p>
-            </div>
+      {/* ── Search Results Presentation (Clean & Simple) ── */}
+      {searchResult && (() => {
+        const allCases: any[] = searchResult.court_cases || [];
+        const isPendingCase = (c: any) => String(c.status || "").toUpperCase().includes("PEND");
+        const isDisposedCase = (c: any) => String(c.status || "").toUpperCase().includes("DISPOS");
+        const isCivilCase = (c: any) =>
+          Boolean(c.is_civil_property_type) ||
+          ["cs", "rcs", "scs", "ea", "arb", "cmappl", "civil", "execution", "arbitration"].some((k) =>
+            String(c.case_type || "").toLowerCase().includes(k)
+          );
 
-            <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto">
+        const pendingCount = allCases.filter(isPendingCase).length;
+        const disposedCount = allCases.filter(isDisposedCase).length;
+        const civilCount = allCases.filter(isCivilCase).length;
+
+        const filteredCases = allCases.filter((c) => {
+          if (caseFilter === "pending") return isPendingCase(c);
+          if (caseFilter === "disposed") return isDisposedCase(c);
+          if (caseFilter === "civil") return isCivilCase(c);
+          return true;
+        });
+
+        const visibleCases = showAllCases ? filteredCases : filteredCases.slice(0, 5);
+
+        const formatCaseLabel = (c: any) => {
+          const raw = String(c.case_type || "Court Case").trim();
+          const map: Record<string, string> = {
+            CS: "Civil Suit (दिवाणी दावा)",
+            RCS: "Regular Civil Suit (दिवाणी दावा)",
+            SCS: "Special Civil Suit (विशेष दिवाणी दावा)",
+            EA: "Execution Case (अंमलबजावणी)",
+            Arb: "Arbitration Case (लवाद)",
+            CMAppl: "Civil Misc. Application",
+            CC: "Criminal / Cheque Case (फौजदारी)",
+            CRL_MA: "Criminal Application",
+            CR_REV: "Criminal Revision",
+          };
+          return map[raw] || raw;
+        };
+
+        return (
+        <div className="space-y-4 animate-fadeIn">
+          {/* 1. Clean At-a-Glance Summary Card */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#059669]" />
+                  <span>
+                    {searchResult.risk_category === "records_found"
+                      ? "प्राथमिक तपासणी पूर्ण"
+                      : "पुढील पडताळणी आवश्यक"}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm font-bold text-gray-800 leading-snug">
+                  {currentOwnerName} &bull; {district}
+                  {surveyNumber ? ` • सर्व्हे ${surveyNumber}` : gatNumber ? ` • गट ${gatNumber}` : ctsNumber ? ` • CTS ${ctsNumber}` : ""}
+                </p>
+              </div>
+
               <button
                 type="button"
                 disabled={isOpeningReport}
                 onClick={handleDownloadReport}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white rounded-xl text-xs font-bold shadow-sm border border-white/20 cursor-pointer disabled:opacity-60 touch-manipulation"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer disabled:opacity-60 touch-manipulation shrink-0"
               >
                 <Download className="w-3.5 h-3.5 text-[#6EE7B7]" />
                 <span>{isOpeningReport ? "अहवाल उघडत आहे..." : "PDF अहवाल डाउनलोड करा"}</span>
               </button>
             </div>
-          </div>
 
-          {/* Official Maharashtra Government Verification Portals (Direct Links) */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
-                  <ExternalLink className="w-4 h-4 text-[#059669]" />
-                  अधिकृत महाराष्ट्र शासन पोर्टल्सवर थेट तपासणी (Official Government Portals)
-                </h3>
-                {hasLiveSourceUnavailable && (
-                  <p className="text-[11px] text-gray-500 mt-0.5">
-                    थेट शासकीय पोर्टलवर जाऊन मूळ ७/१२, सूची २ किंवा कोर्ट केस तपासा आणि खाली अपलोड करा:
-                  </p>
-                )}
+            {/* 3 Clean Summary Counters */}
+            <div className="grid grid-cols-3 gap-2.5 pt-1">
+              <div className={cn(
+                "p-3 rounded-xl border text-center",
+                pendingCount > 0 ? "bg-amber-50/70 border-amber-200" : "bg-emerald-50/60 border-emerald-200"
+              )}>
+                <div className={cn("text-xl sm:text-2xl font-black leading-none", pendingCount > 0 ? "text-amber-700" : "text-emerald-700")}>
+                  {pendingCount}
+                </div>
+                <div className="text-[11px] font-bold text-gray-600 mt-1">चालू खटले (Pending)</div>
               </div>
-              {propertySummaryString && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigator.clipboard.writeText(propertySummaryString);
-                    toast.success("मालमत्ता तपशील कॉपी केला! सरकारी पोर्टलवर पेस्ट करा.");
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold cursor-pointer"
-                >
-                  <Copy className="w-3 h-3" />
-                  <span>तपशील कॉपी करा</span>
-                </button>
-              )}
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {OFFICIAL_GOV_PORTALS.map((portal) => (
-                <a
-                  key={portal.name}
-                  href={portal.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-3 rounded-xl border border-gray-200 bg-gray-50/70 hover:bg-[#ECFDF5] hover:border-[#059669]/50 transition flex flex-col justify-between gap-1.5 group"
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[#013B36]">
-                      {portal.badge}
-                    </span>
-                    <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#059669]" />
-                  </div>
-                  <div className="text-xs font-extrabold text-gray-900 group-hover:text-[#013B36]">
-                    {portal.name}
-                  </div>
-                  <div className="text-[11px] text-gray-600 leading-snug">{portal.desc}</div>
-                </a>
-              ))}
+              <div className="p-3 rounded-xl border border-gray-200 bg-gray-50/70 text-center">
+                <div className="text-xl sm:text-2xl font-black text-gray-800 leading-none">{disposedCount}</div>
+                <div className="text-[11px] font-bold text-gray-600 mt-1">निकाली (Disposed)</div>
+              </div>
+              <div className="p-3 rounded-xl border border-gray-200 bg-gray-50/70 text-center">
+                <div className="text-xl sm:text-2xl font-black text-[#013B36] leading-none">
+                  {searchResult.risk_score}<span className="text-xs font-bold text-gray-400">/100</span>
+                </div>
+                <div className="text-[11px] font-bold text-gray-600 mt-1">जोखीम (Risk)</div>
+              </div>
             </div>
           </div>
 
-          {/* Required Documents Checklist & Recommended Next Steps */}
-          {(searchResult.missing_documents?.length > 0 || searchResult.recommended_next_steps?.length > 0) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {searchResult.missing_documents?.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-2.5">
-                  <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
-                    <ClipboardList className="w-4 h-4 text-[#059669]" />
-                    खरेदीपूर्वी तपासायची आवश्यक कागदपत्रे
-                  </h3>
-                  <ul className="space-y-1.5 text-xs text-gray-700">
-                    {searchResult.missing_documents.map((doc: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] mt-0.5 flex-shrink-0" />
-                        <span>{doc}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {searchResult.recommended_next_steps?.length > 0 && (
-                <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-2.5">
-                  <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#059669]" />
-                    पुढील सुरक्षित कायदेशीर पावले
-                  </h3>
-                  <ol className="space-y-1.5 text-xs text-gray-700 list-decimal list-inside">
-                    {searchResult.recommended_next_steps.map((step: string, idx: number) => (
-                      <li key={idx} className="leading-relaxed">
-                        {step}
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Discrepancies Alert Box */}
+          {/* Discrepancies Alert Box (Only shown if actual issues exist) */}
           {searchResult.discrepancies?.length > 0 && (
-            <div className="bg-white rounded-2xl border border-red-200 p-5 shadow-sm space-y-3">
+            <div className="bg-white rounded-2xl border border-red-200 p-4 sm:p-5 shadow-sm space-y-2.5">
               <h3 className="text-xs font-black uppercase text-red-800 tracking-wider flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-red-600" />
-                महत्त्वाच्या तफावती व कायदेशीर धोके (Identified Inconsistencies & Risks)
+                महत्त्वाच्या तफावती (Alerts)
               </h3>
               <div className="space-y-2">
                 {searchResult.discrepancies.map((d: any, idx: number) => (
-                  <div key={idx} className="p-3 bg-red-50/50 border-l-4 border-red-500 rounded-r-lg space-y-0.5">
+                  <div key={idx} className="p-3 bg-red-50/60 border-l-4 border-red-500 rounded-r-lg">
                     <div className="flex items-center justify-between gap-2">
                       <strong className="text-xs font-bold text-gray-900">{d.title}</strong>
-                      <span className="text-[10px] font-black px-1.5 py-0.5 bg-red-100 text-red-700 rounded flex-shrink-0">
+                      <span className="text-[10px] font-black px-1.5 py-0.5 bg-red-100 text-red-700 rounded shrink-0">
                         {d.severity}
                       </span>
                     </div>
-                    <p className="text-xs text-gray-600">{d.detail}</p>
+                    <p className="text-xs text-gray-600 mt-0.5">{d.detail}</p>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Court Litigation Match Card */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
-                <Scale className="w-4 h-4 text-[#059669]" />
-                न्यायालयीन खटले व वाद (eCourts India)
-              </h3>
-              <span className="text-xs text-gray-500 font-medium">
-                {searchResult.court_cases?.length || 0} खटले आढळले
-              </span>
+          {/* 2. Clean, Scannable Court Cases Card */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs sm:text-sm font-black text-gray-900 flex items-center gap-2">
+                  <Scale className="w-4 h-4 text-[#059669]" />
+                  <span>न्यायालयीन खटले (eCourts India)</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
+                    {allCases.length}
+                  </span>
+                </h3>
+                {allCases.length > 0 && (
+                  <p className="text-[11px] text-gray-500 mt-0.5">
+                    नावाशी जुळणारे महाराष्ट्रातील खटले खालीलप्रमाणे आहेत. अचूक व्यक्ती व सर्व्हे क्र. पडताळून पहा.
+                  </p>
+                )}
+              </div>
             </div>
 
-            {searchResult.court_cases?.length > 0 ? (
-              <div className="space-y-3">
-                {searchResult.court_cases.map((cc: any, idx: number) => (
-                  <div key={idx} className="p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-2">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
-                      <div>
-                        <span className="text-xs font-black text-gray-900">{cc.case_type}</span>
-                        <span className="text-xs text-gray-500"> (केस क्र: {cc.case_number})</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={cn(
-                            "px-2 py-0.5 rounded text-[10px] font-black uppercase",
-                            cc.relevance_tier === "HIGH"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-amber-100 text-amber-800"
-                          )}
-                        >
-                          मालमत्ता संबंध: {cc.relevance_tier}
-                        </span>
-                        <span className="text-xs font-bold text-gray-700">स्थिती: {cc.status}</span>
-                      </div>
-                    </div>
-                    <div className="text-xs text-gray-600">
-                      <strong>कोर्ट:</strong> {cc.court_name} | <strong>CNR:</strong> {cc.cnr_number}
-                    </div>
-                    <div className="text-xs text-gray-700">
-                      <strong>वादी:</strong> {cc.petitioner} &bull; <strong>प्रतिवादी:</strong> {cc.respondent}
-                    </div>
-                    <div className="p-2 bg-white rounded border border-gray-200 text-[11px] text-gray-500 italic">
-                      💡 {cc.relevance_reason}
-                    </div>
-                  </div>
+            {/* Filter Pills */}
+            {allCases.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: "all", label: `सर्व (${allCases.length})` },
+                  { id: "pending", label: `चालू / Pending (${pendingCount})` },
+                  { id: "civil", label: `दिवाणी / मालमत्ता (${civilCount})` },
+                  { id: "disposed", label: `निकाली / Disposed (${disposedCount})` },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setCaseFilter(tab.id as any);
+                      setShowAllCases(false);
+                    }}
+                    className={cn(
+                      "px-3 py-1.5 rounded-full text-[11px] font-bold border transition cursor-pointer touch-manipulation",
+                      caseFilter === tab.id
+                        ? "bg-[#013B36] text-white border-[#013B36]"
+                        : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                    )}
+                  >
+                    {tab.label}
+                  </button>
                 ))}
               </div>
+            )}
+
+            {visibleCases.length > 0 ? (
+              <div className="divide-y divide-gray-100 border border-gray-200 rounded-xl overflow-hidden">
+                {visibleCases.map((cc: any, idx: number) => {
+                  const pending = isPendingCase(cc);
+                  return (
+                    <div key={cc.cnr_number || idx} className="p-3.5 bg-white hover:bg-gray-50/70 transition space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                          <span className="text-xs font-extrabold text-gray-900">
+                            {formatCaseLabel(cc)}
+                          </span>
+                          {cc.case_number && (
+                            <span className="text-[11px] font-semibold text-gray-500">
+                              &bull; क्र. {cc.case_number}
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0",
+                            pending
+                              ? "bg-amber-100 text-amber-800"
+                              : "bg-emerald-100 text-emerald-800"
+                          )}
+                        >
+                          {pending ? "चालू (Pending)" : "निकाली (Disposed)"}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-500">
+                        <span className="truncate">{cc.court_name}</span>
+                        {cc.cnr_number && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(cc.cnr_number);
+                              toast.success(`CNR ${cc.cnr_number} कॉपी केला!`);
+                            }}
+                            className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-gray-600 bg-gray-100 hover:bg-gray-200 px-2 py-0.5 rounded cursor-pointer shrink-0"
+                            title="Copy CNR Number"
+                          >
+                            <span>CNR: {cc.cnr_number}</span>
+                            <Copy className="w-2.5 h-2.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="text-[11px] text-gray-700 leading-relaxed line-clamp-2">
+                        <span className="font-bold text-gray-900">{cc.petitioner || "—"}</span>
+                        <span className="text-gray-400 mx-1.5 font-bold">vs</span>
+                        <span>{cc.respondent || "—"}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
-              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#059669] flex-shrink-0 mt-0.5" />
+              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#059669] shrink-0" />
                 <span>
-                  {searchResult.source_status?.ecourts === "unavailable"
-                    ? "थेट eCourts API जोडलेला नसल्यामुळे वरील अधिकृत eCourts India लिंकवर पक्षकाराचे नाव टाकून खटले तपासा."
-                    : "तपासलेल्या जिल्हा व उच्च न्यायालयांच्या नोंदीत या पक्षकाराविरुद्ध कोणताही प्रतिकूल खटला आढळला नाही."}
+                  {allCases.length > 0
+                    ? "या फिल्टरमध्ये कोणतेही खटले नाहीत."
+                    : searchResult.source_status?.ecourts === "unavailable"
+                    ? "थेट eCourts API जोडलेला नाही — खालील अधिकृत eCourts पोर्टल लिंक वापरा."
+                    : "तपासलेल्या नोंदीत या नावाविरुद्ध कोणताही खटला आढळला नाही."}
                 </span>
               </div>
             )}
+
+            {/* Show More / Less Toggle */}
+            {filteredCases.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllCases(!showAllCases)}
+                className="w-full py-2 text-xs font-bold text-[#013B36] bg-[#ECFDF5]/70 hover:bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl transition cursor-pointer touch-manipulation"
+              >
+                {showAllCases
+                  ? "कमी दाखवा (Show less)"
+                  : `सर्व ${filteredCases.length} खटले पहा (Show all ${filteredCases.length})`}
+              </button>
+            )}
           </div>
 
-          {/* Maharashtra Land Records (7/12) */}
+          {/* Maharashtra Land Records (7/12) — shown only when live 7/12 data is available */}
           {searchResult.land_records?.satbara_7_12 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3">
-              <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
+            <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm space-y-3">
+              <h3 className="text-xs sm:text-sm font-black text-gray-900 flex items-center gap-2">
                 <FileText className="w-4 h-4 text-[#059669]" />
-                महाभूमी अधिकृत ७/१२ उतारा नोंदी (MahaBhumi 7/12 Satbara)
+                महाभूमी ७/१२ उतारा (MahaBhumi 7/12)
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-gray-50 rounded-xl text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 bg-gray-50 rounded-xl text-xs">
                 <div>
                   <span className="text-[10px] text-gray-500 block">गट / सर्व्हे क्र.</span>
                   <strong className="text-gray-900">{searchResult.land_records.satbara_7_12.survey_gat_number}</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-gray-500 block">एकूण क्षेत्र (हेक्टर)</span>
+                  <span className="text-[10px] text-gray-500 block">एकूण क्षेत्र</span>
                   <strong className="text-gray-900">{searchResult.land_records.satbara_7_12.total_area_hectares} हे.</strong>
                 </div>
                 <div>
@@ -691,32 +728,70 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
                   <strong className="text-gray-900">{searchResult.land_records.satbara_7_12.pot_kharaba} हे.</strong>
                 </div>
                 <div>
-                  <span className="text-[10px] text-gray-500 block">बँक बोजा नोंद</span>
+                  <span className="text-[10px] text-gray-500 block">बँक बोजा</span>
                   <strong className={searchResult.land_records.satbara_7_12.has_bank_charge_flag ? "text-red-600" : "text-emerald-600"}>
-                    {searchResult.land_records.satbara_7_12.has_bank_charge_flag ? "होय (बोजा आढळला)" : "नाही (निरंक)"}
+                    {searchResult.land_records.satbara_7_12.has_bank_charge_flag ? "बोजा आढळला" : "नाही (निरंक)"}
                   </strong>
                 </div>
               </div>
-              <div className="text-xs text-gray-700 pt-1">
-                <strong>नोंदणीकृत खातेदार (Owners):</strong>{" "}
+              <div className="text-xs text-gray-700">
+                <strong>खातेदार:</strong>{" "}
                 {searchResult.land_records.satbara_7_12.owners?.join(", ") || "माहिती उपलब्ध नाही"}
               </div>
             </div>
           )}
 
-          {/* Document Upload & OCR Matching */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm space-y-3.5">
-            <h3 className="text-xs font-black uppercase text-gray-800 tracking-wider flex items-center gap-2">
-              <Upload className="w-4 h-4 text-[#059669]" />
-              कागदपत्रे अपलोड व OCR पडताळणी (Upload 7/12, Sale Deed or Index II)
-            </h3>
-            <p className="text-xs text-gray-500">
-              खरेदीखत (Sale Deed), ७/१२ उतारा, इंडेक्स २ (Index II) किंवा फेरफार प्रत अपलोड करा. सिस्टीम त्यातील सर्व्हे क्रमांक व मालकांची नावे ताडून पाहील.
-            </p>
-            <div className="flex flex-wrap items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-xl border border-gray-300 transition touch-manipulation">
+          {/* 3. Compact Official Maharashtra Portals Bar */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-xs font-black text-gray-800 flex items-center gap-1.5">
+                <ExternalLink className="w-3.5 h-3.5 text-[#059669]" />
+                <span>मूळ ७/१२ व सूची २ तपासण्यासाठी सरकारी लिंक्स</span>
+              </h3>
+              {propertySummaryString && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(propertySummaryString);
+                    toast.success("मालमत्ता तपशील कॉपी केला!");
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 text-[11px] font-bold cursor-pointer"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>तपशील कॉपी करा</span>
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {OFFICIAL_GOV_PORTALS.map((portal) => (
+                <a
+                  key={portal.name}
+                  href={portal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-gray-50 hover:bg-[#ECFDF5] hover:border-[#059669]/50 text-xs font-bold text-gray-800 hover:text-[#013B36] transition"
+                >
+                  <span>{portal.badge}</span>
+                  <ExternalLink className="w-3 h-3 text-gray-400" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Compact 2-Column Row: Upload OCR + Advocate Title Opinion */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Document Upload & OCR Matching */}
+            <div className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm space-y-3">
+              <h3 className="text-xs sm:text-sm font-black text-gray-900 flex items-center gap-2">
+                <Upload className="w-4 h-4 text-[#059669]" />
+                <span>कागदपत्र OCR पडताळणी</span>
+              </h3>
+              <p className="text-[11px] text-gray-500 leading-relaxed">
+                ७/१२ उतारा, खरेदीखत किंवा सूची २ (PDF / Image) अपलोड करून सर्व्हे क्र. व मालकाचे नाव ताडून पहा.
+              </p>
+              <label className="cursor-pointer inline-flex items-center justify-center gap-2 w-full sm:w-auto px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold rounded-xl border border-gray-300 transition touch-manipulation">
                 <Upload className="w-3.5 h-3.5 text-gray-600" />
-                <span>कागदपत्र निवडा (PDF / Image)</span>
+                <span>{isUploading ? "तपासणी सुरू आहे..." : "कागदपत्र निवडा (PDF / Image)"}</span>
                 <input
                   type="file"
                   accept="application/pdf,image/*"
@@ -725,102 +800,80 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
                   className="hidden"
                 />
               </label>
-              {isUploading && <span className="text-xs text-[#059669] font-bold">अपलोड व OCR प्रक्रिया सुरू आहे...</span>}
-            </div>
 
-            {uploadedDocs.length > 0 && (
-              <div className="space-y-2 pt-1">
-                {uploadedDocs.map((doc, idx) => (
-                  <div key={idx} className="p-3 bg-gray-50 rounded-xl border border-gray-200 text-xs space-y-1.5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-gray-900">{doc.filename}</span>
-                      <span className="text-[11px] text-gray-500">
-                        OCR शब्द: {doc.metadata?.ocr_word_count || 0}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2 text-[11px]">
-                      <span
-                        className={cn(
-                          "px-2 py-0.5 rounded-full font-bold",
-                          doc.metadata?.owner_name_matched
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-amber-100 text-amber-800"
-                        )}
-                      >
-                        {doc.metadata?.owner_name_matched ? "✓ मालकाचे नाव जुळले" : "⚠ मालकाचे नाव थेट आढळले नाही"}
-                      </span>
-                      <span
-                        className={cn(
-                          "px-2 py-0.5 rounded-full font-bold",
-                          doc.metadata?.identifier_matched
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-amber-100 text-amber-800"
-                        )}
-                      >
-                        {doc.metadata?.identifier_matched ? "✓ सर्व्हे / गट क्र. जुळला" : "⚠ क्रमांक थेट आढळला नाही"}
-                      </span>
-                      {doc.metadata?.identified_survey_numbers?.length > 0 && (
-                        <span className="text-gray-600">
-                          आढळलेले क्र.: <strong>{doc.metadata.identified_survey_numbers.join(", ")}</strong>
+              {uploadedDocs.length > 0 && (
+                <div className="space-y-2 pt-1">
+                  {uploadedDocs.map((doc, idx) => (
+                    <div key={idx} className="p-2.5 bg-gray-50 rounded-xl border border-gray-200 text-[11px] space-y-1">
+                      <div className="font-bold text-gray-900 truncate">{doc.filename}</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 rounded-full font-bold",
+                            doc.metadata?.owner_name_matched
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          )}
+                        >
+                          {doc.metadata?.owner_name_matched ? "✓ नाव जुळले" : "⚠ नाव आढळले नाही"}
                         </span>
-                      )}
+                        <span
+                          className={cn(
+                            "px-2 py-0.5 rounded-full font-bold",
+                            doc.metadata?.identifier_matched
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-amber-100 text-amber-800"
+                          )}
+                        >
+                          {doc.metadata?.identifier_matched ? "✓ सर्व्हे/गट क्र. जुळला" : "⚠ क्र. आढळला नाही"}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Advocate Verification Request Card */}
-          <div className="bg-gradient-to-r from-[#ECFDF5]/60 via-white to-[#ECFDF5]/40 rounded-2xl border border-[#A7F3D0] p-5 shadow-sm space-y-3.5">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-[#013B36] text-[#6EE7B7] rounded-xl shadow-xs flex-shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-sm font-black text-[#013B36]">
-                  वकिलांमार्फत प्रत्यक्ष टायटल शोध व कायदेशीर सल्ला (Advocate Title Opinion)
-                </h3>
-                <p className="text-xs text-gray-600">
-                  ३० वर्षांची मूळ खरेदीखते, कोर्ट केसेस व प्रत्यक्ष मालकी हक्काची खात्री करून अधिकृत कायदेशीर टायटल रिपोर्ट मिळवा.
-                </p>
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
-            {!advocateOrderSuccess ? (
-              <div className="space-y-3 pt-1">
-                <textarea
-                  value={lawyerNotes}
-                  onChange={(e) => setLawyerNotes(e.target.value)}
-                  placeholder="आपली काही विशेष विचारणा असल्यास येथे लिहा (उदा. सदर जमिनीवर बँकेचे कर्ज आहे का, वारसा हक्काचा वाद आहे का)..."
-                  className="w-full p-3 bg-white border border-gray-300 rounded-xl text-base sm:text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/30"
-                  rows={2}
-                />
-                <button
-                  type="button"
-                  onClick={handleRequestLawyer}
-                  disabled={isRequestingLawyer}
-                  className="w-full sm:w-auto px-6 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
-                >
-                  {isRequestingLawyer ? (
-                    <span>नोंदणी सुरू आहे...</span>
-                  ) : (
-                    <>
-                      <FileCheck className="w-4 h-4 text-[#6EE7B7]" />
-                      <span>वकिलांची पडताळणी बुक करा (Book Advocate Verification)</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            ) : (
-              <div className="p-3 bg-white rounded-xl border border-emerald-300 text-xs text-emerald-800 font-bold flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-                <span>आपली विनंती नोंदवण्यात आली आहे. आमचे तज्ज्ञ वकील आपल्याशी लवकरच संपर्क साधतील.</span>
-              </div>
-            )}
+            {/* Advocate Verification Request Card */}
+            <div className="bg-gradient-to-br from-[#ECFDF5]/70 to-white rounded-2xl border border-[#A7F3D0] p-4 shadow-sm space-y-3">
+              <h3 className="text-xs sm:text-sm font-black text-[#013B36] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#059669]" />
+                <span>वकिलांचा अधिकृत टायटल रिपोर्ट</span>
+              </h3>
+              <p className="text-[11px] text-gray-600 leading-relaxed">
+                ३० वर्षांची मूळ खरेदीखते, कोर्ट केसेस व मालकी हक्काची खात्री करण्यासाठी तज्ज्ञ वकिलांची पडताळणी बुक करा.
+              </p>
+
+              {!advocateOrderSuccess ? (
+                <div className="space-y-2.5">
+                  <textarea
+                    value={lawyerNotes}
+                    onChange={(e) => setLawyerNotes(e.target.value)}
+                    placeholder="काही विशेष शंका असल्यास लिहा (ऐच्छिक)..."
+                    className="w-full p-2.5 bg-white border border-gray-200 rounded-xl text-base sm:text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/30"
+                    rows={2}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRequestLawyer}
+                    disabled={isRequestingLawyer}
+                    className="w-full px-4 py-2.5 bg-[#013B36] hover:bg-[#024E47] text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 touch-manipulation"
+                  >
+                    <FileCheck className="w-4 h-4 text-[#6EE7B7]" />
+                    <span>{isRequestingLawyer ? "नोंदणी सुरू आहे..." : "वकिलांची पडताळणी बुक करा"}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3 bg-white rounded-xl border border-emerald-300 text-xs text-emerald-800 font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>विनंती नोंदवण्यात आली आहे. आमचे वकील लवकरच संपर्क साधतील.</span>
+                </div>
+              )}
+            </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

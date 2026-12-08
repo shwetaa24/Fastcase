@@ -21,7 +21,7 @@ from app.core.config import settings
 
 logger = logging.getLogger("ecourts_adapter")
 
-# Civil disputes that are directly relevant to property titles
+# Civil disputes that are directly relevant to property titles (full names + eCourts short codes)
 PROPERTY_CIVIL_CASE_TYPES = [
     "Special Civil Suit",
     "Regular Civil Suit",
@@ -36,6 +36,30 @@ PROPERTY_CIVIL_CASE_TYPES = [
     "Succession Petition",
     "Arbitration Petition",
 ]
+
+PROPERTY_CIVIL_SHORT_CODES = {
+    "cs", "rcs", "scs", "spl.c.s", "r.c.s", "s.c.s", "ea", "darkhast",
+    "arb", "cmappl", "rca", "mca", "lar", "civil", "reg.civil", "spl.civil",
+}
+
+CASE_TYPE_READABLE_MAP = {
+    "cs": "Civil Suit",
+    "rcs": "Regular Civil Suit",
+    "scs": "Special Civil Suit",
+    "ea": "Execution Application",
+    "arb": "Arbitration Case",
+    "cmappl": "Civil Misc. Application",
+    "rca": "Regular Civil Appeal",
+    "mca": "Misc. Civil Appeal",
+    "cc": "Criminal / Cheque Case",
+    "crl_ma": "Criminal Misc. Application",
+    "cr_rev": "Criminal Revision",
+    "cri_ma": "Criminal Misc. Application",
+    "ba": "Bail Application",
+    "aba": "Anticipatory Bail",
+    "macp": "Motor Accident Claim",
+    "lar": "Land Acquisition Reference",
+}
 
 
 class ECourtsIndiaAdapter(BasePropertyProvider):
@@ -207,8 +231,13 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
                         normalized["relevance_reason"] = relevance["reason"]
                         scored_cases.append(normalized)
 
-                    # Sort highest risk / relevance first
-                    scored_cases.sort(key=lambda x: x["relevance_score"], reverse=True)
+                    # Sort Pending + higher relevance cases first so active risks appear at top
+                    scored_cases.sort(
+                        key=lambda x: (
+                            0 if str(x.get("status", "")).upper() == "PENDING" else 1,
+                            -int(x.get("relevance_score", 0)),
+                        )
+                    )
 
                     return {
                         "metadata": self.get_source_metadata("available" if scored_cases else "no_record"),
@@ -252,12 +281,19 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
         respondent = _join_parties(
             raw.get("respondents") or raw.get("respondent") or raw.get("defendant") or ""
         )
-        case_type = raw.get("case_type") or raw.get("caseType") or raw.get("type") or "Civil Suit"
+        case_type = str(raw.get("case_type") or raw.get("caseType") or raw.get("type") or "Civil Suit").strip()
+        ct_lower = case_type.lower()
+        readable_type = CASE_TYPE_READABLE_MAP.get(ct_lower, case_type)
+        is_civil_prop = (
+            ct_lower in PROPERTY_CIVIL_SHORT_CODES
+            or any(pt.lower() in ct_lower for pt in PROPERTY_CIVIL_CASE_TYPES)
+        )
 
         return {
             "cnr_number": raw.get("cnr") or raw.get("cnrNumber") or raw.get("cnr_number", ""),
             "case_number": raw.get("case_number") or raw.get("caseNumber") or raw.get("registrationNumber", ""),
-            "case_type": case_type,
+            "case_type": readable_type,
+            "case_type_code": case_type,
             "filing_year": raw.get("year") or raw.get("filingYear") or raw.get("filing_year", ""),
             "court_name": raw.get("court_name") or raw.get("courtName") or raw.get("court", "District Court"),
             "district": raw.get("district") or raw.get("districtName", ""),
@@ -266,9 +302,9 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
             "respondent": respondent,
             "status": raw.get("caseStatus") or raw.get("status") or raw.get("case_status", "Pending"),
             "next_hearing_date": raw.get("nextHearingDate") or raw.get("next_hearing_date") or raw.get("nextDate", None),
-            "stage": raw.get("stage") or raw.get("caseStage", "Arguments / Evidence"),
+            "stage": raw.get("stage") or raw.get("caseStage", ""),
             "orders": raw.get("orders", []),
-            "is_civil_property_type": any(pt.lower() in str(case_type).lower() for pt in PROPERTY_CIVIL_CASE_TYPES),
+            "is_civil_property_type": is_civil_prop,
         }
 
     def _calculate_property_relevance(
