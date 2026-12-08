@@ -256,7 +256,12 @@ export default function SettingsPage() {
                     {settings.ecourts_api_key && settings.landeed_api_key ? (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        Gateways Active
+                        All Gateways Active
+                      </span>
+                    ) : settings.ecourts_api_key ? (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                        eCourts Live (Free Trial / Active)
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
@@ -285,7 +290,7 @@ export default function SettingsPage() {
                         type="password" 
                         value={settings.ecourts_api_key || ''}
                         onChange={(e) => handleChange("ecourts_api_key", e.target.value)}
-                        placeholder="Bearer api_key_..."
+                        placeholder="eci_live_..."
                         className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono"
                       />
                     </div>
@@ -293,7 +298,7 @@ export default function SettingsPage() {
                       <label className="block text-[11px] font-bold uppercase text-gray-600 mb-1">API Base URL</label>
                       <input 
                         type="text" 
-                        value={settings.ecourts_base_url || 'https://ecourtsindia.com/api'}
+                        value={settings.ecourts_base_url || 'https://webapi.ecourtsindia.com/api'}
                         onChange={(e) => handleChange("ecourts_base_url", e.target.value)}
                         className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono"
                       />

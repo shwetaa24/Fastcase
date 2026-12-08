@@ -46,20 +46,32 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
 
     def _get_credentials(self) -> tuple[str, Optional[str]]:
         """Retrieve API credentials from SuperAdmin SystemSetting table, falling back to env."""
-        base_url = "https://ecourtsindia.com/api"
+        base_url = "https://webapi.ecourtsindia.com/api"
         api_key = getattr(settings, "ECOURTS_API_KEY", None)
 
         if self.db:
             try:
                 setting_url = self.db.query(SystemSetting).filter(SystemSetting.key == "ecourts_base_url").first()
-                if setting_url and setting_url.value:
-                    base_url = setting_url.value.strip()
+                if setting_url and setting_url.value and setting_url.value.strip():
+                    raw_url = setting_url.value.strip().rstrip("/")
+                    # Auto-upgrade legacy default host to eCourtsIndia live API host
+                    if raw_url in ("https://ecourtsindia.com/api", "https://www.ecourtsindia.com/api"):
+                        base_url = "https://webapi.ecourtsindia.com/api"
+                    else:
+                        base_url = raw_url
 
                 setting_key = self.db.query(SystemSetting).filter(SystemSetting.key == "ecourts_api_key").first()
                 if setting_key and setting_key.value:
-                    api_key = setting_key.value.strip()
+                    val = setting_key.value.strip()
+                    if val and not val.startswith("********"):
+                        api_key = val
             except Exception as e:
                 logger.warning(f"Could not read eCourts settings from DB: {e}")
+
+        if api_key:
+            api_key = api_key.strip()
+            if api_key.lower().startswith("bearer "):
+                api_key = api_key[7:].strip()
 
         return base_url, api_key
 
@@ -91,7 +103,8 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
                 response = await client.get(url, headers=headers)
                 if response.status_code == 200:
                     self.circuit_breaker.record_success()
-                    data = response.json()
+                    body = response.json()
+                    data = body.get("data", body) if isinstance(body, dict) else {}
                     return {
                         "metadata": self.get_source_metadata("available"),
                         "case": self._normalize_case_data(data)
@@ -145,30 +158,47 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
-            "Content-Type": "application/json",
             "Accept": "application/json",
             "User-Agent": "FastCase-LegalCheck/2.0",
         }
 
-        payload = {
-            "name": party_name.strip(),
-            "state": state,
-            "district": district or "",
-            "caseStatus": "both",  # pending and disposed
+        # eCourtsIndia Partner API v2: GET /api/partner/v2/search
+        query_params: Dict[str, Any] = {
+            "litigants": party_name.strip(),
+            "stateCodes": state or "MH",
+            "pageSize": 15,
         }
-        if year:
-            payload["year"] = year
+        if district and district.strip():
+            query_params["query"] = district.strip()
 
-        url = f"{self.base_url.rstrip('/')}/partner/search/party"
+        base = self.base_url.rstrip("/")
+        if not base.endswith("/api"):
+            base = f"{base}/api"
+        url = f"{base}/partner/v2/search"
 
         async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
             try:
-                response = await client.post(url, json=payload, headers=headers)
+                response = await client.get(url, params=query_params, headers=headers)
                 if response.status_code == 200:
                     self.circuit_breaker.record_success()
-                    raw_cases = response.json().get("cases", [])
+                    body = response.json()
+                    data_node = body.get("data", body) if isinstance(body, dict) else body
+                    if isinstance(data_node, dict):
+                        raw_cases = (
+                            data_node.get("results")
+                            or data_node.get("cases")
+                            or data_node.get("items")
+                            or []
+                        )
+                    elif isinstance(data_node, list):
+                        raw_cases = data_node
+                    else:
+                        raw_cases = []
+
                     scored_cases = []
                     for c in raw_cases:
+                        if not isinstance(c, dict):
+                            continue
                         normalized = self._normalize_case_data(c)
                         # Disambiguate party vs property relevance
                         relevance = self._calculate_property_relevance(normalized, party_name, property_identifiers)
@@ -210,22 +240,35 @@ class ECourtsIndiaAdapter(BasePropertyProvider):
                 }
 
     def _normalize_case_data(self, raw: Dict[str, Any]) -> Dict[str, Any]:
-        """Convert provider response into unified FastCase case structure."""
+        """Convert eCourtsIndia v2 / partner response into unified FastCase case structure."""
+        def _join_parties(val: Any) -> str:
+            if isinstance(val, list):
+                return ", ".join(str(x).strip() for x in val if x)
+            return str(val or "").strip()
+
+        petitioner = _join_parties(
+            raw.get("petitioners") or raw.get("petitioner") or raw.get("plaintiff") or ""
+        )
+        respondent = _join_parties(
+            raw.get("respondents") or raw.get("respondent") or raw.get("defendant") or ""
+        )
+        case_type = raw.get("case_type") or raw.get("caseType") or raw.get("type") or "Civil Suit"
+
         return {
-            "cnr_number": raw.get("cnr") or raw.get("cnr_number", ""),
-            "case_number": raw.get("case_number") or raw.get("caseNumber", ""),
-            "case_type": raw.get("case_type") or raw.get("caseType", "Civil Suit"),
-            "filing_year": raw.get("year") or raw.get("filing_year", ""),
-            "court_name": raw.get("court_name") or raw.get("courtName", "District Court"),
-            "district": raw.get("district", ""),
-            "state": raw.get("state", "Maharashtra"),
-            "petitioner": raw.get("petitioner") or raw.get("plaintiff", ""),
-            "respondent": raw.get("respondent") or raw.get("defendant", ""),
-            "status": raw.get("status") or raw.get("case_status", "Pending"),
-            "next_hearing_date": raw.get("next_hearing_date") or raw.get("nextDate", None),
-            "stage": raw.get("stage", "Arguments / Evidence"),
+            "cnr_number": raw.get("cnr") or raw.get("cnrNumber") or raw.get("cnr_number", ""),
+            "case_number": raw.get("case_number") or raw.get("caseNumber") or raw.get("registrationNumber", ""),
+            "case_type": case_type,
+            "filing_year": raw.get("year") or raw.get("filingYear") or raw.get("filing_year", ""),
+            "court_name": raw.get("court_name") or raw.get("courtName") or raw.get("court", "District Court"),
+            "district": raw.get("district") or raw.get("districtName", ""),
+            "state": raw.get("state") or raw.get("stateName", "Maharashtra"),
+            "petitioner": petitioner,
+            "respondent": respondent,
+            "status": raw.get("caseStatus") or raw.get("status") or raw.get("case_status", "Pending"),
+            "next_hearing_date": raw.get("nextHearingDate") or raw.get("next_hearing_date") or raw.get("nextDate", None),
+            "stage": raw.get("stage") or raw.get("caseStage", "Arguments / Evidence"),
             "orders": raw.get("orders", []),
-            "is_civil_property_type": any(pt.lower() in (raw.get("case_type") or "").lower() for pt in PROPERTY_CIVIL_CASE_TYPES),
+            "is_civil_property_type": any(pt.lower() in str(case_type).lower() for pt in PROPERTY_CIVIL_CASE_TYPES),
         }
 
     def _calculate_property_relevance(
