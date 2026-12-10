@@ -76,7 +76,7 @@ const OFFICIAL_GOV_PORTALS = [
 export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
   // Form State
   const [propertyCategory, setPropertyCategory] = useState("agricultural_land");
-  const [district, setDistrict] = useState("Pune");
+  const [district, setDistrict] = useState("");
   const [taluka, setTaluka] = useState("");
   const [customTaluka, setCustomTaluka] = useState("");
   const [villageCity, setVillageCity] = useState("");
@@ -114,6 +114,10 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!district.trim()) {
+      toast.error("कृपया जिल्हा निवडा.");
+      return;
+    }
     if (!currentOwnerName.trim()) {
       toast.error("कृपया सध्याच्या मालकाचे / विक्रेत्याचे नाव भरा.");
       return;
@@ -322,6 +326,7 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
                 }}
                 className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
               >
+                <option value=""></option>
                 {MAHARASHTRA_DISTRICTS.map((d) => (
                   <option key={d} value={d}>
                     {d}
@@ -341,20 +346,19 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
                 }}
                 className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
               >
-                <option value="">तालुका निवडा (Select Taluka)</option>
+                <option value=""></option>
                 {availableTalukas.map((t) => (
                   <option key={t} value={t}>
                     {t}
                   </option>
                 ))}
-                <option value="__OTHER__">इतर तालुका लिहा (Other)...</option>
+                <option value="__OTHER__">Other</option>
               </select>
               {taluka === "__OTHER__" && (
                 <input
                   type="text"
                   value={customTaluka}
                   onChange={(e) => setCustomTaluka(e.target.value)}
-                  placeholder="तालुक्याचे नाव लिहा..."
                   className="mt-2 w-full px-3 py-2 bg-white border border-[#059669]/50 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20"
                 />
               )}
@@ -369,24 +373,19 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
                 }}
                 className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
               >
-                <option value="">
-                  {taluka && taluka !== "__OTHER__"
-                    ? `${taluka} मधील गाव निवडा (Select Village)`
-                    : `${district} मधील गाव / शहर निवडा`}
-                </option>
+                <option value=""></option>
                 {availableVillages.map((v) => (
                   <option key={v} value={v}>
                     {v}
                   </option>
                 ))}
-                <option value="__OTHER__">इतर गाव / शहर स्वतः लिहा (Other)...</option>
+                <option value="__OTHER__">Other</option>
               </select>
               {villageCity === "__OTHER__" && (
                 <input
                   type="text"
                   value={customVillage}
                   onChange={(e) => setCustomVillage(e.target.value)}
-                  placeholder="गावाचे किंवा शहराचे नाव लिहा..."
                   className="mt-2 w-full px-3 py-2 bg-white border border-[#059669]/50 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20"
                 />
               )}
