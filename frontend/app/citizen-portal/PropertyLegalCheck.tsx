@@ -19,45 +19,11 @@ import {
 import { toast } from "sonner";
 import { api, getErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
-const MAHARASHTRA_DISTRICTS = [
-  "Pune",
-  "Mumbai City",
-  "Mumbai Suburban",
-  "Thane",
-  "Nashik",
-  "Chhatrapati Sambhajinagar (Aurangabad)",
-  "Nagpur",
-  "Kolhapur",
-  "Solapur",
-  "Satara",
-  "Ahmednagar",
-  "Sangli",
-  "Raigad",
-  "Palghar",
-  "Ratnagiri",
-  "Sindhudurg",
-  "Jalgaon",
-  "Dhule",
-  "Nandurbar",
-  "Jalna",
-  "Beed",
-  "Latur",
-  "Osmanabad (Dharashiv)",
-  "Nanded",
-  "Parbhani",
-  "Hingoli",
-  "Amravati",
-  "Akola",
-  "Yavatmal",
-  "Buldhana",
-  "Washim",
-  "Wardha",
-  "Chandrapur",
-  "Gadchiroli",
-  "Bhandara",
-  "Gondia",
-];
+import {
+  MAHARASHTRA_DISTRICTS,
+  getTalukasForDistrict,
+  getVillagesForTaluka,
+} from "./maharashtraLocations";
 
 const PROPERTY_CATEGORIES = [
   { id: "agricultural_land", label: "शेती जमीन (Agricultural Land)", icon: "🌾", desc: "७/१२ उतारा, फेरफार व दिवाणी दावे" },
@@ -112,13 +78,20 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
   const [propertyCategory, setPropertyCategory] = useState("agricultural_land");
   const [district, setDistrict] = useState("Pune");
   const [taluka, setTaluka] = useState("");
+  const [customTaluka, setCustomTaluka] = useState("");
   const [villageCity, setVillageCity] = useState("");
+  const [customVillage, setCustomVillage] = useState("");
   const [surveyNumber, setSurveyNumber] = useState("");
   const [gatNumber, setGatNumber] = useState("");
   const [ctsNumber, setCtsNumber] = useState("");
   const [propertyAddress, setPropertyAddress] = useState("");
   const [currentOwnerName, setCurrentOwnerName] = useState("");
   const [previousOwners, setPreviousOwners] = useState("");
+
+  const availableTalukas = getTalukasForDistrict(district);
+  const resolvedTaluka = taluka === "__OTHER__" ? customTaluka.trim() : taluka;
+  const availableVillages = getVillagesForTaluka(district, taluka === "__OTHER__" ? "" : taluka);
+  const resolvedVillage = villageCity === "__OTHER__" ? customVillage.trim() : villageCity;
 
   // Execution State
   const [isSearching, setIsSearching] = useState(false);
@@ -162,8 +135,8 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
         property_category: propertyCategory,
         state: "Maharashtra",
         district,
-        taluka,
-        village_city: villageCity,
+        taluka: resolvedTaluka,
+        village_city: resolvedVillage,
         survey_number: surveyNumber,
         gat_number: gatNumber,
         cts_number: ctsNumber,
@@ -268,8 +241,8 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
 
   const propertySummaryString = [
     district,
-    taluka,
-    villageCity,
+    resolvedTaluka,
+    resolvedVillage,
     surveyNumber ? `Survey: ${surveyNumber}` : "",
     gatNumber ? `Gat: ${gatNumber}` : "",
     ctsNumber ? `CTS: ${ctsNumber}` : "",
@@ -340,7 +313,13 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
               <span className="text-[11px] font-bold text-gray-600 mb-1 block">जिल्हा (District) *</span>
               <select
                 value={district}
-                onChange={(e) => setDistrict(e.target.value)}
+                onChange={(e) => {
+                  setDistrict(e.target.value);
+                  setTaluka("");
+                  setCustomTaluka("");
+                  setVillageCity("");
+                  setCustomVillage("");
+                }}
                 className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
               >
                 {MAHARASHTRA_DISTRICTS.map((d) => (
@@ -352,23 +331,65 @@ export default function PropertyLegalCheck({ lang = "mr" }: { lang?: string }) {
             </div>
             <div>
               <span className="text-[11px] font-bold text-gray-600 mb-1 block">तालुका (Taluka)</span>
-              <input
-                type="text"
+              <select
                 value={taluka}
-                onChange={(e) => setTaluka(e.target.value)}
-                placeholder="उदा. हवेली, मुळशी..."
-                className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
-              />
+                onChange={(e) => {
+                  setTaluka(e.target.value);
+                  setCustomTaluka("");
+                  setVillageCity("");
+                  setCustomVillage("");
+                }}
+                className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
+              >
+                <option value="">तालुका निवडा (Select Taluka)</option>
+                {availableTalukas.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+                <option value="__OTHER__">इतर तालुका लिहा (Other)...</option>
+              </select>
+              {taluka === "__OTHER__" && (
+                <input
+                  type="text"
+                  value={customTaluka}
+                  onChange={(e) => setCustomTaluka(e.target.value)}
+                  placeholder="तालुक्याचे नाव लिहा..."
+                  className="mt-2 w-full px-3 py-2 bg-white border border-[#059669]/50 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20"
+                />
+              )}
             </div>
             <div>
               <span className="text-[11px] font-bold text-gray-600 mb-1 block">गाव / शहर (Village / City)</span>
-              <input
-                type="text"
+              <select
                 value={villageCity}
-                onChange={(e) => setVillageCity(e.target.value)}
-                placeholder="उदा. वाकड, बावधन..."
-                className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
-              />
+                onChange={(e) => {
+                  setVillageCity(e.target.value);
+                  setCustomVillage("");
+                }}
+                className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-base sm:text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20 focus:border-[#013B36]"
+              >
+                <option value="">
+                  {taluka && taluka !== "__OTHER__"
+                    ? `${taluka} मधील गाव निवडा (Select Village)`
+                    : `${district} मधील गाव / शहर निवडा`}
+                </option>
+                {availableVillages.map((v) => (
+                  <option key={v} value={v}>
+                    {v}
+                  </option>
+                ))}
+                <option value="__OTHER__">इतर गाव / शहर स्वतः लिहा (Other)...</option>
+              </select>
+              {villageCity === "__OTHER__" && (
+                <input
+                  type="text"
+                  value={customVillage}
+                  onChange={(e) => setCustomVillage(e.target.value)}
+                  placeholder="गावाचे किंवा शहराचे नाव लिहा..."
+                  className="mt-2 w-full px-3 py-2 bg-white border border-[#059669]/50 rounded-xl text-base sm:text-xs font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#059669]/20"
+                />
+              )}
             </div>
           </div>
 
